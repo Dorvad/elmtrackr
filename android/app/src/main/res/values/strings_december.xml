@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<!--
+  December release (1.4.0). English only for now: Hebrew, Arabic and Russian are
+  written per language in the localisation row (DEC-6), which also removes the
+  tools:ignore below. Until then a device in those languages shows these in English.
+-->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <!-- Holiday clock face pack: the group as the store and the picker name it -->
     <string name="clock_group_holiday">Holiday</string>
     <string name="clock_group_holiday_desc">A little December on the clock</string>

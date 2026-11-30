@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Bottom/side navigation tabs -->
     <string name="nav_home">Home</string>
     <string name="nav_shifts">Shifts</string>
@@ -103,11 +103,12 @@
     <string name="clock_style_droplet">Droplet</string>
     <string name="clock_style_spark">Spark</string>
 
-    <!-- Holiday pack face names -->
-    <string name="clock_style_snowfall">Snowfall</string>
-    <string name="clock_style_lights">Lights</string>
-    <string name="clock_style_evergreen">Evergreen</string>
-    <string name="clock_style_ribbon">Ribbon</string>
+    <!-- Holiday pack face names. English only until the localisation row (DEC-6),
+         which translates them and removes the tools:ignore. -->
+    <string name="clock_style_snowfall" tools:ignore="MissingTranslation">Snowfall</string>
+    <string name="clock_style_lights" tools:ignore="MissingTranslation">Lights</string>
+    <string name="clock_style_evergreen" tools:ignore="MissingTranslation">Evergreen</string>
+    <string name="clock_style_ribbon" tools:ignore="MissingTranslation">Ribbon</string>
     <string name="refund_provider_taxi">Taxi</string>
     <string name="refund_provider_other">Other</string>
     <string name="a11y_colour_swatch">Colour %1$d of %2$d</string>
