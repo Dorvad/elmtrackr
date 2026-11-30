@@ -13,6 +13,7 @@ import com.elmtrackr.app.data.local.entity.SyncStatus
 import com.elmtrackr.app.data.local.mapper.toDomain
 import com.elmtrackr.app.data.local.mapper.toEntity
 import com.elmtrackr.app.data.local.preferences.AppPreferencesRepository
+import com.elmtrackr.app.data.local.preferences.OrbitPreferences
 import com.elmtrackr.app.data.sync.SyncTrigger
 import com.elmtrackr.app.R
 import com.elmtrackr.app.domain.auth.GoogleSignInClient
@@ -60,6 +61,7 @@ import javax.inject.Singleton
 class SupabaseAuthRepository @Inject constructor(
     private val profileDao: ProfileDao,
     private val appPrefs: AppPreferencesRepository,
+    private val orbitPreferences: OrbitPreferences,
     private val localUserDataCleaner: LocalUserDataCleaner,
     private val authSessionCoordinator: AuthSessionCoordinator,
     private val syncTrigger: SyncTrigger,
@@ -302,6 +304,9 @@ class SupabaseAuthRepository @Inject constructor(
         // without this the new user inherits the previous user's checklist,
         // celebrations, and the device-level onboarding flag.
         appPrefs.resetFirstRunNudges()
+        // Same reasoning for Orbit: opened years, the dismissed card, the sent
+        // notification and the resume point all belong to the account that just left.
+        orbitPreferences.clear()
     }
 
     override suspend fun deleteAccount(): AuthResult {

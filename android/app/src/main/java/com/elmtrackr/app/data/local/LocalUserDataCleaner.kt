@@ -15,6 +15,7 @@ import com.elmtrackr.app.data.local.dao.RefundClaimDao
 import com.elmtrackr.app.data.local.dao.SettingsDao
 import com.elmtrackr.app.data.local.dao.ShiftDao
 import com.elmtrackr.app.data.local.dao.TaskDao
+import com.elmtrackr.app.data.local.preferences.OrbitPreferences
 import androidx.room.withTransaction
 import com.elmtrackr.app.domain.repository.ReceiptsRepository
 import javax.inject.Inject
@@ -40,6 +41,7 @@ class LocalUserDataCleaner @Inject constructor(
     private val absenceEventDao: AbsenceEventDao,
     private val absenceAllocationDao: AbsenceAllocationDao,
     private val leaveBalanceSnapshotDao: LeaveBalanceSnapshotDao,
+    private val orbitPreferences: OrbitPreferences,
 ) {
     suspend fun clearUserData(userId: String) {
         // Receipt images are files, so they cannot participate in the transaction;
@@ -73,5 +75,9 @@ class LocalUserDataCleaner @Inject constructor(
             workplaceDao.deleteAllForUser(userId)
             profileDao.deleteAllForUser(userId)
         }
+        // Not rows, so not in the transaction: which years of Orbit this device has
+        // shown, dismissed and notified about. It describes the account that was just
+        // removed, and the next account here must not inherit "already opened".
+        orbitPreferences.clear()
     }
 }
