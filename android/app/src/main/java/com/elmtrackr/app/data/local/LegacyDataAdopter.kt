@@ -14,6 +14,9 @@ class LegacyDataAdopter @Inject constructor(
         if (appPreferences.currentPreferences().legacyDataAdopted) return
         database.withTransaction {
             database.shiftDao().adoptLegacyUser(userId)
+            // Follows its shifts: a log row left on 'local-user' would never be found
+            // by the signed-in user's Orbit.
+            database.clockFaceUsageDao().adoptLegacyUser(userId)
             database.settingsDao().adoptLegacyUser(userId)
             database.profileDao().adoptLegacyUser(userId)
             database.refundClaimDao().adoptLegacyUser(userId)

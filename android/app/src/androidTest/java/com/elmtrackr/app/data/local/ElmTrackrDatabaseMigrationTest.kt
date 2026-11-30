@@ -683,6 +683,67 @@ class ElmTrackrDatabaseMigrationTest {
         }
     }
 
+    /**
+     * The clock-face log arrives as one new, empty table.
+     *
+     * 20 to 21 is the step every install on 1.3.x takes when it updates to the
+     * December release. What has to hold: the shifts that were there are still
+     * there, untouched; no log rows are invented for them; and the new table takes
+     * one row per shift, a later write replacing an earlier one.
+     */
+    @Test
+    fun migration20To21AddsAnEmptyClockFaceLogAndLeavesShiftsAlone() {
+        helper.createDatabase(TEST_DB_CLOCK_FACE_LOG, 20).apply {
+            execSQL(
+                """
+                INSERT INTO tasks (
+                    localId, userId, name, icon, hourlyRate, isArchived,
+                    createdAt, updatedAt, syncStatus
+                ) VALUES (
+                    't1', 'user', 'Driving', '🚗', 62.5, 0, 0, 0, 'SYNCED'
+                )
+                """.trimIndent(),
+            )
+            close()
+        }
+
+        helper.runMigrationsAndValidate(
+            TEST_DB_CLOCK_FACE_LOG, 21, true, ElmTrackrDatabase.MIGRATION_20_21,
+        ).use { db ->
+            db.query("SELECT name, hourlyRate FROM tasks WHERE localId = 't1'").use { cursor ->
+                assertEquals(true, cursor.moveToFirst())
+                assertEquals("Driving", cursor.getString(0))
+                assertEquals(62.5, cursor.getDouble(1), 0.0)
+            }
+
+            db.query("SELECT COUNT(*) FROM clock_face_usage").use { cursor ->
+                assertEquals(true, cursor.moveToFirst())
+                assertEquals(0, cursor.getInt(0))
+            }
+
+            db.query("PRAGMA table_info(`clock_face_usage`)").use { cursor ->
+                val nameIndex = cursor.getColumnIndexOrThrow("name")
+                val columns = mutableSetOf<String>()
+                while (cursor.moveToNext()) columns += cursor.getString(nameIndex)
+                assertEquals(setOf("shiftId", "userId", "clockStyle", "recordedAt"), columns)
+            }
+
+            db.execSQL(
+                "INSERT INTO clock_face_usage (shiftId, userId, clockStyle, recordedAt) " +
+                    "VALUES ('s1', 'user', 'CLASSIC', 1)",
+            )
+            db.execSQL(
+                "INSERT OR REPLACE INTO clock_face_usage (shiftId, userId, clockStyle, recordedAt) " +
+                    "VALUES ('s1', 'user', 'FERN', 2)",
+            )
+            db.query("SELECT clockStyle FROM clock_face_usage WHERE shiftId = 's1'").use { cursor ->
+                assertEquals(1, cursor.count)
+                assertEquals(true, cursor.moveToFirst())
+                assertEquals("FERN", cursor.getString(0))
+            }
+        }
+    }
+
     private companion object {
         const val TEST_DB = "currency-migration-test"
         const val TEST_DB_CHAIN = "full-chain-migration-test"
@@ -695,9 +756,10 @@ class ElmTrackrDatabaseMigrationTest {
         const val TEST_DB_BILLING_NOTES = "billing-notes-migration-test"
         const val TEST_DB_LEAVE = "workplaces-and-leave-migration-test"
         const val TEST_DB_PROFILE_IDENTITY = "profile-identity-migration-test"
+        const val TEST_DB_CLOCK_FACE_LOG = "clock-face-log-migration-test"
 
         /** Must equal `@Database(version = …)` on [ElmTrackrDatabase]. */
-        const val CURRENT_VERSION = 20
+        const val CURRENT_VERSION = 21
 
         /**
          * Schema versions a production database can currently be at. 9 is
@@ -705,7 +767,7 @@ class ElmTrackrDatabaseMigrationTest {
          * everySupportedStartVersionMigratesToCurrent.
          */
         val SUPPORTED_START_VERSIONS =
-            listOf(1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19)
+            listOf(1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20)
 
         val ALL_MIGRATIONS = arrayOf(
             ElmTrackrDatabase.MIGRATION_1_2,
@@ -727,6 +789,7 @@ class ElmTrackrDatabaseMigrationTest {
             ElmTrackrDatabase.MIGRATION_17_18,
             ElmTrackrDatabase.MIGRATION_18_19,
             ElmTrackrDatabase.MIGRATION_19_20,
+            ElmTrackrDatabase.MIGRATION_20_21,
         )
     }
 }

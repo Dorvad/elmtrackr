@@ -8,6 +8,7 @@ import androidx.room.TypeConverters
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.elmtrackr.app.data.local.converter.Converters
+import com.elmtrackr.app.data.local.dao.ClockFaceUsageDao
 import com.elmtrackr.app.data.local.dao.CompensationProfileDao
 import com.elmtrackr.app.data.local.dao.ProfileDao
 import com.elmtrackr.app.data.local.dao.ProjectBillingRecordDao
@@ -24,6 +25,7 @@ import com.elmtrackr.app.data.local.dao.LeaveBalanceSnapshotDao
 import com.elmtrackr.app.data.local.dao.LeavePolicyDao
 import com.elmtrackr.app.data.local.dao.WorkplaceDao
 import com.elmtrackr.app.data.local.entity.AbsenceAllocationEntity
+import com.elmtrackr.app.data.local.entity.ClockFaceUsageEntity
 import com.elmtrackr.app.data.local.entity.AbsenceEventEntity
 import com.elmtrackr.app.data.local.entity.LeaveBalanceSnapshotEntity
 import com.elmtrackr.app.data.local.entity.LeavePolicyEntity
@@ -60,8 +62,9 @@ import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
         AbsenceEventEntity::class,
         AbsenceAllocationEntity::class,
         LeaveBalanceSnapshotEntity::class,
+        ClockFaceUsageEntity::class,
     ],
-    version = 20,
+    version = 21,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -95,6 +98,8 @@ abstract class ElmTrackrDatabase : RoomDatabase() {
     abstract fun absenceAllocationDao(): AbsenceAllocationDao
 
     abstract fun leaveBalanceSnapshotDao(): LeaveBalanceSnapshotDao
+
+    abstract fun clockFaceUsageDao(): ClockFaceUsageDao
 
     companion object {
         @Volatile private var INSTANCE: ElmTrackrDatabase? = null
@@ -161,6 +166,7 @@ abstract class ElmTrackrDatabase : RoomDatabase() {
                     MIGRATION_17_18,
                     MIGRATION_18_19,
                     MIGRATION_19_20,
+                    MIGRATION_20_21,
                 )
                 .build()
         }
@@ -766,6 +772,38 @@ abstract class ElmTrackrDatabase : RoomDatabase() {
          * profile the first time the user edits or uses them, the same way
          * `adoptShifts` handles workplaces.
          */
+        /**
+         * The clock-face log: which face was on the dashboard for each shift.
+         *
+         * A new, empty table and nothing else. Existing rows are untouched and no
+         * history is invented — shifts recorded before this version have no row, and
+         * Orbit's favourite-clock card treats them as unlogged instead of guessing.
+         *
+         * Local only: there is no matching Supabase table and no sync column here
+         * (see `ClockFaceUsageEntity`). The index is declared on the entity, as every
+         * index created in a migration must be for Room to accept the upgraded
+         * database.
+         */
+        internal val MIGRATION_20_21 = object : Migration(20, 21) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `clock_face_usage` (
+                        `shiftId` TEXT NOT NULL,
+                        `userId` TEXT NOT NULL,
+                        `clockStyle` TEXT NOT NULL,
+                        `recordedAt` INTEGER NOT NULL,
+                        PRIMARY KEY(`shiftId`)
+                    )
+                    """.trimIndent(),
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_clock_face_usage_userId` " +
+                        "ON `clock_face_usage` (`userId`)",
+                )
+            }
+        }
+
         internal val MIGRATION_19_20 = object : Migration(19, 20) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE compensation_profiles ADD COLUMN color TEXT")
