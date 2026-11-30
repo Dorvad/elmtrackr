@@ -16,12 +16,22 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.elmtrackr.app.ui.theme.AuroraAqua
+import com.elmtrackr.app.ui.theme.AuroraDarkSurface
+import com.elmtrackr.app.ui.theme.AuroraDarkSurfaceRaised
 import com.elmtrackr.app.ui.theme.AuroraIndigo
+import com.elmtrackr.app.ui.theme.AuroraNavy
 import com.elmtrackr.app.ui.theme.AuroraPeach
 import com.elmtrackr.app.ui.theme.AuroraPeachDeep
 import com.elmtrackr.app.ui.theme.AuroraPlum
+import com.elmtrackr.app.ui.theme.SeasonalCranberryContainer
+import com.elmtrackr.app.ui.theme.SeasonalCranberryInk
+import com.elmtrackr.app.ui.theme.SeasonalEvergreenPlate
+import com.elmtrackr.app.ui.theme.SeasonalNightBottom
+import com.elmtrackr.app.ui.theme.SeasonalNightTop
+import com.elmtrackr.app.ui.theme.SeasonalPine
 
 /**
  * The clock faces as drawings, with nothing else attached.
@@ -103,14 +113,49 @@ private val GaugePlate = Color(0xff151d2e)
 // plate is also what makes the four read as a pack rather than four unrelated sprites.
 private val EvolutionPlate = Color(0xff141a2b)
 
+// The Holiday pack's plates. Snowfall is a night sky and Lights a dark wall, each a
+// vertical gradient; Evergreen and Ribbon sit on the pack's own pale tints. All four
+// are the face's, not the theme's: a snowy night is dark in the light theme, and the
+// tree's plate is pale in the dark one.
+private val HolidayNightPlate = listOf(SeasonalNightTop, SeasonalNightBottom)
+private val HolidayLightsPlate = listOf(AuroraDarkSurfaceRaised, AuroraDarkSurface)
+private val HolidayEvergreenPlate = SeasonalEvergreenPlate
+private val HolidayRibbonPlate = SeasonalCranberryContainer
+
 /** The faces whose plate is dark whatever the theme does. */
 internal fun SupportedClockStyle.hasDarkPlate(): Boolean = when (this) {
     SupportedClockStyle.BOLD, SupportedClockStyle.NIGHT, SupportedClockStyle.RETRO,
     SupportedClockStyle.VINYL, SupportedClockStyle.METER,
     SupportedClockStyle.READOUT, SupportedClockStyle.GAUGE,
     SupportedClockStyle.FERN, SupportedClockStyle.EMBER,
-    SupportedClockStyle.DROPLET, SupportedClockStyle.SPARK -> true
+    SupportedClockStyle.DROPLET, SupportedClockStyle.SPARK,
+    SupportedClockStyle.SNOWFALL, SupportedClockStyle.LIGHTS -> true
     else -> false
+}
+
+/**
+ * The faces whose plate is light whatever the theme does.
+ *
+ * The mirror of [hasDarkPlate], and new with the Holiday pack: until then every face
+ * either brought its own darkness or borrowed the theme's surface, so "not dark"
+ * could safely mean "use the theme's ink". On a plate that stays pale in the dark
+ * theme, the theme's ink is near-white on near-white.
+ */
+internal fun SupportedClockStyle.hasLightPlate(): Boolean = when (this) {
+    SupportedClockStyle.EVERGREEN, SupportedClockStyle.RIBBON -> true
+    else -> false
+}
+
+/**
+ * The ink [style] is read in: the reading, the "since" line, the faces' own
+ * foreground strokes. [onSurface] is the theme's, for the faces that borrow the
+ * theme's surface. One function rather than a branch at each call site, so the
+ * dashboard, the store preview and the contrast test cannot disagree.
+ */
+internal fun clockFaceForeground(style: SupportedClockStyle, onSurface: Color): Color = when {
+    style.hasDarkPlate() -> Color.White
+    style.hasLightPlate() -> AuroraNavy
+    else -> onSurface
 }
 
 /**
@@ -128,11 +173,18 @@ internal fun SupportedClockStyle.hasDarkPlate(): Boolean = when (this) {
 internal fun SupportedClockStyle.readingAlignment(): Alignment = when (this) {
     SupportedClockStyle.FERN, SupportedClockStyle.EMBER,
     SupportedClockStyle.DROPLET, SupportedClockStyle.SPARK -> EvolutionReadingAlignment
+    // The tree stands in the upper part of the box for the same reason the creatures
+    // stand in the lower: a centred reading would be printed across it.
+    SupportedClockStyle.EVERGREEN -> EvergreenReadingAlignment
     else -> Alignment.Center
 }
 
 /** High in the box, but not against its edge. See [readingAlignment]. */
 private val EvolutionReadingAlignment = BiasAlignment(horizontalBias = 0f, verticalBias = -0.74f)
+
+/** Low in the box, under the tree. The drawing reads the same bias to size the tree. */
+private val EvergreenReadingAlignment =
+    BiasAlignment(horizontalBias = 0f, verticalBias = EVERGREEN_READING_BIAS)
 
 /**
  * The faces that print their own numerals, so the composed centre readout is
@@ -169,8 +221,82 @@ internal fun clockFacePlate(style: SupportedClockStyle, surface: Color): Color =
     SupportedClockStyle.GAUGE -> GaugePlate
     SupportedClockStyle.FERN, SupportedClockStyle.EMBER,
     SupportedClockStyle.DROPLET, SupportedClockStyle.SPARK -> EvolutionPlate
+    // A gradient plate answers with its lightest stop. This colour is what the card
+    // works its inks out against, and light text that clears the lightest part of a
+    // dark plate clears all of it.
+    SupportedClockStyle.SNOWFALL -> HolidayNightPlate.last()
+    SupportedClockStyle.LIGHTS -> HolidayLightsPlate.first()
+    SupportedClockStyle.EVERGREEN -> HolidayEvergreenPlate
+    SupportedClockStyle.RIBBON -> HolidayRibbonPlate
     else -> surface
 }
+
+/**
+ * The colours of [style]'s plate from top to bottom when it is a gradient, or null
+ * for the faces whose plate is the single colour [clockFacePlate] returns.
+ *
+ * The stops rather than a ready-made brush so the contrast test can check a label
+ * against every colour it might sit on; [clockFacePlateBrush] is what gets painted.
+ */
+internal fun clockFacePlateStops(style: SupportedClockStyle): List<Color>? = when (style) {
+    SupportedClockStyle.SNOWFALL -> HolidayNightPlate
+    SupportedClockStyle.LIGHTS -> HolidayLightsPlate
+    else -> null
+}
+
+/** [clockFacePlateStops] as the brush the card and the store preview paint, or null. */
+internal fun clockFacePlateBrush(style: SupportedClockStyle): Brush? =
+    clockFacePlateStops(style)?.let { Brush.verticalGradient(it) }
+
+/**
+ * What the lower part of [style]'s card — the "since" line and the clock button —
+ * stands on. The plate, for every face but Snowfall, whose card has snow on the
+ * ground: the drift the face draws runs down behind the button (see
+ * [ClockFaceBleed]), so the button and the line above it sit on white, not on the
+ * night sky the plate is.
+ *
+ * The card asks this instead of assuming the plate, and the contrast test asks it
+ * too, so the button's label is checked against the colour actually under it.
+ */
+internal fun clockFaceGround(style: SupportedClockStyle, plate: Color): Color =
+    if (style == SupportedClockStyle.SNOWFALL) HolidaySnow else plate
+
+/** Whether [clockFaceGround] is dark. Decides how strong the running button's tint is. */
+internal fun SupportedClockStyle.hasDarkGround(): Boolean =
+    this != SupportedClockStyle.SNOWFALL && hasDarkPlate()
+
+/** The ink for text standing on [clockFaceGround]; [foreground] wherever that is the plate. */
+internal fun clockFaceGroundForeground(style: SupportedClockStyle, foreground: Color): Color =
+    if (style == SupportedClockStyle.SNOWFALL) AuroraNavy else foreground
+
+/**
+ * How far a face may paint past its box.
+ *
+ * A face is drawn into the 176dp box and, until Snowfall, never needed more. But
+ * a snow drift that stopped at the box would be a white band floating in the
+ * middle of the card, short of the card's edges and with the button below it back
+ * on bare sky. So the dashboard tells the renderer how much card there is around
+ * the box — [sides] is the card's padding, [below] everything under the box — and
+ * the drift runs out to it. The card clips to its own shape; the content composed
+ * after the box (the "since" line, the button) draws over the bleed.
+ *
+ * [None] everywhere else. A store tile *is* the box, and paint outside it would
+ * land on the tile next door.
+ */
+internal class ClockFaceBleed(val sides: Dp, val below: Dp) {
+    companion object {
+        val None = ClockFaceBleed(sides = 0.dp, below = 0.dp)
+    }
+}
+
+/** The dashboard clock card's padding around its content. */
+internal val ClockFaceCardInset = 22.dp
+
+/**
+ * The bleed inside the dashboard's clock card: its padding at the sides, and more
+ * below than the card can be tall, since the card's own clip decides where it ends.
+ */
+internal val ClockFaceCardBleed = ClockFaceBleed(sides = ClockFaceCardInset, below = 480.dp)
 
 /** The Aurora face's plate — the brand gradient rather than a colour. */
 internal fun auroraFacePlate(): Brush = Brush.linearGradient(
@@ -205,6 +331,14 @@ internal fun clockFaceAccent(style: SupportedClockStyle, overtime: Boolean): Col
     style == SupportedClockStyle.EMBER -> AuroraPeachDeep
     style == SupportedClockStyle.DROPLET -> AuroraAqua
     style == SupportedClockStyle.SPARK -> PaydayGoldDeep
+    // The Holiday four. Each is a fill that holds a white label, because the accent
+    // is the clock-in button: night blue on Snowfall's snow, pine on the two green
+    // faces, and the cranberry ink — not the brighter ribbon red, which is graphic
+    // only — on Ribbon.
+    style == SupportedClockStyle.SNOWFALL -> SeasonalNightTop
+    style == SupportedClockStyle.LIGHTS -> SeasonalPine
+    style == SupportedClockStyle.EVERGREEN -> SeasonalPine
+    style == SupportedClockStyle.RIBBON -> SeasonalCranberryInk
     else -> AuroraIndigo
 }
 
@@ -214,12 +348,16 @@ internal fun clockFaceAccent(style: SupportedClockStyle, overtime: Boolean): Col
  * [pulse] is the shared 1.8s phase, 0..1 linear. The readout — the elapsed
  * time, Retro's flip board — is not drawn here: on the dashboard it is live
  * text composed over the canvas, and the store draws its own sample.
+ *
+ * [bleed] is how far past the box a face may paint; only the dashboard card
+ * grants any. See [ClockFaceBleed].
  */
 internal fun DrawScope.drawClockFace(
     style: SupportedClockStyle,
     scene: ClockFaceScene,
     palette: ClockFacePalette,
     pulse: Float,
+    bleed: ClockFaceBleed = ClockFaceBleed.None,
 ) {
     val progress = scene.progress
     val dayProgress = scene.dayProgress
@@ -556,6 +694,32 @@ internal fun DrawScope.drawClockFace(
                 )
             }
         }
+        // The Holiday four. Lights and Ribbon read the running-gated progress, so
+        // the bulbs go dark and the ribbon unwinds at clock-out; Snowfall and
+        // Evergreen keep the day's progress between shifts.
+        SupportedClockStyle.SNOWFALL -> drawSnowfallFace(
+            dayProgress = dayProgress,
+            overtime = dayOvertime,
+            overtimeProgress = overtimeExtension,
+            pulse = pulse,
+            bleed = bleed,
+        )
+        SupportedClockStyle.LIGHTS -> drawLightsFace(
+            progress = progress,
+            overtime = running && dayOvertime,
+            pulse = pulse,
+        )
+        SupportedClockStyle.EVERGREEN -> drawEvergreenFace(
+            growthHours = growthHours,
+            // The target, or eight hours where no target is set: `dayProgress` is
+            // zero without one, and the tree should still get its star.
+            starEarned = dayProgress >= 1f || growthHours >= 8f,
+        )
+        SupportedClockStyle.RIBBON -> drawRibbonFace(
+            progress = progress,
+            overtime = running && dayOvertime,
+            overtimeProgress = overtimeExtension,
+        )
         else -> Unit
     }
 }

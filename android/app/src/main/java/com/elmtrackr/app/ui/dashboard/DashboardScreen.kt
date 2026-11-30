@@ -1077,7 +1077,11 @@ private fun DashboardClockSection(
                 SupportedClockStyle.FERN,
                 SupportedClockStyle.EMBER,
                 SupportedClockStyle.DROPLET,
-                SupportedClockStyle.SPARK -> ExpressiveClockCard(
+                SupportedClockStyle.SPARK,
+                SupportedClockStyle.SNOWFALL,
+                SupportedClockStyle.LIGHTS,
+                SupportedClockStyle.EVERGREEN,
+                SupportedClockStyle.RIBBON -> ExpressiveClockCard(
                     style = renderStyle,
                     activeShift = activeShift,
                     elapsedSeconds = elapsedSeconds,
@@ -1382,7 +1386,7 @@ private fun AuroraClockCard(
 // â”€â”€ Month summary â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 @Composable
-private fun ExpressiveClockCard(
+internal fun ExpressiveClockCard(
     style: SupportedClockStyle,
     activeShift: Shift?,
     elapsedSeconds: Long,
@@ -1400,6 +1404,14 @@ private fun ExpressiveClockCard(
      * device has no rate configured".
      */
     telemetry: ClockFaceTelemetry? = null,
+    /**
+     * The reading to show while clocked out, in place of the wall clock.
+     *
+     * Null everywhere in the app: an idle face shows the current time in the work
+     * zone. Screenshot tests pass a fixed string, because a golden image that
+     * contains the minute it was recorded in cannot match on any later run.
+     */
+    idleReading: String? = null,
 ) {
     val running = activeShift != null
     // Only the faces that draw text need one, and it can only be obtained in
@@ -1433,17 +1445,22 @@ private fun ExpressiveClockCard(
     )
     ExpressiveClockPulse(running = running) { pulse ->
     val background = clockFacePlate(style, MaterialTheme.colorScheme.surface)
-    val dark = style.hasDarkPlate()
-    val foreground = if (dark) Color.White else MaterialTheme.colorScheme.onSurface
+    val plateBrush = clockFacePlateBrush(style)
+    val foreground = clockFaceForeground(style, MaterialTheme.colorScheme.onSurface)
     val faceTrack = MaterialTheme.colorScheme.surfaceVariant
     val accent = clockFaceAccent(style, overtime)
+    // What the "since" line and the button stand on. The plate for every face but
+    // Snowfall, whose drift runs down behind them — so their inks are worked out
+    // against the snow, not against the night sky above it.
+    val ground = clockFaceGround(style, background)
+    val groundForeground = clockFaceGroundForeground(style, foreground)
     // Worked out per face rather than fixed. White on the raw accent measured 1.5:1 on
     // gold and about 2:1 on aqua and peach — half the faces — and while a shift ran the
     // accent label on a 12% tint of itself fell to 1.9:1. The fill is what the button
     // actually paints over this plate, so the label is checked against that.
-    val runningFill = accent.copy(alpha = if (dark) .25f else .12f)
+    val runningFill = accent.copy(alpha = if (style.hasDarkGround()) .25f else .12f)
     val buttonLabel = if (running) {
-        readableInk(accent, runningFill.compositeOver(background))
+        readableInk(accent, runningFill.compositeOver(ground))
     } else {
         labelOnFill(accent)
     }
@@ -1459,7 +1476,14 @@ private fun ExpressiveClockCard(
         colors = CardDefaults.cardColors(containerColor = background),
         elevation = CardDefaults.cardElevation(0.dp),
     ) {
-        Column(Modifier.fillMaxWidth().padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                // A gradient plate is painted over the card's flat one.
+                .then(if (plateBrush != null) Modifier.background(plateBrush) else Modifier)
+                .padding(ClockFaceCardInset),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
             Text(
                 when (style) {
                     SupportedClockStyle.FOCUS -> stringResource(if (running) R.string.dashboard_clock_focus_session else R.string.dashboard_clock_ready_to_focus)
@@ -1488,6 +1512,10 @@ private fun ExpressiveClockCard(
                     SupportedClockStyle.FERN, SupportedClockStyle.EMBER,
                     SupportedClockStyle.DROPLET, SupportedClockStyle.SPARK ->
                         stringResource(if (running) R.string.dashboard_clock_evolving else R.string.dashboard_clock_napping)
+                    SupportedClockStyle.SNOWFALL -> stringResource(if (running) R.string.dashboard_clock_snow_falling else R.string.dashboard_clock_still_night)
+                    SupportedClockStyle.LIGHTS -> stringResource(if (running) R.string.dashboard_clock_lights_on else R.string.dashboard_clock_lights_off)
+                    SupportedClockStyle.EVERGREEN -> stringResource(if (running) R.string.dashboard_clock_decorating else R.string.dashboard_clock_bare_branches)
+                    SupportedClockStyle.RIBBON -> stringResource(if (running) R.string.dashboard_clock_wrapping else R.string.dashboard_clock_ready_to_wrap)
                     else -> ""
                 },
                 style = MaterialTheme.typography.labelSmall,
@@ -1518,6 +1546,7 @@ private fun ExpressiveClockCard(
                             textMeasurer = textMeasurer,
                         ),
                         pulse = pulse(),
+                        bleed = ClockFaceCardBleed,
                     )
                 }
                 if (style.drawsOwnReading()) {
@@ -1563,6 +1592,8 @@ private fun ExpressiveClockCard(
                         style = when (style) {
                             SupportedClockStyle.BOLD -> MaterialTheme.typography.displayLarge
                             SupportedClockStyle.FOCUS -> MaterialTheme.typography.displayMedium
+                            // One size down, so the digits sit inside the ribbon.
+                            SupportedClockStyle.RIBBON -> MaterialTheme.typography.headlineMedium
                             else -> MaterialTheme.typography.displaySmall
                         }.let { base ->
                             base.copy(
@@ -1579,10 +1610,10 @@ private fun ExpressiveClockCard(
                         // so a direct read froze at the minute the dashboard was
                         // opened. The work zone, not the device's, for the same
                         // reason every other time on this screen uses it.
-                        rememberCurrentInstant(MINUTE_MILLIS)
+                        idleReading ?: rememberCurrentInstant(MINUTE_MILLIS)
                             .atZone(LocalWorkZone.current)
                             .format(rememberWallTimeFormatter()),
-                        style = if (style == SupportedClockStyle.BOLD) MaterialTheme.typography.displayLarge else if (style == SupportedClockStyle.FOCUS) MaterialTheme.typography.displayMedium else MaterialTheme.typography.displaySmall,
+                        style = if (style == SupportedClockStyle.BOLD) MaterialTheme.typography.displayLarge else if (style == SupportedClockStyle.FOCUS) MaterialTheme.typography.displayMedium else if (style == SupportedClockStyle.RIBBON) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.displaySmall,
                         fontWeight = if (style == SupportedClockStyle.FOCUS) FontWeight.Light else FontWeight.Bold,
                         color = foreground,
                         textAlign = TextAlign.Center,
@@ -1592,12 +1623,20 @@ private fun ExpressiveClockCard(
             }
             if (activeShift != null) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.dashboard_since_time, formatInstantTime(activeShift.startTime)), style = MaterialTheme.typography.bodySmall, color = foreground.copy(alpha = .65f))
+                    Text(stringResource(R.string.dashboard_since_time, formatInstantTime(activeShift.startTime)), style = MaterialTheme.typography.bodySmall, color = groundForeground.copy(alpha = .65f))
                     IconButton(onClick = onEditStartTime, modifier = Modifier.size(48.dp)) {
-                        Icon(Icons.Filled.Edit, stringResource(R.string.dashboard_edit_start_time), tint = foreground.copy(alpha = .6f), modifier = Modifier.size(18.dp))
+                        Icon(Icons.Filled.Edit, stringResource(R.string.dashboard_edit_start_time), tint = groundForeground.copy(alpha = .6f), modifier = Modifier.size(18.dp))
                     }
                 }
-            } else Text(stringResource(R.string.dashboard_tap_to_start), style = MaterialTheme.typography.bodySmall, color = foreground.copy(alpha = .6f))
+            } else Text(
+                stringResource(R.string.dashboard_tap_to_start),
+                style = MaterialTheme.typography.bodySmall,
+                // 60% of the ink, as before — held to AA, because on a tinted plate
+                // that the theme did not choose (Ribbon's) 60% lands a hair under it.
+                // Where 60% already passes, which is every other face, this is the
+                // same colour.
+                color = readableInk(groundForeground.copy(alpha = .6f).compositeOver(ground), ground),
+            )
             Spacer(Modifier.height(12.dp))
             Button(
                 onClick = if (running) onClockOut else onClockIn,

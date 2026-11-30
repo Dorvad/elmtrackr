@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Holiday clock face pack: the group as the store and the picker name it -->
+    <string name="clock_group_holiday">Holiday</string>
+    <string name="clock_group_holiday_desc">A little December on the clock</string>
+
+    <!-- Holiday faces: the one-line description under each face in the picker -->
+    <string name="settings_face_snowfall">Snow that settles as the day goes on</string>
+    <string name="settings_face_lights">A string of lights that comes on bulb by bulb</string>
+    <string name="settings_face_evergreen">A tree that gains an ornament every hour</string>
+    <string name="settings_face_ribbon">A ribbon that winds around the clock</string>
+
+    <!-- Holiday clock card captions: running / clocked out -->
+    <string name="dashboard_clock_snow_falling">SNOW FALLING</string>
+    <string name="dashboard_clock_still_night">STILL NIGHT</string>
+    <string name="dashboard_clock_lights_on">LIGHTS ON</string>
+    <string name="dashboard_clock_lights_off">LIGHTS OFF</string>
+    <string name="dashboard_clock_decorating">DECORATING</string>
+    <string name="dashboard_clock_bare_branches">BARE BRANCHES</string>
+    <string name="dashboard_clock_wrapping">WRAPPING</string>
+    <string name="dashboard_clock_ready_to_wrap">READY TO WRAP</string>
+</resources>

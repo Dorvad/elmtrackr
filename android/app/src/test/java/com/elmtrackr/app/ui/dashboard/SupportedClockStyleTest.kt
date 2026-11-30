@@ -47,4 +47,23 @@ class SupportedClockStyleTest {
         assertEquals(ClockStyle.JAR, ClockStyle.fromPersisted("jar"))
         assertEquals(ClockStyle.TICKER, ClockStyle.fromPersisted("ticker"))
     }
+
+    @Test
+    fun `the holiday faces parse from their wire values`() {
+        assertEquals(ClockStyle.SNOWFALL, ClockStyle.fromPersisted("snowfall"))
+        assertEquals(ClockStyle.LIGHTS, ClockStyle.fromPersisted("lights"))
+        assertEquals(ClockStyle.EVERGREEN, ClockStyle.fromPersisted("evergreen"))
+        assertEquals(ClockStyle.RIBBON, ClockStyle.fromPersisted("ribbon"))
+    }
+
+    @Test
+    fun `the holiday faces are appended, so no stored ordinal moved`() {
+        // Persisted values are names, not ordinals, but anything that ever indexed the
+        // enum — a saved instance state, a test fixture — keeps meaning what it meant.
+        assertEquals(
+            listOf(ClockStyle.SNOWFALL, ClockStyle.LIGHTS, ClockStyle.EVERGREEN, ClockStyle.RIBBON),
+            ClockStyle.entries.takeLast(4),
+        )
+        assertEquals(ClockStyle.SPARK, ClockStyle.entries[ClockStyle.entries.size - 5])
+    }
 }

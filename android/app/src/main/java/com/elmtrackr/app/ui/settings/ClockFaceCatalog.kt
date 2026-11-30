@@ -137,6 +137,24 @@ enum class ClockFaceGroup(
         listOf(ClockStyle.FERN, ClockStyle.EMBER, ClockStyle.DROPLET, ClockStyle.SPARK),
         since = "1.4.0",
     ),
+
+    /**
+     * December on the clock: snow that settles, a string of lights, a tree that is
+     * decorated through the day and a ribbon that ties itself at the target.
+     *
+     * Free for everyone, permanently — [isFree], not a date-bounded offer. Nobody
+     * loses a face in January and billing carries no calendar logic. Whether the
+     * store *features* the pack is a separate, seasonal rule that lives with the
+     * store; here it is simply the last group in catalogue order.
+     *
+     * None of the four prints money or draws its own reading. The drawings are in
+     * `HolidayClockFaces.kt`.
+     */
+    HOLIDAY(
+        listOf(ClockStyle.SNOWFALL, ClockStyle.LIGHTS, ClockStyle.EVERGREEN, ClockStyle.RIBBON),
+        since = "1.4.0",
+        isFree = true,
+    ),
     ;
 
     /**

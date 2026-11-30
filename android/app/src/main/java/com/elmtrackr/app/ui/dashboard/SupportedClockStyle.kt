@@ -8,6 +8,7 @@ enum class SupportedClockStyle {
     METER, STACKS, JAR, TICKER,
     READOUT, SPARKLINE, GAUGE, MATRIX,
     FERN, EMBER, DROPLET, SPARK,
+    SNOWFALL, LIGHTS, EVERGREEN, RIBBON,
 }
 
 fun ClockStyle.toSupportedOrDefault(): SupportedClockStyle = when (this) {
@@ -43,4 +44,8 @@ fun ClockStyle.toSupportedOrDefault(): SupportedClockStyle = when (this) {
     ClockStyle.EMBER   -> SupportedClockStyle.EMBER
     ClockStyle.DROPLET -> SupportedClockStyle.DROPLET
     ClockStyle.SPARK   -> SupportedClockStyle.SPARK
+    ClockStyle.SNOWFALL  -> SupportedClockStyle.SNOWFALL
+    ClockStyle.LIGHTS    -> SupportedClockStyle.LIGHTS
+    ClockStyle.EVERGREEN -> SupportedClockStyle.EVERGREEN
+    ClockStyle.RIBBON    -> SupportedClockStyle.RIBBON
 }
