@@ -27,6 +27,16 @@ enum class ClockFaceGroup(
      * to remember to remove it.
      */
     val since: String? = null,
+    /**
+     * Never sold: free in every billing mode, but added and removed like any pack.
+     *
+     * Not the same as [isBundled]. A bundled group is the floor the app cannot be
+     * without, so it is always present and cannot be removed. A free pack is ordinary
+     * catalogue content the user chooses to add; the only thing it skips is the price.
+     * `ClockFacePackProducts` reads this, so a free pack never gets a product id and a
+     * build that sells packs cannot offer it for sale by accident.
+     */
+    val isFree: Boolean = false,
 ) {
     /**
      * The defaults. Read the number, get on with the day.
