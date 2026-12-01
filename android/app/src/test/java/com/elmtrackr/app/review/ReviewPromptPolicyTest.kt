@@ -29,6 +29,15 @@ class ReviewPromptPolicyTest {
         assertTrue(verdict.blockers.isEmpty())
     }
 
+    @Test
+    fun `a session that showed the What's new sequence is not asked for a review`() {
+        val verdict = ReviewPromptPolicy.evaluate(eligibleInputs().copy(whatsNewShownThisSession = true))
+        assertFalse(verdict.eligible)
+        assertEquals(listOf(ReviewPromptBlocker.WHATS_NEW_THIS_SESSION), verdict.blockers)
+        // It holds the request back; it does not take the milestone away.
+        assertTrue(verdict.hasStrongMilestone)
+    }
+
     // ── Strong milestones ────────────────────────────────────────────────────
 
     @Test

@@ -55,6 +55,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.Layout as MeasuredLayout
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
@@ -67,6 +68,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.em
@@ -162,13 +164,14 @@ internal fun WhatsNewDialog(
 
         // Back steps back a card. On the first card it is left to reach
         // onDismissRequest, which closes the sequence and records it as seen.
-        BackHandler(enabled = shown > 0) { index = shown - 1 }
+        val previous = whatsNewCardBefore(shown)
+        BackHandler(enabled = previous != null) { previous?.let { index = it } }
 
         WhatsNewContent(
             cards = cards,
             index = shown,
             details = details,
-            onNext = { if (shown < cards.lastIndex) index = shown + 1 else onFinished() },
+            onNext = { whatsNewCardAfter(shown, cards.size)?.let { index = it } ?: onFinished() },
             onAddPack = onAddPack,
             onOpenOrbit = onOpenOrbit,
             onFinished = onFinished,
@@ -177,6 +180,18 @@ internal fun WhatsNewDialog(
         )
     }
 }
+
+/**
+ * Where a card's forward button leads: the next card's index, or null when the card
+ * is the last and going on means finishing — which records the release as seen.
+ */
+internal fun whatsNewCardAfter(index: Int, count: Int): Int? = (index + 1).takeIf { it < count }
+
+/**
+ * Where system Back leads: the previous card's index, or null on the first card,
+ * where Back closes the sequence — which also records the release as seen.
+ */
+internal fun whatsNewCardBefore(index: Int): Int? = (index - 1).takeIf { it >= 0 }
 
 /**
  * The scrim and the card, without the dialog window around them: what
@@ -338,24 +353,24 @@ private fun WhatsNewCardPage(
                 }
             }
 
-            // Everything between the progress bar and the buttons scrolls, so on a
-            // short screen or at a large font size the buttons stay where they are.
-            Column(
-                Modifier
+            WhatsNewBody(
+                modifier = Modifier
                     .weight(1f)
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(Spacing.s16),
+                    .fillMaxWidth(),
+                art = {
+                    when (card) {
+                        WhatsNewCard.SEASONAL_THEME -> WhatsNewThemeArt()
+                        WhatsNewCard.HOLIDAY_PACK ->
+                            // Room above for the badge, which straddles the frame's edge.
+                            WhatsNewPackArt(details.showFreeBadge, Modifier.padding(top = Spacing.s10))
+                        WhatsNewCard.ORBIT -> WhatsNewOrbitArt()
+                    }
+                },
             ) {
-                when (card) {
-                    WhatsNewCard.SEASONAL_THEME -> WhatsNewThemeArt()
-                    WhatsNewCard.HOLIDAY_PACK ->
-                        // Room above for the badge, which straddles the frame's edge.
-                        WhatsNewPackArt(details.showFreeBadge, Modifier.padding(top = Spacing.s10))
-                    WhatsNewCard.ORBIT -> WhatsNewOrbitArt()
-                }
                 Column(
-                    Modifier.padding(horizontal = Spacing.s2),
+                    Modifier
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = Spacing.s2),
                     verticalArrangement = Arrangement.spacedBy(Spacing.s8),
                 ) {
                     if (orbit && details.orbitYear != null) {
@@ -423,6 +438,47 @@ private fun WhatsNewCardPage(
                     }
                 }
             }
+        }
+    }
+}
+
+/**
+ * A card between its progress bar and its buttons: the illustration, then the words.
+ *
+ * The words are measured first and get what they need. The illustration takes what
+ * is left, up to its full height; on a small phone that is a little less, and the
+ * pictures are drawn to shrink. Only when even the smallest illustration leaves the
+ * words short of room — a short screen, the largest font size — do the words scroll,
+ * and the buttons below this stay where they are either way.
+ */
+@Composable
+private fun WhatsNewBody(
+    modifier: Modifier = Modifier,
+    art: @Composable () -> Unit,
+    text: @Composable () -> Unit,
+) {
+    MeasuredLayout(
+        content = {
+            Box { art() }
+            Box { text() }
+        },
+        modifier = modifier,
+    ) { measurables, constraints ->
+        val gap = Spacing.s16.roundToPx()
+        val width = constraints.maxWidth
+        val height = constraints.maxHeight
+        val artMin = Layout.whatsNewArtMinHeight.roundToPx().coerceAtMost((height - gap).coerceAtLeast(0))
+        val words = measurables[1].measure(
+            Constraints(minWidth = width, maxWidth = width, maxHeight = (height - gap - artMin).coerceAtLeast(0)),
+        )
+        val artHeight = (height - gap - words.height)
+            .coerceIn(artMin, Layout.whatsNewArtHeight.roundToPx().coerceAtLeast(artMin))
+        val picture = measurables[0].measure(
+            Constraints(minWidth = width, maxWidth = width, maxHeight = artHeight),
+        )
+        layout(width, height) {
+            picture.place(0, 0)
+            words.place(0, picture.height + gap)
         }
     }
 }

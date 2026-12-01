@@ -162,8 +162,14 @@ object Layout {
     /** The card's corner. Rounder than [CornerRadius.Large]: it floats, and reads as a sheet. */
     val whatsNewCardRadius = 28.dp
 
-    /** The illustration at the head of each card. */
+    /** The illustration at the head of each card, where the card has the room. */
     val whatsNewArtHeight = 236.dp
+
+    /**
+     * As small as the illustration is allowed to get before the text under it
+     * scrolls instead. Below this the three pictures stop reading as what they are.
+     */
+    val whatsNewArtMinHeight = 120.dp
 
     /** The illustration's own corner. */
     val whatsNewArtRadius = 20.dp

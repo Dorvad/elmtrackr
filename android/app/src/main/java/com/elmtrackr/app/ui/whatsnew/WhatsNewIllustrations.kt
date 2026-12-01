@@ -5,11 +5,14 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -40,6 +43,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
@@ -89,14 +93,19 @@ import kotlin.math.sin
  * body beside them say everything they show.
  */
 
-/** A frame for an illustration: the spec's height and corner, never mirrored. */
+/**
+ * A frame for an illustration: as tall as it is given, up to the spec's height, and
+ * never mirrored. Each picture is drawn to fit whatever height that turns out to be,
+ * because the card gives the text what it needs first.
+ */
 @Composable
 private fun ArtFrame(modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Box(
             modifier
                 .fillMaxWidth()
-                .height(Layout.whatsNewArtHeight),
+                .heightIn(max = Layout.whatsNewArtHeight)
+                .fillMaxHeight(),
             content = content,
         )
     }
@@ -204,29 +213,40 @@ internal fun WhatsNewThemeArt(modifier: Modifier = Modifier) {
 @Composable
 internal fun WhatsNewPackArt(showFreeBadge: Boolean, modifier: Modifier = Modifier) {
     ArtFrame(modifier.clearAndSetSemantics { }) {
-        Column(
-            Modifier
-                .fillMaxSize()
-                .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(Layout.whatsNewArtRadius))
-                .padding(Spacing.s14),
-            verticalArrangement = Arrangement.spacedBy(Spacing.s10),
-        ) {
-            ClockFaceGroup.HOLIDAY.faces.chunked(PACK_COLUMNS).forEach { row ->
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .weight(1f),
-                    horizontalArrangement = Arrangement.spacedBy(Spacing.s10),
-                ) {
-                    row.forEach { face ->
-                        WatchFacePreview(
-                            style = face,
-                            modifier = Modifier
-                                .weight(1f)
-                                .fillMaxSize(),
-                            shape = RoundedCornerShape(Spacing.s14),
-                            plate = MaterialTheme.colorScheme.surface,
-                        )
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            // Each face prints a sample reading at the user's font size. In a frame
+            // that has been squeezed — a short screen, the largest font — the reading
+            // no longer fits its tile and lands on the drawing, so the drawings go
+            // alone.
+            val showReadings = maxHeight >= Layout.whatsNewArtHeight * READINGS_FROM_SHARE_OF_FULL_HEIGHT
+            Column(
+                Modifier
+                    .fillMaxSize()
+                    .background(
+                        MaterialTheme.colorScheme.surfaceVariant,
+                        RoundedCornerShape(Layout.whatsNewArtRadius),
+                    )
+                    .padding(Spacing.s14),
+                verticalArrangement = Arrangement.spacedBy(Spacing.s10),
+            ) {
+                ClockFaceGroup.HOLIDAY.faces.chunked(PACK_COLUMNS).forEach { row ->
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .weight(1f),
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.s10),
+                    ) {
+                        row.forEach { face ->
+                            WatchFacePreview(
+                                style = face,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxSize(),
+                                showReading = showReadings,
+                                shape = RoundedCornerShape(Spacing.s14),
+                                plate = MaterialTheme.colorScheme.surface,
+                            )
+                        }
                     }
                 }
             }
@@ -255,6 +275,9 @@ internal fun WhatsNewPackArt(showFreeBadge: Boolean, modifier: Modifier = Modifi
 }
 
 private const val PACK_COLUMNS = 2
+
+/** Below this share of the frame's full height the faces are drawn without their readings. */
+private const val READINGS_FROM_SHARE_OF_FULL_HEIGHT = 0.85f
 
 // ── Card 3: ElmTrackr Orbit ──────────────────────────────────────────────────
 
@@ -345,19 +368,23 @@ private fun DrawScope.drawOrbit(
     )
     drawCircle(OrbitInk, PLANET_RADIUS * unit, planet)
 
-    // The two months that are named: where the year began and where it is.
-    fun label(text: String, above: Offset, gap: Float, color: Color) {
+    // The two months that are named: where the year is, and where it began. The
+    // labels are text at the user's font size over a drawing that may have been
+    // squeezed; when the two would run into each other, December — the point of the
+    // picture — is the one that stays.
+    fun label(text: String, above: Offset, gap: Float, color: Color): Pair<TextLayoutResult, Offset> {
         val layout = measurer.measure(text, labelStyle.copy(color = color), maxLines = 1)
-        drawText(
-            layout,
-            topLeft = Offset(
-                x = (above.x - layout.size.width / 2f).coerceIn(0f, size.width - layout.size.width),
-                y = (above.y - gap * unit - layout.size.height).coerceAtLeast(0f),
-            ),
+        val topLeft = Offset(
+            x = (above.x - layout.size.width / 2f).coerceIn(0f, (size.width - layout.size.width).coerceAtLeast(0f)),
+            y = (above.y - gap * unit - layout.size.height).coerceAtLeast(0f),
         )
+        return layout to topLeft
     }
-    label(january, monthAt(0), LABEL_GAP, OrbitInkSoft)
-    label(december, planet, PLANET_RING_RADIUS + LABEL_GAP / 2, OrbitInk)
+    val (decemberText, decemberAt) = label(december, planet, PLANET_RING_RADIUS + LABEL_GAP / 2, OrbitInk)
+    val (januaryText, januaryAt) = label(january, monthAt(0), LABEL_GAP, OrbitInkSoft)
+    drawText(decemberText, topLeft = decemberAt)
+    val clear = januaryAt.x >= decemberAt.x + decemberText.size.width + LABEL_GAP * unit
+    if (clear) drawText(januaryText, topLeft = januaryAt)
 }
 
 // The orbit, in the units of its 310 × 220 design grid.

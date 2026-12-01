@@ -22,6 +22,7 @@ class DashboardPromoSlotTest {
         holidayPackPromoEligible: Boolean = false,
         orbitState: OrbitDashboardState = OrbitDashboardState.NONE,
         shiftRunning: Boolean = false,
+        whatsNewVisible: Boolean = false,
     ) = DashboardPromoInputs(
         unresolvedRefundCount = unresolvedRefundCount,
         isRefundWindow = isRefundWindow,
@@ -34,6 +35,7 @@ class DashboardPromoSlotTest {
         holidayPackPromoEligible = holidayPackPromoEligible,
         orbitState = orbitState,
         shiftRunning = shiftRunning,
+        whatsNewVisible = whatsNewVisible,
     )
 
     @Test
@@ -420,6 +422,58 @@ class DashboardPromoSlotTest {
                 DashboardPromo.PROJECT_SUMMARY,
             ),
             resolveDashboardPromos(running),
+        )
+    }
+
+    // ── "What's new" ──────────────────────────────────────────────────────────
+
+    /** A dialog over the dashboard, like the update wizard, and handled exactly like it. */
+    @Test
+    fun `nothing competes with the What's new sequence`() {
+        val everything = inputs(
+            unresolvedRefundCount = 5,
+            isRefundWindow = true,
+            setupChecklistAvailable = true,
+            projectSummaryAvailable = true,
+            shiftRecapAvailable = true,
+            holidayPackPromoEligible = true,
+            orbitState = OrbitDashboardState.FIRST_APPEARANCE,
+            whatsNewVisible = true,
+        )
+
+        assertTrue(resolveDashboardPromos(everything).isEmpty())
+        assertNull(activeDashboardPromo(everything))
+    }
+
+    @Test
+    fun `each nudge on its own is hidden under the What's new sequence`() {
+        val alone = listOf(
+            inputs(shiftRecapAvailable = true),
+            inputs(unresolvedRefundCount = 2, isRefundWindow = true),
+            inputs(orbitState = OrbitDashboardState.COMPACT),
+            inputs(hasNoShifts = true),
+            inputs(setupChecklistAvailable = true),
+            inputs(projectSummaryAvailable = true),
+            inputs(holidayPackPromoEligible = true),
+        )
+        for (given in alone) {
+            assertTrue("shown without the sequence", resolveDashboardPromos(given).isNotEmpty())
+            assertTrue(resolveDashboardPromos(given.copy(whatsNewVisible = true)).isEmpty())
+        }
+    }
+
+    @Test
+    fun `when the sequence closes the slot is as it would have been`() {
+        val under = inputs(
+            unresolvedRefundCount = 1,
+            isRefundWindow = true,
+            orbitState = OrbitDashboardState.FIRST_APPEARANCE,
+            holidayPackPromoEligible = true,
+            whatsNewVisible = true,
+        )
+        assertEquals(
+            listOf(DashboardPromo.REFUND_REMINDER, DashboardPromo.ORBIT, DashboardPromo.HOLIDAY_PACK),
+            resolveDashboardPromos(under.copy(whatsNewVisible = false)),
         )
     }
 
