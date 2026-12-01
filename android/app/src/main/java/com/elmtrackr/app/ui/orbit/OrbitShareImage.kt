@@ -3,6 +3,7 @@ package com.elmtrackr.app.ui.orbit
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
+import android.graphics.Picture
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,12 +21,16 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.layer.GraphicsLayer
+import androidx.compose.ui.graphics.Canvas as ComposeCanvas
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.ContentDrawScope
+import androidx.compose.ui.graphics.drawscope.draw
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -35,7 +40,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
@@ -199,18 +203,65 @@ internal const val ORBIT_SHARE_HEIGHT_PX = 1920
 private const val ORBIT_SHARE_DENSITY = 3f
 
 /**
- * Composes the share image off to the side and records it into [layer].
+ * Where the share image is recorded, and what turns the recording into a bitmap.
+ *
+ * A [Picture], not a graphics layer. The plan proposed `GraphicsLayer.toImageBitmap()`
+ * and asked for it to be checked for a composable that is never shown, on the oldest
+ * Android the app supports; it could not be checked, and under the screenshot renderer
+ * it returned nothing. A `Picture` is a plain list of drawing commands that has been
+ * in Android since the first release: the share image is recorded into one each time
+ * it is drawn, and played back onto an ordinary bitmap when the user taps Share. A
+ * test does exactly that and looks at the result.
+ */
+internal class OrbitShareRecorder {
+    private val picture = Picture()
+    private var recorded = false
+
+    /** Called from the draw pass with the share image's content. */
+    fun record(scope: ContentDrawScope) {
+        val canvas = ComposeCanvas(picture.beginRecording(ORBIT_SHARE_WIDTH_PX, ORBIT_SHARE_HEIGHT_PX))
+        try {
+            with(scope) {
+                draw(
+                    density = this,
+                    layoutDirection = layoutDirection,
+                    canvas = canvas,
+                    size = Size(ORBIT_SHARE_WIDTH_PX.toFloat(), ORBIT_SHARE_HEIGHT_PX.toFloat()),
+                ) { scope.drawContent() }
+            }
+        } finally {
+            picture.endRecording()
+        }
+        recorded = true
+    }
+
+    /**
+     * The image as 1080 × 1920 pixels, or null if nothing has been drawn yet — a tap
+     * on Share in the frame before the card first draws.
+     */
+    fun toBitmap(): Bitmap? {
+        if (!recorded) return null
+        return Bitmap.createBitmap(ORBIT_SHARE_WIDTH_PX, ORBIT_SHARE_HEIGHT_PX, Bitmap.Config.ARGB_8888)
+            .also { android.graphics.Canvas(it).drawPicture(picture) }
+    }
+}
+
+@Composable
+internal fun rememberOrbitShareRecorder(): OrbitShareRecorder = remember { OrbitShareRecorder() }
+
+/**
+ * Composes the share image off to the side and records it into [recorder].
  *
  * It takes no room — it measures its content at exactly 1080 × 1920 and reports a
  * size of zero — and it draws nothing on screen: the draw pass records the content
- * into the layer and stops there. `layer.toImageBitmap()` then gives the picture.
+ * and stops there.
  *
  * The density is fixed and the font scale is 1, so the image is the same for someone
  * on a small phone with large text as for anyone else. It is hidden from
  * accessibility services; the preview on the card is what describes it.
  */
 @Composable
-internal fun OrbitShareCapture(layer: GraphicsLayer, model: OrbitShareModel) {
+internal fun OrbitShareCapture(recorder: OrbitShareRecorder, model: OrbitShareModel) {
     Box(
         Modifier
             .layout { measurable, _ ->
@@ -219,11 +270,7 @@ internal fun OrbitShareCapture(layer: GraphicsLayer, model: OrbitShareModel) {
                 )
                 layout(0, 0) { placeable.place(0, 0) }
             }
-            .drawWithContent {
-                layer.record(size = IntSize(ORBIT_SHARE_WIDTH_PX, ORBIT_SHARE_HEIGHT_PX)) {
-                    this@drawWithContent.drawContent()
-                }
-            }
+            .drawWithContent { recorder.record(this) }
             .clearAndSetSemantics { },
     ) {
         CompositionLocalProvider(LocalDensity provides Density(ORBIT_SHARE_DENSITY, fontScale = 1f)) {

@@ -53,9 +53,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.graphics.layer.GraphicsLayer
-import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -108,7 +105,7 @@ fun OrbitViewerScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val shareLayer = rememberGraphicsLayer()
+    val shareRecorder = rememberOrbitShareRecorder()
     val touchExploration = rememberTouchExploration()
     var leaveForReports by remember { mutableStateOf(false) }
     var shareFailed by remember { mutableStateOf(false) }
@@ -134,7 +131,7 @@ fun OrbitViewerScreen(
         // seconds would leave mid-sentence. Reduce motion turns it off as well.
         autoAdvance = auroraMotionEnabled() && !touchExploration,
         explicitControls = touchExploration,
-        shareLayer = shareLayer,
+        shareRecorder = shareRecorder,
         shareFailed = shareFailed,
         onShareFailureShown = { shareFailed = false },
         onNext = viewModel::next,
@@ -146,7 +143,7 @@ fun OrbitViewerScreen(
                 val ready = state as? OrbitUiState.Ready ?: return@OrbitPersonaActions
                 scope.launch {
                     try {
-                        val image = shareLayer.toImageBitmap().asAndroidBitmap()
+                        val image = checkNotNull(shareRecorder.toBitmap()) { "share image not drawn yet" }
                         OrbitShareExporter.share(context, image, ready.year.year, chooserTitle)
                     } catch (e: kotlinx.coroutines.CancellationException) {
                         throw e
@@ -174,7 +171,7 @@ fun OrbitViewerScreen(
  * @param explicitControls whether Previous and Next are shown as buttons. They are
  *   when a screen reader is exploring by touch: the tap zones are invisible, and an
  *   invisible control is not one a screen-reader user can find.
- * @param shareLayer where the share image is recorded, or null to leave it out.
+ * @param shareRecorder where the share image is recorded, or null to leave it out.
  */
 @Composable
 internal fun OrbitViewerContent(
@@ -186,7 +183,7 @@ internal fun OrbitViewerContent(
     onClose: () -> Unit,
     personaActions: OrbitPersonaActions,
     modifier: Modifier = Modifier,
-    shareLayer: GraphicsLayer? = null,
+    shareRecorder: OrbitShareRecorder? = null,
     shareFailed: Boolean = false,
     onShareFailureShown: () -> Unit = {},
 ) {
@@ -203,7 +200,7 @@ internal fun OrbitViewerContent(
                 onPrevious = onPrevious,
                 onClose = onClose,
                 personaActions = personaActions,
-                shareLayer = shareLayer,
+                shareRecorder = shareRecorder,
             )
         }
         val failure = stringResource(R.string.orbit_share_failed)
@@ -243,7 +240,7 @@ private fun OrbitReady(
     onPrevious: () -> Unit,
     onClose: () -> Unit,
     personaActions: OrbitPersonaActions,
-    shareLayer: GraphicsLayer?,
+    shareRecorder: OrbitShareRecorder?,
 ) {
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val motion = auroraMotionEnabled()
@@ -339,8 +336,8 @@ private fun OrbitReady(
             }
         }
     }
-    if (shareLayer != null && state.card == OrbitCardId.PERSONA) {
-        OrbitShareCapture(shareLayer, rememberOrbitShareModel(state.year, state.hidePay))
+    if (shareRecorder != null && state.card == OrbitCardId.PERSONA) {
+        OrbitShareCapture(shareRecorder, rememberOrbitShareModel(state.year, state.hidePay))
     }
 }
 
