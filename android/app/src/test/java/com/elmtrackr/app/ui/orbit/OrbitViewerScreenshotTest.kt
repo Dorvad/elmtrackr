@@ -92,10 +92,7 @@ class OrbitViewerScreenshotTest {
     @Test fun personaPayShown() = card("orbit-11-persona-pay-shown", OrbitCardId.PERSONA, hidePay = false)
 
     /** A year whose longest run is one day leads card 7 with its busiest month. */
-    @Test fun streaksMonthLed() = capture("orbit-07-streaks-month-led") {
-        val sparse = sparseYear()
-        Viewer(OrbitUiState.Ready(sparse, sparse.cards.filter { it in ORBIT_DRAWN_CARDS }, index = 2))
-    }
+    @Test fun streaksMonthLed() = card("orbit-07-streaks-month-led", OrbitCardId.STREAKS, year = sparseYear())
 
     // ── Hebrew: right to left ─────────────────────────────────────────────────
 
