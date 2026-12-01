@@ -1,6 +1,7 @@
 package com.elmtrackr.app.data.local
 
 import com.elmtrackr.app.data.local.dao.AbsenceAllocationDao
+import com.elmtrackr.app.data.local.dao.ClockFaceUsageDao
 import com.elmtrackr.app.data.local.dao.AbsenceEventDao
 import com.elmtrackr.app.data.local.dao.CompensationProfileDao
 import com.elmtrackr.app.data.local.dao.LeaveBalanceSnapshotDao
@@ -26,6 +27,7 @@ import javax.inject.Singleton
 class LocalUserDataCleaner @Inject constructor(
     private val database: ElmTrackrDatabase,
     private val shiftDao: ShiftDao,
+    private val clockFaceUsageDao: ClockFaceUsageDao,
     private val settingsDao: SettingsDao,
     private val profileDao: ProfileDao,
     private val refundClaimDao: RefundClaimDao,
@@ -53,6 +55,9 @@ class LocalUserDataCleaner @Inject constructor(
         // and settings intact) with nothing to resume it.
         database.withTransaction {
             shiftDao.deleteAllForUser(userId)
+            // The clock-face log is keyed by shift and never leaves the device, so
+            // nothing else would ever remove it.
+            clockFaceUsageDao.deleteAllForUser(userId)
             refundClaimDao.deleteAllForUser(userId)
             settingsDao.deleteAllForUser(userId)
             compensationProfileDao.deleteAllForUser(userId)

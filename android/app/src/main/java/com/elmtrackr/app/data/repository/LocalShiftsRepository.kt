@@ -1,5 +1,6 @@
 package com.elmtrackr.app.data.repository
 
+import com.elmtrackr.app.data.clockfaces.ClockFaceUsageRecorder
 import com.elmtrackr.app.data.local.TransactionRunner
 import com.elmtrackr.app.data.local.dao.CompensationProfileDao
 import com.elmtrackr.app.data.local.dao.ShiftDao
@@ -38,6 +39,9 @@ class LocalShiftsRepository @Inject constructor(
     // lookup.
     private val compensationProfileDao: CompensationProfileDao,
     private val transactionRunner: TransactionRunner,
+    // Defaulted so the many tests that are not about the clock-face log need not
+    // mention it; the app's graph always supplies the Room-backed recorder.
+    private val clockFaceUsageRecorder: ClockFaceUsageRecorder = ClockFaceUsageRecorder.None,
 ) : ShiftsRepository {
 
     // clockIn is check-then-insert; without this a double tap could create
@@ -132,6 +136,11 @@ class LocalShiftsRepository @Inject constructor(
             lastSyncedAt = null,
         )
         shiftDao.insertShift(entity)
+        // Here rather than at the call sites for the reason workplaceId is stamped
+        // above: every punch path reaches this function. Only for a shift this call
+        // created — the early returns above answer with a shift whose face was
+        // recorded when it was first punched.
+        clockFaceUsageRecorder.record(userId, entity.localId)
         syncTrigger.schedule()
         return entity.toDomain()
     }
@@ -156,6 +165,9 @@ class LocalShiftsRepository @Inject constructor(
             syncStatus = syncStatusForMutation(existing),
         )
         shiftDao.updateShift(updated)
+        // Recorded again so that a face changed while the shift ran is credited to
+        // the one on screen at the end of it.
+        clockFaceUsageRecorder.record(existing.userId, localId)
         syncTrigger.schedule()
         return updated.toDomain()
     }
