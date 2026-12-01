@@ -10,7 +10,7 @@
   Every count is a plural with one, few, many and other, and "one" keeps its
   number: it is also 21, 31 and 101.
 -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Viewer chrome -->
     <string name="orbit_header">ElmTrackr Orbit · %1$d</string>
@@ -27,8 +27,13 @@
 
     <!-- Card 1: the big number -->
     <string name="orbit_big_number_eyebrow">Ваш год на работе</string>
-    <!-- Under the big figure, which is the count: "1,348 / hours on the clock". -->
-    <plurals name="orbit_big_number_unit">
+    <!-- Under the big figure, which is the count: "1,348 / hours on the clock".
+         The number is drawn on its own line above this one, so no item repeats it.
+         Lint's ImpliedQuantity check expects a %d because the Russian "one" form
+         covers 1, 21, 31 and so on; here that is exactly what is wanted — the
+         unit agrees with the figure above it — so the check is switched off for
+         this one resource. -->
+    <plurals name="orbit_big_number_unit" tools:ignore="ImpliedQuantity">
         <item quantity="one">час работы</item>
         <item quantity="few">часа работы</item>
         <item quantity="many">часов работы</item>
