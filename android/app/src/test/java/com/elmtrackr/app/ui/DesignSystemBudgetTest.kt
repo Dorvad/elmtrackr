@@ -94,6 +94,11 @@ class DesignSystemBudgetTest {
         // colours are the seasonal tokens in ui/theme; the two pigments it declares are
         // artwork that belongs to one face.
         "HolidayClockFaces.kt",
+        // The seasonal touches: a holly sprig, the dashboard's snow and the string of
+        // lights. Only drawing, like the faces above — its dp are the geometry of
+        // those three pictures and where the flakes sit in the screen margin. It
+        // declares no colour of its own; every tint is a token in ui/theme.
+        "SeasonalDecor.kt",
         "RetroFlipBoard.kt",
         "RideProviderGraphics.kt",
         "PaidProjectsUpdateWizard.kt",

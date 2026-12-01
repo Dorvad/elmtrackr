@@ -8,6 +8,11 @@ import androidx.compose.ui.graphics.compositeOver
 import com.elmtrackr.app.ui.theme.labelOnFill
 import com.elmtrackr.app.ui.theme.contrastRatio
 import com.elmtrackr.app.ui.theme.readableInk
+import com.elmtrackr.app.ui.seasonal.GarlandGround
+import com.elmtrackr.app.ui.seasonal.MinimalGarlandLift
+import com.elmtrackr.app.ui.seasonal.SeasonalLogoAccent
+import com.elmtrackr.app.ui.seasonal.SnowLayer
+import com.elmtrackr.app.ui.seasonal.seasonalLights
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.activity.compose.BackHandler
@@ -479,7 +484,7 @@ private fun DashboardReady(
     val isTablet = isTabletLayout()
 
     CompositionLocalProvider(LocalWorkZone provides workZone) {
-    AuroraScreen {
+    AuroraScreen(backdrop = { SnowLayer(Modifier.matchParentSize()) }) {
             DashboardHeader(displayName = state.displayName)
 
             syncAttention?.let { attention ->
@@ -851,6 +856,7 @@ private fun DashboardHeader(
                 verticalAlignment     = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
+                SeasonalLogoAccent {
                 Box(
                     modifier = Modifier
                         .size(22.dp)
@@ -869,6 +875,7 @@ private fun DashboardHeader(
                         tint               = AuroraWhite,
                         modifier           = Modifier.size(14.dp),
                     )
+                }
                 }
                 Text(
                     text       = stringResource(R.string.dashboard_wordmark),
@@ -1122,7 +1129,7 @@ private fun ClassicClockCard(
     val progressColor = if (isOvertime) AuroraPeach else AuroraIndigo
     val trackColor = MaterialTheme.colorScheme.outlineVariant
 
-    ElmCard(modifier = Modifier.fillMaxWidth()) {
+    ElmCard(modifier = Modifier.fillMaxWidth().seasonalLights()) {
         Column(
             modifier            = Modifier.fillMaxWidth().padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -1239,7 +1246,7 @@ private fun MinimalClockCard(
     val clockInContentDescription = stringResource(R.string.dashboard_clock_in_accessibility)
     val clockOutContentDescription = stringResource(R.string.dashboard_clock_out_accessibility)
     Column(
-        modifier            = Modifier.fillMaxWidth(),
+        modifier            = Modifier.fillMaxWidth().seasonalLights(lift = MinimalGarlandLift),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         ShiftElapsedDisplay(
@@ -1316,6 +1323,7 @@ private fun AuroraClockCard(
     Box(
         modifier = Modifier
             .fillMaxWidth()
+            .seasonalLights(GarlandGround.GRADIENT)
             .background(brush = brush, shape = RoundedCornerShape(CornerRadius.Large))
             .padding(24.dp),
         contentAlignment = Alignment.Center,
