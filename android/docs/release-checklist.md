@@ -163,8 +163,10 @@ most commonly breaks — serialization, reflection, deep links):
 
 ## 3. Hebrew / RTL walkthrough **[manual — device in Hebrew]**
 
-Status: string resources have full parity (1,027 strings in both `values/` and
-`values-iw/`, verified July 2026). What still needs human eyes:
+Status: string resources have full parity (2,170 translatable strings, plurals
+and arrays in both `values/` and `values-iw/`, verified December 2026). The
+1.4.0 strings — `strings_orbit.xml` and `strings_december.xml` — are a first
+pass that no native reader has seen yet. What still needs human eyes:
 
 Set the in-app language to עברית (or device language to Hebrew) and check
 every screen for: leftover English, truncated text, wrong alignment, and
@@ -284,6 +286,15 @@ Android Studio's App Inspection → Background Task Inspector.
 - [ ] **Full sequence in Hebrew.** In-app language עברית. Play every card from the
       first to the last: no leftover English, no clipped headline, the progress bar
       fills from the right, and tapping the left 70% goes forward.
+- [ ] **Full sequence in Arabic and in Russian.** The same, once in العربية and
+      once in Русский: no leftover English and no clipped headline. In Arabic,
+      look at the digits: counts, dates and clock times should not mix two
+      numeral systems on one card. In Russian, look at the share preview on the
+      last card with "Hide pay amounts" off: the amount must not be cut short.
+- [ ] **The renamed clock face.** The Journeys face that used to be called Orbit
+      is "Satellite" (לוויין, قمر صناعي, Спутник) in the picker, the face store and
+      on Orbit's favourite-clock card. A user who had it selected before the
+      update still has it selected.
 - [ ] **Tap zones, left-to-right and right-to-left.** English: right 70% is next,
       left 30% is previous. Hebrew or Arabic: mirrored. Press and hold pauses on
       both; releasing resumes.
@@ -407,6 +418,10 @@ date is moved with the debug override described in §5b.
 - [ ] **Hebrew walkthrough.** In-app language עברית: no leftover English, the
       progress bar fills from the right, Skip and Close are on the left, forward
       slides the other way, and the illustrations are not mirrored.
+- [ ] **Arabic and Russian walkthrough.** The same three cards in العربية and in
+      Русский: no leftover English, and on card 2 the four small clocks still show
+      their time (they drop it when the text under them runs long). The pack is
+      the winter pack in all three languages (חורף, الشتاء, Зима), never a holiday.
 - [ ] **Largest font size and a small screen.** System font at its largest, and
       separately a small phone: the text scrolls inside the card and the buttons stay
       at the bottom. Nothing is clipped.
@@ -490,7 +505,7 @@ must be unique across all form factors, so `:wear` uses its own range,
 | Upload keystore | Guide ready (§1); generate + store manually |
 | Release signing config | Done — safe debug fallback when keystore absent |
 | R8 release build verified | Done in CI-equivalent build; re-verify on device (§2) |
-| Hebrew string parity | Done (1,027/1,027); device walkthrough pending (§3) |
+| Hebrew string parity | Done (2,170/2,170); native review of the 1.4.0 strings and device walkthrough pending (§3) |
 | Crash reporting | Done — opt-out toggle shipped; DSN setup pending (§4) |
 | Data safety form | **Blocking** — rejected September 2026; re-declare from [play-data-safety.md](./play-data-safety.md), and republish the privacy policy with it |
 | Sign in with Google | Client shipped and tested; Google Cloud + Supabase config pending (§4b) |
