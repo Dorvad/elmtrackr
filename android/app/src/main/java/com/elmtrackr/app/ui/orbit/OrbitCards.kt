@@ -32,12 +32,14 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -47,8 +49,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.elmtrackr.app.R
 import com.elmtrackr.app.domain.orbit.OrbitBigNumber
@@ -64,6 +68,8 @@ import com.elmtrackr.app.domain.orbit.OrbitStreaksHeadline
 import com.elmtrackr.app.domain.orbit.OrbitWorkClock
 import com.elmtrackr.app.domain.orbit.OrbitYear
 import com.elmtrackr.app.ui.common.appLocale
+import com.elmtrackr.app.ui.theme.CornerRadius
+import com.elmtrackr.app.ui.theme.Layout
 import com.elmtrackr.app.ui.theme.OrbitAquaInk
 import com.elmtrackr.app.ui.theme.OrbitBackground
 import com.elmtrackr.app.ui.theme.OrbitBarQuiet
@@ -79,6 +85,7 @@ import com.elmtrackr.app.ui.theme.OrbitPanel
 import com.elmtrackr.app.ui.theme.OrbitPeachInk
 import com.elmtrackr.app.ui.theme.OrbitProgress
 import com.elmtrackr.app.ui.theme.OrbitTrack
+import com.elmtrackr.app.ui.theme.Spacing
 import java.text.NumberFormat
 import java.time.LocalTime
 import java.time.Month
@@ -148,7 +155,7 @@ internal fun OrbitBigNumberCard(card: OrbitBigNumber, modifier: Modifier = Modif
         modifier = modifier.semantics(mergeDescendants = true) { },
         top = {
             OrbitEyebrow(stringResource(R.string.orbit_big_number_eyebrow), OrbitAquaInk)
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(Spacing.s6))
             OrbitFigure(orbitCount(card.hours, locale))
             Text(
                 pluralStringResource(R.plurals.orbit_big_number_unit, card.hours),
@@ -156,7 +163,7 @@ internal fun OrbitBigNumberCard(card: OrbitBigNumber, modifier: Modifier = Modif
                 fontWeight = FontWeight.Bold,
                 color = OrbitInk,
             )
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(Spacing.s10))
             OrbitSubline(pluralStringResource(R.plurals.orbit_big_number_shifts, card.shiftCount, card.shiftCount))
         },
         bottom = {
@@ -167,7 +174,7 @@ internal fun OrbitBigNumberCard(card: OrbitBigNumber, modifier: Modifier = Modif
                             from = stringResource(R.string.orbit_comparison_airport_from),
                             to = stringResource(R.string.orbit_comparison_airport_to),
                         )
-                        Spacer(Modifier.height(14.dp))
+                        Spacer(Modifier.height(Spacing.s14))
                     }
                     Text(
                         orbitComparisonText(comparison),
@@ -203,9 +210,9 @@ internal fun OrbitWorkClockCard(card: OrbitWorkClock, modifier: Modifier = Modif
         modifier = modifier.semantics(mergeDescendants = true) { },
         top = {
             OrbitEyebrow(stringResource(R.string.orbit_work_clock_eyebrow), OrbitAquaInk)
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Spacing.s8))
             OrbitHeadline(stringResource(R.string.orbit_work_clock_headline, card.usualClockIn.format(time)))
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(Spacing.s10))
             OrbitSubline(stringResource(R.string.orbit_work_clock_sub))
         },
         bottom = {
@@ -215,7 +222,7 @@ internal fun OrbitWorkClockCard(card: OrbitWorkClock, modifier: Modifier = Modif
                 hourLabels = hourLabels,
                 description = orbitHeatmapDescription(card.heatmap, locale, time),
             )
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(Spacing.s20))
             OrbitNote(
                 icon = Icons.Filled.Schedule,
                 tint = OrbitAquaInk,
@@ -272,15 +279,15 @@ internal fun OrbitStreaksCard(card: OrbitStreaks, modifier: Modifier = Modifier)
         modifier = modifier.semantics(mergeDescendants = true) { },
         top = {
             OrbitEyebrow(stringResource(R.string.orbit_streaks_eyebrow), OrbitPeachInk)
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Spacing.s8))
             if (streakLeads) {
                 val run = card.longestStreak
                 OrbitHeadline(pluralStringResource(R.plurals.orbit_streaks_headline, run.days, run.days))
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(Spacing.s10))
                 OrbitSubline(
                     stringResource(R.string.orbit_streaks_sub, run.start.format(dayMonth), run.end.format(dayMonth)),
                 )
-                Spacer(Modifier.height(18.dp))
+                Spacer(Modifier.height(Spacing.s18))
                 OrbitStreakChips(run, locale)
             } else {
                 // A one-day "streak" is not a streak; the card leads with the month.
@@ -295,7 +302,7 @@ internal fun OrbitStreaksCard(card: OrbitStreaks, modifier: Modifier = Modifier)
                     fontWeight = FontWeight.SemiBold,
                     color = OrbitInk,
                 )
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(Spacing.s12))
             }
             OrbitMonthBars(
                 minutes = card.monthlyWorkedMinutes,
@@ -304,7 +311,7 @@ internal fun OrbitStreaksCard(card: OrbitStreaks, modifier: Modifier = Modifier)
                 description = monthDescription,
             )
             card.longestBreak?.let { gap ->
-                Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(Spacing.s16))
                 OrbitNote(
                     icon = null,
                     tint = OrbitPeachInk,
@@ -312,13 +319,32 @@ internal fun OrbitStreaksCard(card: OrbitStreaks, modifier: Modifier = Modifier)
                         R.plurals.orbit_streaks_break,
                         gap.days,
                         gap.days,
-                        orbitMonthName(gap.start.month, locale),
+                        orbitMonthName(orbitBreakMonth(gap), locale),
                     ),
                 )
             }
         },
     )
 }
+
+/**
+ * The month a break is said to be "in": the one that holds most of its days.
+ *
+ * A break is named by one month because that is how a person remembers it — "I was
+ * off in September" — and its first day is the wrong month to name whenever the
+ * break starts at the end of one: six weeks off from 28 August are not a break "in
+ * August". On a tie the earlier month is named.
+ */
+internal fun orbitBreakMonth(gap: OrbitDayRun): Month =
+    generateSequence(gap.start) { it.plusDays(1) }
+        .takeWhile { !it.isAfter(gap.end) }
+        .groupingBy { it.month to it.year }
+        .eachCount()
+        .entries
+        // Insertion order is calendar order, and maxByOrNull keeps the first of equals.
+        .maxByOrNull { it.value }
+        ?.key?.first
+        ?: gap.start.month
 
 /** The days of the run as chips, the day of the month on each, six to a row. */
 @Composable
@@ -328,16 +354,16 @@ private fun OrbitStreakChips(run: OrbitDayRun, locale: Locale) {
     val hidden = days.size - shown.size
     val labels: List<String> = shown.map { String.format(locale, "%d", it.dayOfMonth) } +
         if (hidden > 0) listOf(stringResource(R.string.orbit_streaks_more_days, hidden)) else emptyList()
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.s8)) {
         labels.chunked(STREAK_CHIPS_PER_ROW).forEachIndexed { rowIndex, row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s8)) {
                 row.forEachIndexed { index, label ->
                     val isMore = hidden > 0 && rowIndex * STREAK_CHIPS_PER_ROW + index == labels.lastIndex
                     Box(
                         Modifier
                             .weight(1f)
                             .height(40.dp)
-                            .clip(RoundedCornerShape(14.dp))
+                            .clip(RoundedCornerShape(Spacing.s14))
                             .background(if (isMore) OrbitBarQuiet else OrbitHighlight),
                         contentAlignment = Alignment.Center,
                     ) {
@@ -372,26 +398,34 @@ internal fun OrbitPersonaCardContent(
         top = {
             Column(Modifier.semantics(mergeDescendants = true) { }) {
                 OrbitEyebrow(stringResource(R.string.orbit_persona_eyebrow, year.year), OrbitPeachInk)
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(Spacing.s4))
                 OrbitHeadline(
                     orbitPersonaName(year.persona.persona),
                     maxSize = 52.sp,
                     maxLines = 2,
                 )
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(Spacing.s8))
                 OrbitSubline(orbitPersonaDescription(year.persona))
             }
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(Spacing.s24))
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 val previewLabel = stringResource(R.string.orbit_share_preview_description)
-                OrbitShareCard(
-                    model = share,
-                    modifier = Modifier
-                        .width(236.dp)
-                        .semantics(mergeDescendants = true) { contentDescription = previewLabel },
-                )
+                // A picture of the picture: the shared image is drawn at one fixed
+                // text size whatever the phone's font setting, so its preview is
+                // too. At the largest font size the card's own text would otherwise
+                // outgrow the card and show "1…" where the hours are.
+                CompositionLocalProvider(
+                    LocalDensity provides Density(LocalDensity.current.density, fontScale = 1f),
+                ) {
+                    OrbitShareCard(
+                        model = share,
+                        modifier = Modifier
+                            .width(236.dp)
+                            .semantics(mergeDescendants = true) { contentDescription = previewLabel },
+                    )
+                }
             }
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(Spacing.s24))
         },
         bottom = {
             // Offered only when there is a figure to hide. With no rate set there is
@@ -402,10 +436,10 @@ internal fun OrbitPersonaCardContent(
                     Modifier
                         .fillMaxWidth()
                         .heightIn(min = 56.dp)
-                        .clip(RoundedCornerShape(18.dp))
+                        .clip(RoundedCornerShape(CornerRadius.Button))
                         .background(OrbitPanel)
                         .toggleable(value = hidePay, role = Role.Switch, onValueChange = actions.onHidePayChange)
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                        .padding(horizontal = Spacing.s16, vertical = Spacing.s8),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
@@ -427,12 +461,12 @@ internal fun OrbitPersonaCardContent(
                     )
                 }
                 if (!hidePay) {
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(Spacing.s8))
                     OrbitDisclaimer()
                 }
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(Spacing.s12))
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s10)) {
                 OrbitButton(
                     text = stringResource(R.string.orbit_share),
                     icon = Icons.Filled.Share,
@@ -453,8 +487,8 @@ internal fun OrbitPersonaCardContent(
             Box(
                 Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 48.dp)
-                    .clip(RoundedCornerShape(14.dp))
+                    .heightIn(min = Layout.minTouchTarget)
+                    .clip(RoundedCornerShape(Spacing.s14))
                     .clickable(role = Role.Button, onClick = actions.onOpenReports),
                 contentAlignment = Alignment.Center,
             ) {
@@ -496,7 +530,13 @@ private fun orbitPersonaDescription(card: OrbitPersonaCard): String {
         OrbitPersona.OVERTIME_CLIMBER ->
             pluralStringResource(R.plurals.orbit_persona_overtime_climber_desc, value, value)
         OrbitPersona.EARLY_BIRD -> stringResource(R.string.orbit_persona_early_bird_desc, hour())
-        OrbitPersona.METRONOME -> pluralStringResource(R.plurals.orbit_persona_metronome_desc, value, value)
+        // Half the year's clock-ins to the same minute is a spread of nothing, and
+        // "within 0 minutes" is not a sentence.
+        OrbitPersona.METRONOME -> if (value <= 0) {
+            stringResource(R.string.orbit_persona_metronome_desc_exact)
+        } else {
+            pluralStringResource(R.plurals.orbit_persona_metronome_desc, value, value)
+        }
         OrbitPersona.STEADY_HAND -> pluralStringResource(R.plurals.orbit_persona_steady_hand_desc, value, value)
     }
 }
@@ -522,11 +562,11 @@ internal fun OrbitCardLayout(
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
                 .heightIn(min = maxHeight)
-                .padding(top = 20.dp, bottom = 20.dp),
+                .padding(top = Spacing.s20, bottom = Spacing.s20),
             verticalArrangement = Arrangement.SpaceBetween,
         ) {
             Column(Modifier.fillMaxWidth(), content = top)
-            Column(Modifier.fillMaxWidth().padding(top = 20.dp), content = bottom)
+            Column(Modifier.fillMaxWidth().padding(top = Spacing.s20), content = bottom)
         }
     }
 }
@@ -555,6 +595,9 @@ internal fun OrbitHeadline(text: String, maxSize: TextUnit = 38.sp, maxLines: In
         style = MaterialTheme.typography.displaySmall.copy(
             fontWeight = FontWeight.Bold,
             letterSpacing = (-0.5).sp,
+            // Relative, because the size is chosen at layout time: a fixed line
+            // height set for one size crowds the lines at a larger one.
+            lineHeight = 1.12.em,
             color = OrbitInk,
         ),
         maxLines = maxLines,
@@ -599,9 +642,9 @@ internal fun OrbitPanelBox(modifier: Modifier = Modifier, content: @Composable C
     Column(
         modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
+            .clip(RoundedCornerShape(CornerRadius.Large))
             .background(OrbitPanel)
-            .padding(20.dp),
+            .padding(Spacing.s20),
         content = content,
     )
 }
@@ -612,14 +655,14 @@ internal fun OrbitNote(icon: ImageVector?, tint: Color, text: String) {
     Row(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(Spacing.s20))
             .background(OrbitPanel)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(horizontal = Spacing.s16, vertical = Spacing.s14),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) {
-            Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
-            Spacer(Modifier.width(12.dp))
+            Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(Spacing.s20))
+            Spacer(Modifier.width(Spacing.s12))
         }
         Text(text, style = MaterialTheme.typography.bodyLarge, color = OrbitInk)
     }
@@ -637,15 +680,15 @@ private fun OrbitButton(
     Row(
         modifier
             .heightIn(min = 52.dp)
-            .clip(RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(CornerRadius.Button))
             .background(container)
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 8.dp),
+            .padding(horizontal = Spacing.s12, vertical = Spacing.s8),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, contentDescription = null, tint = content, modifier = Modifier.size(20.dp))
-        Spacer(Modifier.width(8.dp))
+        Icon(icon, contentDescription = null, tint = content, modifier = Modifier.size(Spacing.s20))
+        Spacer(Modifier.width(Spacing.s8))
         Text(text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = content)
     }
 }

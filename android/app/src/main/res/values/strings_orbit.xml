@@ -105,6 +105,8 @@
         <item quantity="one">You clocked in within %d minute of the same time, every time.</item>
         <item quantity="other">You clocked in within %d minutes of the same time, every time.</item>
     </plurals>
+    <!-- The Metronome when the spread is zero: most clock-ins fell on the same minute. -->
+    <string name="orbit_persona_metronome_desc_exact">You clocked in at the same time, every time.</string>
     <plurals name="orbit_persona_steady_hand_desc">
         <item quantity="one">%d shift, one steady year.</item>
         <item quantity="other">%d shifts, one steady year.</item>

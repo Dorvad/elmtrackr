@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
@@ -27,6 +28,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.elmtrackr.app.domain.orbit.OrbitHeatmap
@@ -74,6 +77,17 @@ internal fun OrbitHeatmapChart(
     hourLabels: List<String>,
     description: String,
     modifier: Modifier = Modifier,
+) {
+    OrbitChartLabels { HeatmapChartBody(heatmap, dayLabels, hourLabels, description, modifier) }
+}
+
+@Composable
+private fun HeatmapChartBody(
+    heatmap: OrbitHeatmap,
+    dayLabels: List<String>,
+    hourLabels: List<String>,
+    description: String,
+    modifier: Modifier,
 ) {
     Column(modifier.semantics(mergeDescendants = true) { contentDescription = description }) {
         Row(Modifier.fillMaxWidth()) {
@@ -136,6 +150,31 @@ internal fun OrbitHeatmapChart(
         }
     }
 }
+
+/**
+ * Holds a chart's axis labels to a font scale the chart can carry.
+ *
+ * A chart's rows and columns are drawn in dp and do not grow with the system font
+ * size, so labels that did would outgrow them: at 200% the weekday names ran into
+ * one another and lost their last letter. Up to [MAX_CHART_LABEL_SCALE] the labels
+ * follow the setting; past it they stop. Nothing is withheld from a reader who needs
+ * large text — the chart's sentence, which is what a screen reader is given, and
+ * every figure on the card outside the chart still scale in full.
+ */
+@Composable
+private fun OrbitChartLabels(content: @Composable () -> Unit) {
+    val density = LocalDensity.current
+    if (density.fontScale <= MAX_CHART_LABEL_SCALE) {
+        content()
+    } else {
+        CompositionLocalProvider(
+            LocalDensity provides Density(density.density, MAX_CHART_LABEL_SCALE),
+            content = content,
+        )
+    }
+}
+
+private const val MAX_CHART_LABEL_SCALE = 1.3f
 
 private val MonthChartHeight = 132.dp
 

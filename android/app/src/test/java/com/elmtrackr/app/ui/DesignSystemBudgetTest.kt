@@ -73,6 +73,11 @@ class DesignSystemBudgetTest {
      * real layout drift hides behind the exemption.
      */
     private val illustrationExempt = setOf(
+        // Orbit's charts: the week-by-hour heatmap, the twelve month bars and the
+        // flight arc. Only drawing — their numbers are chart geometry (a heatmap row
+        // is 22dp, a cell gap 2dp), not layout that could take a Spacing token. The
+        // cards and the viewer around them are in the budget and use the tokens.
+        "OrbitCharts.kt",
         "ClockFaceCanvas.kt",
         "ExpressiveClockFaces.kt",
         "PaydayClockFaces.kt",

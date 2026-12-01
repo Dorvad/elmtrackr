@@ -52,6 +52,7 @@ import com.elmtrackr.app.ui.theme.OrbitShareBrand
 import com.elmtrackr.app.ui.theme.OrbitShareInk
 import com.elmtrackr.app.ui.theme.OrbitShareInkSoft
 import com.elmtrackr.app.ui.theme.OrbitShareSurface
+import com.elmtrackr.app.ui.theme.Spacing
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -104,7 +105,7 @@ internal fun OrbitShareCard(model: OrbitShareModel, modifier: Modifier = Modifie
             Modifier
                 .fillMaxWidth()
                 .background(Brush.linearGradient(OrbitShareBandStops))
-                .padding(horizontal = 18.dp, vertical = 16.dp),
+                .padding(horizontal = Spacing.s18, vertical = Spacing.s16),
         ) {
             Text(
                 stringResource(R.string.orbit_share_title, model.year).uppercase(appLocale()),
@@ -113,7 +114,7 @@ internal fun OrbitShareCard(model: OrbitShareModel, modifier: Modifier = Modifie
                 letterSpacing = 1.4.sp,
                 color = androidx.compose.ui.graphics.Color.White,
             )
-            Spacer(Modifier.height(2.dp))
+            Spacer(Modifier.height(Spacing.s2))
             Text(
                 model.persona,
                 style = MaterialTheme.typography.headlineMedium,
@@ -124,15 +125,15 @@ internal fun OrbitShareCard(model: OrbitShareModel, modifier: Modifier = Modifie
             )
         }
         Column(
-            Modifier.padding(horizontal = 18.dp, vertical = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            Modifier.padding(horizontal = Spacing.s18, vertical = Spacing.s14),
+            verticalArrangement = Arrangement.spacedBy(Spacing.s8),
         ) {
             OrbitShareRow(stringResource(R.string.orbit_share_hours), model.hours)
             OrbitShareRow(stringResource(R.string.orbit_share_shifts), model.shifts)
             model.topTask?.let { OrbitShareRow(stringResource(R.string.orbit_share_top_task), it) }
             model.favouriteClock?.let { OrbitShareRow(stringResource(R.string.orbit_share_favourite_clock), it) }
             model.estimatedGross?.let { OrbitShareRow(stringResource(R.string.orbit_share_estimated_gross), it) }
-            Spacer(Modifier.height(2.dp))
+            Spacer(Modifier.height(Spacing.s2))
             Text(
                 stringResource(R.string.orbit_share_wordmark),
                 style = MaterialTheme.typography.titleMedium,
@@ -147,7 +148,7 @@ internal fun OrbitShareCard(model: OrbitShareModel, modifier: Modifier = Modifie
 private fun OrbitShareRow(label: String, value: String) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(label, style = MaterialTheme.typography.bodyMedium, color = OrbitShareInkSoft)
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(Spacing.s12))
         Text(
             value,
             modifier = Modifier.weight(1f),
@@ -179,7 +180,7 @@ internal fun OrbitShareImage(model: OrbitShareModel, modifier: Modifier = Modifi
         ) {
             OrbitShareCard(model, Modifier.fillMaxWidth())
             if (model.estimatedGross != null) {
-                Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(Spacing.s16))
                 // Money on the image carries the same caveat it carries in the app.
                 Text(
                     stringResource(R.string.orbit_money_disclaimer),

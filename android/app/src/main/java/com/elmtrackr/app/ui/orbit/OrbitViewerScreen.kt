@@ -78,12 +78,15 @@ import com.elmtrackr.app.domain.orbit.OrbitCardId
 import com.elmtrackr.app.domain.orbit.OrbitEdition
 import com.elmtrackr.app.domain.orbit.OrbitThresholds
 import com.elmtrackr.app.ui.design.auroraMotionEnabled
+import com.elmtrackr.app.ui.theme.CornerRadius
+import com.elmtrackr.app.ui.theme.Layout
 import com.elmtrackr.app.ui.theme.OrbitBackground
 import com.elmtrackr.app.ui.theme.OrbitInk
 import com.elmtrackr.app.ui.theme.OrbitInkSoft
 import com.elmtrackr.app.ui.theme.OrbitPanel
 import com.elmtrackr.app.ui.theme.OrbitProgress
 import com.elmtrackr.app.ui.theme.OrbitTrack
+import com.elmtrackr.app.ui.theme.Spacing
 import kotlinx.coroutines.launch
 
 /**
@@ -226,7 +229,7 @@ private fun OrbitLoading() {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         CircularProgressIndicator(color = OrbitInk, trackColor = OrbitTrack)
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(Spacing.s20))
         Text(stringResource(R.string.orbit_loading), style = MaterialTheme.typography.bodyLarge, color = OrbitInkSoft)
     }
 }
@@ -288,11 +291,11 @@ private fun OrbitReady(
                 )
             }
             .windowInsetsPadding(WindowInsets.safeDrawing)
-            .padding(horizontal = 20.dp),
+            .padding(horizontal = Spacing.s20),
     ) {
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(Spacing.s12))
         OrbitProgressBar(count = state.cards.size, index = state.index, fraction = { elapsed.value })
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(Spacing.s8))
         OrbitHeader(year = state.year.year, edition = state.year.edition, onClose = onClose)
         AnimatedContent(
             targetState = state.index,
@@ -328,8 +331,8 @@ private fun OrbitReady(
         }
         if (explicitControls) {
             Row(
-                Modifier.fillMaxWidth().padding(bottom = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                Modifier.fillMaxWidth().padding(bottom = Spacing.s12),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.s10),
             ) {
                 OrbitStepButton(previousLabel, enabled = !state.isFirst, onClick = onPrevious, Modifier.weight(1f))
                 OrbitStepButton(nextLabel, enabled = !state.isLast, onClick = onNext, Modifier.weight(1f))
@@ -352,14 +355,14 @@ private fun OrbitProgressBar(count: Int, index: Int, fraction: () -> Float) {
     val description = stringResource(R.string.orbit_progress, index + 1, count)
     Row(
         Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = description },
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.s4),
     ) {
         repeat(count) { segment ->
             Box(
                 Modifier
                     .weight(1f)
                     .height(3.dp)
-                    .clip(RoundedCornerShape(2.dp))
+                    .clip(RoundedCornerShape(Spacing.s2))
                     .background(OrbitTrack),
             ) {
                 val filled = when {
@@ -377,7 +380,7 @@ private fun OrbitProgressBar(count: Int, index: Int, fraction: () -> Float) {
 
 @Composable
 private fun OrbitHeader(year: Int, edition: OrbitEdition, onClose: () -> Unit) {
-    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().heightIn(min = Layout.minTouchTarget), verticalAlignment = Alignment.CenterVertically) {
         Text(
             stringResource(
                 if (edition == OrbitEdition.SO_FAR) R.string.orbit_header_so_far else R.string.orbit_header,
@@ -390,7 +393,7 @@ private fun OrbitHeader(year: Int, edition: OrbitEdition, onClose: () -> Unit) {
         val close = stringResource(R.string.orbit_close)
         Box(
             Modifier
-                .size(48.dp)
+                .size(Layout.minTouchTarget)
                 .clip(CircleShape)
                 .background(OrbitTrack)
                 .clickable(role = Role.Button, onClickLabel = close, onClick = onClose)
@@ -406,11 +409,11 @@ private fun OrbitHeader(year: Int, edition: OrbitEdition, onClose: () -> Unit) {
 private fun OrbitStepButton(text: String, enabled: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Box(
         modifier
-            .heightIn(min = 48.dp)
-            .clip(RoundedCornerShape(16.dp))
+            .heightIn(min = Layout.minTouchTarget)
+            .clip(RoundedCornerShape(CornerRadius.Medium))
             .background(OrbitPanel)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 8.dp),
+            .padding(horizontal = Spacing.s12, vertical = Spacing.s8),
         contentAlignment = Alignment.Center,
     ) {
         Text(
