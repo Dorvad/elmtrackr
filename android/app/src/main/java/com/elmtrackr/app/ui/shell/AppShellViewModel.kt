@@ -51,6 +51,9 @@ class AppShellViewModel @Inject constructor(
 
     fun consumeDeepLink(uri: String) = deepLinkRouter.consume(uri)
 
+    /** Parks an in-app link for whichever screen is next able to route it. */
+    fun submitDeepLink(uri: String) = deepLinkRouter.submit(uri)
+
     val navState: StateFlow<AppNavState> = combine(
         authRepository.observePasswordRecoveryRequired(),
         authRepository.observeCurrentProfile(),

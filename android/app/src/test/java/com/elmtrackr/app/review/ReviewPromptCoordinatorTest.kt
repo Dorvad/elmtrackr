@@ -83,6 +83,48 @@ class ReviewPromptCoordinatorTest {
         job.cancel()
     }
 
+    /**
+     * The "What's new" sequence has just asked for the user's attention. A review
+     * request in the same session would read as what the cards were for.
+     */
+    @Test
+    fun `no request in a session that showed the What's new sequence`() = runTest {
+        val store = eligibleStore()
+        val coordinator = ReviewPromptCoordinator(store, shiftsRepo, userProvider, appPrefs, this)
+        val requests = mutableListOf<Unit>()
+        val job = launch { coordinator.reviewRequests.collect { requests.add(it) } }
+        advanceUntilIdle()
+
+        coordinator.noteWhatsNewShown()
+        coordinator.noteShiftCompleted()
+        advanceUntilIdle()
+        coordinator.noteReportExported()
+        advanceUntilIdle()
+
+        assertEquals(0, requests.size)
+        // Not an attempt either: the long cooldown is for requests that were made.
+        assertNull(store.state.lastAttemptAt)
+        job.cancel()
+    }
+
+    /** The flag lives in memory, so the next process — the next session — starts clear. */
+    @Test
+    fun `the next session is not held back by the last one's sequence`() = runTest {
+        val store = eligibleStore()
+        ReviewPromptCoordinator(store, shiftsRepo, userProvider, appPrefs, this).noteWhatsNewShown()
+
+        val nextSession = ReviewPromptCoordinator(store, shiftsRepo, userProvider, appPrefs, this)
+        val requests = mutableListOf<Unit>()
+        val job = launch { nextSession.reviewRequests.collect { requests.add(it) } }
+        advanceUntilIdle()
+
+        nextSession.noteShiftCompleted()
+        advanceUntilIdle()
+
+        assertEquals(1, requests.size)
+        job.cancel()
+    }
+
     @Test
     fun `no request during onboarding`() = runTest {
         val store = eligibleStore()

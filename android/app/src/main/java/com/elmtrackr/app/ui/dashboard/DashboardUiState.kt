@@ -8,6 +8,7 @@ import com.elmtrackr.app.domain.model.Shift
 import com.elmtrackr.app.domain.model.Task
 import com.elmtrackr.app.domain.tasks.TaskSuggestionReason
 import com.elmtrackr.app.domain.model.UserSettings
+import com.elmtrackr.app.domain.whatsnew.WhatsNewCard
 import com.elmtrackr.app.domain.model.Project
 import com.elmtrackr.app.domain.projects.ProjectClockInOption
 import com.elmtrackr.app.domain.setup.SetupStepState
@@ -93,6 +94,13 @@ sealed interface DashboardUiState {
          * Paid Projects off, and the wizard not yet dismissed.
          */
         val showPaidProjectsWizard: Boolean = false,
+        /**
+         * The cards of the one-time "What's new" sequence to show now, in order.
+         * Empty for nothing — which is the case once it has been seen, for a new
+         * install, and for as long as something is holding it back (see
+         * `resolveWhatsNew`).
+         */
+        val whatsNewCards: List<WhatsNewCard> = emptyList(),
     ) : DashboardUiState {
         /** The selector only appears when there is a project to pick. */
         val canSelectProjectTime: Boolean get() = projectOptions.isNotEmpty()

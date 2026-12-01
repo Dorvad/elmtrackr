@@ -26,9 +26,11 @@ import com.elmtrackr.app.di.CalendarClock
 import com.elmtrackr.app.di.entrypoint.AppEntryPoints
 import com.elmtrackr.app.domain.repository.AuthRepository
 import com.elmtrackr.app.domain.seasonal.SeasonalTheme
+import com.elmtrackr.app.domain.whatsnew.isLaunchForAction
 import com.elmtrackr.app.billing.ClockFacePackBillingCoordinator
 import com.elmtrackr.app.navigation.AppNavGraph
 import com.elmtrackr.app.navigation.DeepLinkRouter
+import com.elmtrackr.app.navigation.OrbitDeepLink
 import com.elmtrackr.app.navigation.PaidProjectsNavGuard
 import com.elmtrackr.app.notification.ActiveShiftRestorer
 import com.elmtrackr.app.notification.NotificationPermissionCoordinator
@@ -42,6 +44,7 @@ import com.elmtrackr.app.ui.seasonal.LocalSeason
 import com.elmtrackr.app.ui.seasonal.LocalSeasonInProgress
 import com.elmtrackr.app.ui.seasonal.rememberDeviceToday
 import com.elmtrackr.app.ui.theme.ElmTrackrTheme
+import com.elmtrackr.app.ui.whatsnew.WhatsNewSession
 import com.elmtrackr.app.update.InAppUpdateHost
 import com.elmtrackr.app.update.InAppUpdateManager
 import com.elmtrackr.app.update.InAppUpdatePrompt
@@ -66,6 +69,7 @@ class MainActivity : AppCompatActivity() {
     @Inject lateinit var reviewPromptCoordinator: ReviewPromptCoordinator
     @Inject lateinit var packBillingCoordinator: ClockFacePackBillingCoordinator
     @Inject @CalendarClock lateinit var calendarClock: Clock
+    @Inject lateinit var whatsNewSession: WhatsNewSession
 
     val notificationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission(),
@@ -91,7 +95,24 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        inAppUpdateManager = InAppUpdateManager(this) { prompt -> updatePrompt = prompt }
+        inAppUpdateManager = InAppUpdateManager(
+            activity = this,
+            // Play's update flow is drawn over the whole app. It waits while the
+            // "What's new" sequence is up, and is asked for again when that closes.
+            canPrompt = { !whatsNewSession.dialogVisible.value },
+        ) { prompt -> updatePrompt = prompt }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                whatsNewSession.dialogVisible.collect { visible ->
+                    if (!visible) inAppUpdateManager.onPromptsAllowed()
+                }
+            }
+        }
+        // Only for an activity being started, not one being rebuilt: a rotation
+        // re-delivers the intent that first started it, and that launch is long over.
+        if (savedInstanceState == null) {
+            whatsNewSession.onLaunch(forAction = intent.launchesForAction(), fresh = true)
+        }
         // Collected only while RESUMED: the Play review UI needs a visible
         // activity, and a request earned while backgrounded is simply dropped
         // (the coordinator's next milestone re-evaluates). Play itself decides
@@ -155,8 +176,13 @@ class MainActivity : AppCompatActivity() {
                         activity = this,
                         lockEnabled = storedPreferences?.appLockEnabled,
                     ) {
+                        // The update snackbars live in this window, under any dialog.
+                        // Shown beneath the "What's new" card they would be hidden
+                        // by it, and the short-lived one would expire unread — so
+                        // they wait until it has closed.
+                        val whatsNewVisible by whatsNewSession.dialogVisible.collectAsStateWithLifecycle()
                         InAppUpdateHost(
-                            prompt = updatePrompt,
+                            prompt = updatePrompt.takeUnless { whatsNewVisible },
                             onInstall = {
                                 updatePrompt = null
                                 inAppUpdateManager.completeFlexibleUpdate()
@@ -179,6 +205,9 @@ class MainActivity : AppCompatActivity() {
         super.onStop()
         if (!isChangingConfigurations) {
             AppLockController.lock()
+            // Whatever this visit was opened for is over. Coming back without a new
+            // action is the ordinary launch the "What's new" sequence waits for.
+            whatsNewSession.onBackgrounded()
         }
     }
 
@@ -234,19 +263,31 @@ class MainActivity : AppCompatActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        whatsNewSession.onLaunch(forAction = intent.launchesForAction(), fresh = false)
         intent.data?.toString()?.let { handleDeepLink(it) }
     }
 
     /**
+     * Whether this intent opened the app to do something — a shortcut, a widget, a
+     * notification, a link — as opposed to a tap on its icon. The "What's new"
+     * sequence stays out of the way of the former; the rule is `isLaunchForAction`.
+     */
+    private fun Intent?.launchesForAction(): Boolean = this != null && isLaunchForAction(
+        action = action,
+        hasLauncherCategory = hasCategory(Intent.CATEGORY_LAUNCHER),
+        hasData = data != null,
+        fromHistory = flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0,
+    )
+
+    /**
      * Auth callbacks are consumed imperatively by [AuthRepository] and never
-     * reach the nav graph. Anything else (currently only
-     * `elmtrackr://projects`) is parked in [DeepLinkRouter] until the tab
-     * navigation graph exists to route it — the activity can receive an intent
-     * long before the shell has composed, or while the user is still on auth
-     * or onboarding.
+     * reach the nav graph. Anything else (`elmtrackr://projects` and
+     * `elmtrackr://orbit`) is parked in [DeepLinkRouter] until the navigation
+     * graph exists to route it — the activity can receive an intent long before
+     * the shell has composed, or while the user is still on auth or onboarding.
      */
     private fun handleDeepLink(uriString: String) {
-        if (PaidProjectsNavGuard.isProjectsDeepLink(uriString)) {
+        if (PaidProjectsNavGuard.isProjectsDeepLink(uriString) || OrbitDeepLink.isOrbitDeepLink(uriString)) {
             deepLinkRouter.submit(uriString)
             return
         }

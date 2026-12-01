@@ -2,6 +2,11 @@
 <!--
     Static app shortcuts. Dynamic Clock In / Clock Out shortcuts are managed
     programmatically by ElmTrackrApp based on active-shift state.
+
+    A second dynamic shortcut, "Replay your year", opens ElmTrackr Orbit. It is
+    seasonal - present in December and January, removed from 1 February - so it is
+    also managed in code (shortcuts/OrbitShortcut.kt, refreshed on every resume)
+    and never declared here.
 -->
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
 

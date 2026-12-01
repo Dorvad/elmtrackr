@@ -6,8 +6,14 @@ import androidx.compose.animation.EnterTransition
 import com.elmtrackr.app.ui.common.asString
 import androidx.compose.ui.graphics.compositeOver
 import com.elmtrackr.app.ui.theme.labelOnFill
+import com.elmtrackr.app.ui.seasonal.rememberDeviceToday
 import com.elmtrackr.app.ui.theme.contrastRatio
 import com.elmtrackr.app.ui.theme.readableInk
+import com.elmtrackr.app.ui.seasonal.GarlandGround
+import com.elmtrackr.app.ui.seasonal.MinimalGarlandLift
+import com.elmtrackr.app.ui.seasonal.SeasonalLogoAccent
+import com.elmtrackr.app.ui.seasonal.SnowLayer
+import com.elmtrackr.app.ui.seasonal.seasonalLights
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.activity.compose.BackHandler
@@ -103,6 +109,13 @@ import com.elmtrackr.app.domain.PayrollCalculator
 import com.elmtrackr.app.domain.dashboard.DashboardPromo
 import com.elmtrackr.app.domain.dashboard.DashboardPromoInputs
 import com.elmtrackr.app.domain.dashboard.activeDashboardPromo
+import com.elmtrackr.app.domain.orbit.OrbitDashboardState
+import com.elmtrackr.app.ui.orbit.OrbitDashboardCard
+import com.elmtrackr.app.ui.orbit.OrbitDashboardCardUi
+import com.elmtrackr.app.ui.whatsnew.WhatsNewDetails
+import com.elmtrackr.app.ui.whatsnew.WhatsNewDialog
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import com.elmtrackr.app.domain.dashboard.LongShiftNotice
 import androidx.compose.foundation.clickable
 import com.elmtrackr.app.ui.common.appLocale
@@ -190,6 +203,9 @@ private val headerGradient = Brush.linearGradient(
     colorStops = arrayOf(0f to AuroraIndigo, 0.5f to AuroraPlum, 1f to AuroraAqua),
 )
 
+/** "Open my Orbit" starts the year from its first card, wherever it was last left. */
+private const val WHATS_NEW_ORBIT_START_CARD = 0
+
 @Composable
 fun DashboardScreen(
     viewModel: DashboardViewModel = hiltViewModel(),
@@ -202,6 +218,11 @@ fun DashboardScreen(
     onNavigateToProjects: () -> Unit = {},
     /** Opens one shift's form in the Shifts tab — the recap's "Review or edit". */
     onOpenShift: (String) -> Unit = {},
+    /**
+     * Opens ElmTrackr Orbit for a year: from the Orbit card, which leaves the card
+     * to the viewer, and from the "What's new" sequence, which asks for the first.
+     */
+    onOpenOrbit: (year: Int, startCard: Int?) -> Unit = { _, _ -> },
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val shiftRecap by viewModel.shiftRecap.collectAsStateWithLifecycle()
@@ -210,6 +231,11 @@ fun DashboardScreen(
     val projectShiftSummary by viewModel.projectShiftSummary.collectAsStateWithLifecycle()
     val setupChecklist by viewModel.setupChecklist.collectAsStateWithLifecycle()
     val todayEarnings by viewModel.todayEarnings.collectAsStateWithLifecycle()
+    val holidayPack by viewModel.holidayPackPromo.collectAsStateWithLifecycle()
+    val orbitCard by viewModel.orbitCard.collectAsStateWithLifecycle()
+    val whatsNewDetails by viewModel.whatsNewDetails.collectAsStateWithLifecycle()
+    // The device's calendar date, re-read on resume as the season is.
+    val calendarToday = rememberDeviceToday(viewModel.calendarClock)
     // Plain remember: restoring the overlay after a tab switch stranded users
     // inside task management when they came back to the dashboard.
     var showTasks by remember { mutableStateOf(false) }
@@ -222,7 +248,11 @@ fun DashboardScreen(
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) viewModel.refreshWidgetPinState()
+            if (event == Lifecycle.Event.ON_RESUME) {
+                viewModel.refreshWidgetPinState()
+                // The date may have moved into or out of Orbit's season meanwhile.
+                viewModel.refreshOrbit()
+            }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
@@ -291,6 +321,29 @@ fun DashboardScreen(
                             onEnablePaidProjects = viewModel::enablePaidProjectsFromWizard,
                             onDismissPaidProjectsWizard = viewModel::dismissPaidProjectsWizard,
                             onDismissRefundReminder = viewModel::dismissRefundReminder,
+                            holidayPackPromo = resolveHolidayPackPromo(
+                                promo = holidayPack,
+                                today = calendarToday,
+                                selected = state.settings?.clockStyle,
+                                shiftRunning = state.activeShift != null,
+                            ),
+                            holidayPackShowsFree = holidayPack?.sellsPacks == true,
+                            onAddHolidayPack = viewModel::addHolidayPack,
+                            onDismissHolidayPackPromo = viewModel::dismissHolidayPackPromo,
+                            orbitCard = orbitCard,
+                            onPlayOrbit = { year -> onOpenOrbit(year, null) },
+                            onDismissOrbitCard = viewModel::dismissOrbitCard,
+                            whatsNewDetails = whatsNewDetails,
+                            whatsNewPackFailures = viewModel.whatsNewPackFailures,
+                            onAddWhatsNewPack = viewModel::addWhatsNewPack,
+                            onWhatsNewFinished = viewModel::markWhatsNewSeen,
+                            onOpenOrbitFromWhatsNew = { year ->
+                                // Recorded and closed first: the viewer opens over a
+                                // dashboard that is already done with the sequence.
+                                viewModel.markWhatsNewSeen()
+                                onOpenOrbit(year, WHATS_NEW_ORBIT_START_CARD)
+                            },
+                            onWhatsNewVisibilityChanged = viewModel::onWhatsNewVisibilityChanged,
                             setupChecklist = setupChecklist,
                             onSetupNavigate = { step ->
                                 viewModel.markSetupStepVisited(step)
@@ -357,6 +410,22 @@ private fun DashboardReady(
     onEnablePaidProjects: () -> Unit = {},
     onDismissPaidProjectsWizard: () -> Unit = {},
     onDismissRefundReminder: () -> Unit = {},
+    /** What the Holiday-pack nudge shows, or null for nothing. See [resolveHolidayPackPromo]. */
+    holidayPackPromo: HolidayPackPromoUi? = null,
+    holidayPackShowsFree: Boolean = false,
+    onAddHolidayPack: () -> Unit = {},
+    onDismissHolidayPackPromo: () -> Unit = {},
+    /** ElmTrackr Orbit's card, or null for none. See `orbitDashboardCard`. */
+    orbitCard: OrbitDashboardCardUi? = null,
+    onPlayOrbit: (year: Int) -> Unit = {},
+    onDismissOrbitCard: () -> Unit = {},
+    /** What the "What's new" sequence shows beyond `state.whatsNewCards`. */
+    whatsNewDetails: WhatsNewDetails = WhatsNewDetails(),
+    whatsNewPackFailures: Flow<Unit> = emptyFlow(),
+    onAddWhatsNewPack: () -> Unit = {},
+    onWhatsNewFinished: () -> Unit = {},
+    onOpenOrbitFromWhatsNew: (year: Int) -> Unit = {},
+    onWhatsNewVisibilityChanged: (Boolean) -> Unit = {},
     setupChecklist: SetupChecklistUiState? = null,
     onSetupNavigate: (SetupStep) -> Unit = {},
     onRequestPinWidget: () -> Unit = {},
@@ -465,6 +534,25 @@ private fun DashboardReady(
             onEnable = onEnablePaidProjects,
             onDismiss = onDismissPaidProjectsWizard,
         )
+    } else if (state.whatsNewCards.isNotEmpty()) {
+        // The December sequence, in the wizard's place and never beside it: the
+        // `else` is the guarantee, whatever the state says. If both are due the
+        // wizard goes first and this waits for the next launch.
+        DisposableEffect(Unit) {
+            onWhatsNewVisibilityChanged(true)
+            onDispose { onWhatsNewVisibilityChanged(false) }
+        }
+        WhatsNewDialog(
+            cards = state.whatsNewCards,
+            details = whatsNewDetails,
+            onAddPack = onAddWhatsNewPack,
+            onOpenOrbit = {
+                val year = whatsNewDetails.orbitYear
+                if (year != null) onOpenOrbitFromWhatsNew(year) else onWhatsNewFinished()
+            },
+            onFinished = onWhatsNewFinished,
+            packFailures = whatsNewPackFailures,
+        )
     }
 
     // "Clock faces" is a feature toggle. When it is off, the home-screen clock
@@ -479,7 +567,7 @@ private fun DashboardReady(
     val isTablet = isTabletLayout()
 
     CompositionLocalProvider(LocalWorkZone provides workZone) {
-    AuroraScreen {
+    AuroraScreen(backdrop = { SnowLayer(Modifier.matchParentSize()) }) {
             DashboardHeader(displayName = state.displayName)
 
             syncAttention?.let { attention ->
@@ -513,7 +601,14 @@ private fun DashboardReady(
                     setupChecklistAvailable = setupChecklist != null,
                     projectSummaryAvailable = projectShiftSummary != null,
                     updateWizardVisible = state.showPaidProjectsWizard,
+                    whatsNewVisible = state.whatsNewCards.isNotEmpty(),
                     shiftRecapAvailable = shiftRecap != null,
+                    // Already null while a shift runs (see resolveHolidayPackPromo);
+                    // checked again here so no caller can put an offer beside a
+                    // running clock.
+                    holidayPackPromoEligible = holidayPackPromo != null && activeShift == null,
+                    orbitState = orbitCard?.state ?: OrbitDashboardState.NONE,
+                    shiftRunning = activeShift != null,
                 ),
             )
 
@@ -526,6 +621,19 @@ private fun DashboardReady(
                     count = state.unresolvedRefundCount,
                     onDismiss = onDismissRefundReminder,
                     onReviewRefunds = onReviewRefunds,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .auroraEnter(index = 1),
+                )
+            }
+
+            // At the top, where the welcome card and the refund reminder go: it is the
+            // one thing on the dashboard that is about more than today.
+            orbitCard?.takeIf { promo == DashboardPromo.ORBIT }?.let { card ->
+                OrbitDashboardCard(
+                    card = card,
+                    onPlay = { onPlayOrbit(card.year) },
+                    onDismiss = onDismissOrbitCard,
                     modifier = Modifier
                         .fillMaxWidth()
                         .auroraEnter(index = 1),
@@ -754,6 +862,24 @@ private fun DashboardReady(
                 }
             }
 
+            // Under the clock, where the checklist goes and never beside it: the
+            // slot holds one occupant, and this one ranks last.
+            val holidayCard: (@Composable () -> Unit)? = holidayPackPromo
+                ?.takeIf { promo == DashboardPromo.HOLIDAY_PACK }
+                ?.let { holidayState ->
+                @Composable {
+                    HolidayPackPromoCard(
+                        state = holidayState,
+                        showFreeBadge = holidayPackShowsFree,
+                        onAdd = onAddHolidayPack,
+                        onDismiss = onDismissHolidayPackPromo,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .auroraEnter(index = 2),
+                    )
+                }
+            }
+
             if (isTablet) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -767,6 +893,7 @@ private fun DashboardReady(
                         clockCard()
                         projectCard?.invoke()
                         setupCard?.invoke()
+                        holidayCard?.invoke()
                     }
                     Column(
                         modifier = Modifier.weight(0.58f),
@@ -792,6 +919,8 @@ private fun DashboardReady(
                 projectCard?.invoke()
 
                 setupCard?.invoke()
+
+                holidayCard?.invoke()
 
                 MonthSummaryCard(
                     report       = state.monthlyReport,
@@ -851,6 +980,7 @@ private fun DashboardHeader(
                 verticalAlignment     = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
+                SeasonalLogoAccent {
                 Box(
                     modifier = Modifier
                         .size(22.dp)
@@ -869,6 +999,7 @@ private fun DashboardHeader(
                         tint               = AuroraWhite,
                         modifier           = Modifier.size(14.dp),
                     )
+                }
                 }
                 Text(
                     text       = stringResource(R.string.dashboard_wordmark),
@@ -1122,7 +1253,7 @@ private fun ClassicClockCard(
     val progressColor = if (isOvertime) AuroraPeach else AuroraIndigo
     val trackColor = MaterialTheme.colorScheme.outlineVariant
 
-    ElmCard(modifier = Modifier.fillMaxWidth()) {
+    ElmCard(modifier = Modifier.fillMaxWidth().seasonalLights()) {
         Column(
             modifier            = Modifier.fillMaxWidth().padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -1239,7 +1370,7 @@ private fun MinimalClockCard(
     val clockInContentDescription = stringResource(R.string.dashboard_clock_in_accessibility)
     val clockOutContentDescription = stringResource(R.string.dashboard_clock_out_accessibility)
     Column(
-        modifier            = Modifier.fillMaxWidth(),
+        modifier            = Modifier.fillMaxWidth().seasonalLights(lift = MinimalGarlandLift),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         ShiftElapsedDisplay(
@@ -1316,6 +1447,7 @@ private fun AuroraClockCard(
     Box(
         modifier = Modifier
             .fillMaxWidth()
+            .seasonalLights(GarlandGround.GRADIENT)
             .background(brush = brush, shape = RoundedCornerShape(CornerRadius.Large))
             .padding(24.dp),
         contentAlignment = Alignment.Center,
@@ -2115,12 +2247,18 @@ internal fun DashboardReadyPreview(
     shiftRecap: DashboardViewModel.ShiftRecap? = null,
     onOpenShift: (String) -> Unit = {},
     onSetRate: () -> Unit = {},
+    holidayPackPromo: HolidayPackPromoUi? = null,
+    holidayPackShowsFree: Boolean = false,
+    orbitCard: OrbitDashboardCardUi? = null,
 ) {
     DashboardReady(
         state = state,
         shiftRecap = shiftRecap,
         onOpenShift = onOpenShift,
         onSetRate = onSetRate,
+        holidayPackPromo = holidayPackPromo,
+        holidayPackShowsFree = holidayPackShowsFree,
+        orbitCard = orbitCard,
         onClockIn = {},
         onClockOut = {},
         onEditStartTime = { _, _ -> },

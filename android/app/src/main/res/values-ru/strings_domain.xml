@@ -55,7 +55,9 @@
     <string name="clock_style_prism">Призма</string>
     <string name="clock_style_sand">Песок</string>
     <string name="clock_style_blocks">Блоки</string>
-    <string name="clock_style_orbit">Орбита</string>
+    <!-- The face stored as ORBIT. Renamed in 1.4.0, when the year in review took
+         the name ElmTrackr Orbit; only the name people see changed. -->
+    <string name="clock_style_orbit">Спутник</string>
     <string name="clock_style_tide">Прилив</string>
     <string name="clock_style_sprout">Росток</string>
     <string name="clock_style_metro">Метро</string>
@@ -102,6 +104,12 @@
     <string name="clock_style_ember">Уголёк</string>
     <string name="clock_style_droplet">Капелька</string>
     <string name="clock_style_spark">Искорка</string>
+
+    <!-- Holiday pack face names -->
+    <string name="clock_style_snowfall">Снегопад</string>
+    <string name="clock_style_lights">Огоньки</string>
+    <string name="clock_style_evergreen">Хвоя</string>
+    <string name="clock_style_ribbon">Лента</string>
     <string name="refund_provider_taxi">Такси</string>
     <string name="refund_provider_other">Другое</string>
     <string name="a11y_colour_swatch">Цвет %1$d из %2$d</string>

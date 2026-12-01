@@ -55,7 +55,9 @@
     <string name="clock_style_prism">منشور</string>
     <string name="clock_style_sand">رمل</string>
     <string name="clock_style_blocks">مكعبات</string>
-    <string name="clock_style_orbit">مدار</string>
+    <!-- The face stored as ORBIT. Renamed in 1.4.0, when the year in review took
+         the name ElmTrackr Orbit; only the name people see changed. -->
+    <string name="clock_style_orbit">قمر صناعي</string>
     <string name="clock_style_tide">مدّ وجزر</string>
     <string name="clock_style_sprout">برعم</string>
     <string name="clock_style_metro">مترو</string>
@@ -102,6 +104,12 @@
     <string name="clock_style_ember">جمرة</string>
     <string name="clock_style_droplet">قطرة</string>
     <string name="clock_style_spark">شرارة</string>
+
+    <!-- Holiday pack face names -->
+    <string name="clock_style_snowfall">ثلج</string>
+    <string name="clock_style_lights">أضواء</string>
+    <string name="clock_style_evergreen">دائم الخضرة</string>
+    <string name="clock_style_ribbon">شريط</string>
     <string name="refund_provider_taxi">تاكسي</string>
     <string name="refund_provider_other">أخرى</string>
     <string name="a11y_colour_swatch">اللون %1$d من %2$d</string>

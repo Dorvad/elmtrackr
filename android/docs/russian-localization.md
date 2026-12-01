@@ -14,7 +14,7 @@ are deliberately the same in both.
 
 The Russian strings are a **complete first pass, pending native-speaker
 review.** Every translatable key in `res/values` has a Russian counterpart —
-1,719 in `:app` and 34 in `:wear` — so lint's `MissingTranslation` has nothing
+2,170 in `:app` and 38 in `:wear` — so lint's `MissingTranslation` has nothing
 to report and the language is fully usable. What has *not* happened is a native
 Russian speaker reading the wording.
 
@@ -26,7 +26,8 @@ Review these first, in this order:
    synonym changes the meaning rather than just the register. Note that the
    presets describe US, UK, EU and Israeli law — the Russian must describe
    *those* systems, not map them onto ТК РФ equivalents, which would be wrong.
-2. **The four `<plurals>`** — the `one` / `few` / `many` split is the single
+2. **The `<plurals>`** — 46 of them since release 1.4.0, most in
+   `strings_orbit.xml`. The `one` / `few` / `many` split is the single
    most error-prone thing in this folder. See the table below.
 3. **Legal text** — `strings_legal.xml` and the disclaimers at the bottom of
    `strings_leave.xml`. The English is deliberately hedged ("estimates only",
@@ -41,6 +42,11 @@ Review these first, in this order:
    substituted, because changing which content a locale shows is a product
    decision, not a translation one. The same cards also quote prices in ₪,
    which reads oddly outside Israel but is what the English does.
+5. **`strings_orbit.xml` and `strings_december.xml`** (release 1.4.0) — the
+   year in review, the December look and the "What's new" cards. This is
+   voice, not vocabulary: persona names, headlines, and idioms that were
+   replaced rather than translated. See
+   [Orbit and the December release](#orbit-and-the-december-release-140).
 
 ## Variant
 
@@ -84,8 +90,9 @@ one. Strings carrying `formatted="false"` in `res/values` keep that attribute
 here too.
 
 **Plurals need four categories.** Russian's CLDR set is `one, few, many,
-other`. There is no `zero` — nought takes `many` — and no `two`. All four
-`<plurals>` in the app supply all four:
+other`. There is no `zero` — nought takes `many` — and no `two`. Every
+`<plurals>` in the app supplies all four, and `StringResourceParityTest` fails
+the build if one in `strings_orbit.xml` or `strings_december.xml` does not:
 
 | Category | Applies to | Noun form after the number |
 |----------|-----------|---------------------------|
@@ -178,3 +185,53 @@ The left column is the English string as it appears in `res/values`.
 | Device language | язык устройства | |
 | Discard | отменить изменения | |
 | Retry | повторить | |
+
+### Orbit and the December release (1.4.0)
+
+| English | Russian | Note |
+|---------|---------|------|
+| ElmTrackr Orbit, Orbit | ElmTrackr Orbit, Orbit | the feature's name; Latin script, not declined |
+| Satellite (clock face) | Спутник | the face stored as `ORBIT`; it was «Орбита» until 1.4.0 |
+| Card | карточка | one screen of Orbit, and of "What's new" |
+| Play / Replay | Смотреть / Ещё раз | «Пересмотреть» where the year is named |
+| So far / Final | на сегодня / итог | the two editions of a year |
+| Persona | образ | |
+| Pay ladder | лестница ставок | |
+| Streak | серия | consecutive work days |
+| Holiday (pack) | Зима | see below |
+| Holiday pack | зимний набор | |
+| Seasonal touches | сезонные штрихи | |
+| Face (clock face) | циферблат | as before |
+
+**The season has no holiday in it.** The app does not guess who celebrates
+what, so the English "Holiday" pack is the *winter* pack in Russian («Зима»,
+«зимний набор»), the copy speaks of December and of winter, and the Evergreen
+face is «Хвоя», not «Ёлка». Do not introduce «праздник» for the pack: it
+already means a paid public holiday everywhere else in the app.
+
+**Persona names.** «Сова» and «Жаворонок» (Night Owl, Early Bird — the pair
+Russian already has); «Дежурный по выходным» (Weekend Warrior); «Покоритель
+сверхурочных» (Overtime Climber); «Жонглёр»; «Метроном»; «Ровный ход» (Steady
+Hand — not «твёрдая рука», which reads as a strongman). All seven need a
+native ear.
+
+**A month is never put after a preposition.** Month names reach these strings
+in the nominative («август»), so "44 days in September" is written
+«44 дня (сентябрь)» and "August was your busiest month" as «Самый загруженный
+месяц — август». Dates arrive as «3 марта» and do follow «с» and «по».
+
+**Sentences built around a noun.** Where the verb would have to agree in
+gender with a clock face or a creature — «Папоротник вырос», «Капелька
+выросла» — the sentence states the fact without one: «рост за год — 212 раз».
+Names the user typed, and face names inside a sentence, go in guillemets.
+
+**Percentages inside Orbit take a no-break space** («100 %», written
+`100\u00A0%`), because the rates on the same card come from the number
+formatter, which writes «125 %». Elsewhere in this folder they are written
+without one; that has not been changed.
+
+**Shortened to fit.** «Ещё раз» (Replay) shares a row with the year's figures
+in Reports; «Циферблат» and «До налогов» sit beside a value on the share
+card, and the line under that card carries the word "estimate"; the dashboard
+card's label is «Orbit · на сегодня», without «ElmTrackr», because with it the
+line does not fit beside the badge.

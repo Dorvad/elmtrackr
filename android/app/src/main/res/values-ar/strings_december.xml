@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  December release (1.4.0), in Arabic. A first pass, pending native review;
+  conventions as in docs/arabic-localization.md.
+
+  The season is named by the month and by winter, never by a holiday: the pack the
+  English calls "Holiday" is the winter pack here, and the sprig is a winter sprig.
+  The clock captions the English sets in capitals are plain text: Arabic has no case.
+-->
+<resources>
+    <!-- Seasonal touches: the switch on Settings › Appearance & clock, shown through December -->
+    <string name="settings_seasonal_touches">لمسات موسمية</string>
+    <string name="settings_seasonal_touches_desc">ثلج وأضواء وغصن شتوي طوال ديسمبر</string>
+
+    <!-- Holiday clock face pack: the group as the store and the picker name it -->
+    <string name="clock_group_holiday">الشتاء</string>
+    <string name="clock_group_holiday_desc">شيء من ديسمبر على الساعة</string>
+
+    <!-- Holiday faces: the one-line description under each face in the picker -->
+    <string name="settings_face_snowfall">ثلج يتراكم مع مرور اليوم</string>
+    <string name="settings_face_lights">حبل أضواء يضيء مصباحًا تلو مصباح</string>
+    <string name="settings_face_evergreen">شجرة تكتسب زينة كل ساعة</string>
+    <string name="settings_face_ribbon">شريط يلتفّ حول الساعة</string>
+
+    <!-- Holiday clock card captions: running / clocked out -->
+    <string name="dashboard_clock_snow_falling">الثلج يتساقط</string>
+    <string name="dashboard_clock_still_night">ليلة هادئة</string>
+    <string name="dashboard_clock_lights_on">الأضواء مضاءة</string>
+    <string name="dashboard_clock_lights_off">الأضواء مطفأة</string>
+    <string name="dashboard_clock_decorating">جارٍ التزيين</string>
+    <string name="dashboard_clock_bare_branches">أغصان عارية</string>
+    <!-- Evergreen, clocked out with ornaments already on the tree. -->
+    <string name="dashboard_clock_decorated_so_far">الزينة حتى الآن</string>
+    <string name="dashboard_clock_wrapping">جارٍ التغليف</string>
+    <string name="dashboard_clock_ready_to_wrap">جاهز للتغليف</string>
+
+    <!-- Holiday pack in the face store: the featured card shown through December -->
+    <string name="settings_pack_free">مجانًا</string>
+    <string name="settings_pack_featured_note">‏4 واجهات · مجانًا للجميع · لك للأبد</string>
+    <string name="settings_pack_add_named">إضافة حزمة %1$s</string>
+
+    <!-- Holiday pack nudge on the dashboard -->
+    <string name="dashboard_holiday_pack_title">حزمة الشتاء</string>
+    <string name="dashboard_holiday_pack_body">أربع واجهات لديسمبر، هدية منّا</string>
+    <string name="dashboard_holiday_pack_add">إضافة</string>
+    <string name="dashboard_holiday_pack_added">تمت إضافة حزمة الشتاء. اختر واجهة من المظهر.</string>
+    <string name="dashboard_holiday_pack_failed">تعذّرت إضافة الحزمة. حاول مرة أخرى من الواجهات.</string>
+    <string name="dashboard_holiday_pack_dismiss">إخفاء عرض حزمة الشتاء</string>
+
+    <!-- "What's new": the one-time sequence shown to existing users after the update -->
+    <string name="whats_new_skip">تخطّي</string>
+    <string name="whats_new_next">التالي</string>
+    <string name="whats_new_close">إغلاق</string>
+    <!-- Read by screen readers in place of the progress bar. -->
+    <string name="whats_new_step">الخطوة %1$d من %2$d</string>
+
+    <!-- Card 1: the December look -->
+    <string name="whats_new_theme_title">ديسمبر، بلمسة خفيفة</string>
+    <string name="whats_new_theme_body">ثلج وحبل أضواء وغصن شتوي، معنا لهذا الشهر. لا تناسبك؟ أوقفها من المظهر.</string>
+
+    <!-- Card 2: the Holiday pack -->
+    <string name="whats_new_pack_title">حزمة شتوية، هدية منّا</string>
+    <string name="whats_new_pack_body">ثلج، وأضواء، ودائم الخضرة، وشريط. أربع واجهات ساعة جديدة، مجانًا للجميع ولك للأبد.</string>
+    <string name="whats_new_pack_add">إضافة حزمة الشتاء</string>
+    <string name="whats_new_pack_not_now">ليس الآن</string>
+    <string name="whats_new_pack_added">أُضيفت إلى واجهاتك</string>
+    <string name="whats_new_pack_failed">تعذّرت إضافة الحزمة. حاول مرة أخرى من الواجهات.</string>
+
+    <!-- Card 3: ElmTrackr Orbit. %1$d in the eyebrow is the year. -->
+    <string name="whats_new_orbit_eyebrow">جديد · عامك %1$d</string>
+    <string name="whats_new_orbit_title">‏ElmTrackr Orbit</string>
+    <string name="whats_new_orbit_body">دورة واحدة حول الشمس، ترويها مناوباتك: الساعات والعادات وأبرز اللحظات. تُحسب على هاتفك، ولعينيك فقط.</string>
+    <string name="whats_new_orbit_open">فتح ‏Orbit الخاص بي</string>
+    <string name="whats_new_orbit_later">لاحقًا. سينتظرك في الرئيسية</string>
+    <string name="whats_new_orbit_art_desc">عام مرسوم كدورة واحدة حول الشمس</string>
+</resources>

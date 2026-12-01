@@ -41,7 +41,31 @@ import com.elmtrackr.app.domain.tasks.TaskHabitSuggestionBuilder
 import com.elmtrackr.app.domain.tasks.TaskSuggestionReason
 import com.elmtrackr.app.domain.tasks.TaskSorting
 import com.elmtrackr.app.domain.time.WorkTimezone
+import com.elmtrackr.app.data.clockfaces.ClockFacePackInstallResult
+import com.elmtrackr.app.data.clockfaces.ClockFacePackInstaller
+import com.elmtrackr.app.data.orbit.OrbitEntryPointState
+import com.elmtrackr.app.data.orbit.OrbitEntryPoints
+import com.elmtrackr.app.data.seasonal.SeasonalFeatureFlag
+import com.elmtrackr.app.domain.seasonal.SeasonalTheme
+import com.elmtrackr.app.domain.whatsnew.WHATS_NEW_RELEASE
+import com.elmtrackr.app.domain.whatsnew.WhatsNewInputs
+import com.elmtrackr.app.domain.whatsnew.resolveWhatsNew
+import com.elmtrackr.app.domain.whatsnew.shouldRetireSilently
+import com.elmtrackr.app.ui.settings.ClockFacePacks
+import com.elmtrackr.app.ui.whatsnew.WhatsNewDetails
+import com.elmtrackr.app.ui.whatsnew.WhatsNewSession
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.receiveAsFlow
+import com.elmtrackr.app.ui.orbit.OrbitDashboardCardUi
+import com.elmtrackr.app.ui.orbit.orbitDashboardCard
+import com.elmtrackr.app.di.CalendarClock
 import com.elmtrackr.app.di.ComputationDispatcher
+import com.elmtrackr.app.ui.seasonal.deviceToday
+import com.elmtrackr.app.ui.settings.ClockFaceGroup
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -61,6 +85,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
@@ -91,6 +116,21 @@ class DashboardViewModel @Inject constructor(
     // Nullable with a default only so tests that do not exercise sync need not build
     // one; Hilt always provides it.
     private val syncRepository: com.elmtrackr.app.data.sync.SyncRepository? = null,
+    // Nullable with a default for the same reason. Without one the Holiday-pack
+    // nudge is simply never offered.
+    private val clockFacePackInstaller: ClockFacePackInstaller? = null,
+    /**
+     * The calendar, for "is it December?" — see [CalendarClock]. Exposed so the
+     * screen can re-read the date each time it is resumed, as the season does.
+     */
+    @CalendarClock val calendarClock: Clock = Clock.systemUTC(),
+    // Nullable with a default like the installer above. Without it the dashboard
+    // never offers Orbit.
+    private val orbitEntryPoints: OrbitEntryPoints? = null,
+    // Nullable with a default for the tests that are not about "What's new". Without
+    // it no launch is ever "for an action" and nothing is told to the activity.
+    private val whatsNewSession: WhatsNewSession? = null,
+    private val seasonalFlag: SeasonalFeatureFlag = SeasonalFeatureFlag(),
 ) : ViewModel() {
 
     /**
@@ -233,6 +273,327 @@ class DashboardViewModel @Inject constructor(
     private val refundReminderDismissedMonth = featureDiscoveryPreferences.preferences
         .map { it.refundReminderDismissedMonth }
         .distinctUntilChanged()
+
+    // ── Holiday-pack nudge ────────────────────────────────────────────────────
+
+    /** Where the nudge stands in this session. Not persisted: see [HolidayPackPromo]. */
+    enum class HolidayPackPromoStatus { OFFER, FAILED, ADDED }
+
+    /**
+     * What the dashboard knows about the Holiday pack, short of the two things it
+     * reads at the point of use: today's date and the selected face.
+     *
+     * @property storedPacks the packs stored as installed on this device.
+     * @property dismissedYear the raw stored year the nudge was dismissed in.
+     * @property sellsPacks whether any pack still carries a price for this user.
+     *   Decides whether the card may say "Free".
+     * @property status held in memory only. "Added" is a confirmation for the rest
+     *   of this session, and a failed write is worth one retry now, not a warning
+     *   that greets the user tomorrow.
+     */
+    data class HolidayPackPromo(
+        val storedPacks: Set<ClockFaceGroup>,
+        val dismissedYear: String?,
+        val sellsPacks: Boolean,
+        val status: HolidayPackPromoStatus,
+    )
+
+    private val holidayPackPromoStatus = MutableStateFlow(HolidayPackPromoStatus.OFFER)
+
+    /**
+     * Null until the stored packs have been read, and for good when there is no
+     * installer. An offer that flashed up for a pack the user already has would be
+     * worse than one that arrived a frame late.
+     */
+    val holidayPackPromo: StateFlow<HolidayPackPromo?> = holidayPackPromoSource()
+        .catch { emit(null) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    private fun holidayPackPromoSource(): Flow<HolidayPackPromo?> {
+        val installer = clockFacePackInstaller ?: return flowOf(null)
+        return combine(
+            installer.storedPacks,
+            featureDiscoveryPreferences.preferences
+                .map { it.holidayPackPromoDismissedYear }
+                .distinctUntilChanged(),
+            flow { emit(installer.sellsPacks()) },
+            holidayPackPromoStatus,
+        ) { stored, dismissedYear, sellsPacks, status ->
+            HolidayPackPromo(stored, dismissedYear, sellsPacks, status)
+        }
+    }
+
+    /**
+     * Adds the Holiday pack from the dashboard, through the same installer the
+     * store uses. The selected face is left alone.
+     */
+    fun addHolidayPack() {
+        val installer = clockFacePackInstaller ?: return
+        viewModelScope.launch {
+            holidayPackPromoStatus.value = when (installer.install(ClockFaceGroup.HOLIDAY)) {
+                ClockFacePackInstallResult.INSTALLED -> HolidayPackPromoStatus.ADDED
+                // A free pack is always entitled, so NOT_ENTITLED should not happen;
+                // if it ever does the honest outcome is the same as a failed write.
+                ClockFacePackInstallResult.NOT_ENTITLED,
+                ClockFacePackInstallResult.FAILED -> HolidayPackPromoStatus.FAILED
+            }
+        }
+    }
+
+    /**
+     * Closes the nudge. Before the pack is added that means "not this December",
+     * which is stored; after, it only puts the confirmation away.
+     */
+    fun dismissHolidayPackPromo() {
+        if (holidayPackPromoStatus.value == HolidayPackPromoStatus.ADDED) {
+            holidayPackPromoStatus.value = HolidayPackPromoStatus.OFFER
+            return
+        }
+        viewModelScope.launch {
+            // The device's calendar year, the one the season itself turns on.
+            featureDiscoveryPreferences.setHolidayPackPromoDismissedYear(
+                deviceToday(calendarClock).year.toString(),
+            )
+        }
+    }
+
+    // ── ElmTrackr Orbit ───────────────────────────────────────────────────────
+
+    private val orbitRefresh = MutableStateFlow(0)
+
+    /**
+     * Orbit's card for the promo slot, or null for none. Everything that decides it —
+     * the season, eligibility, the Insights setting, the kill switch, what this
+     * device remembers — is [OrbitEntryPoints]'; this only turns the answer into
+     * what the card prints.
+     *
+     * Its own flow, like the Holiday pack's: [uiState] would otherwise wait for a
+     * year of shifts to be priced before showing the clock.
+     */
+    val orbitCard: StateFlow<OrbitDashboardCardUi?> = orbitCardSource()
+        // Never the reason the dashboard fails: a year that cannot be read is a card
+        // that is not shown.
+        .catch { emit(null) }
+        // Reading the year's inputs maps a year of rows before the build moves to
+        // the computation dispatcher itself; none of it belongs on the main thread
+        // of the home screen.
+        .flowOn(computationDispatcher)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    private fun orbitCardSource(): Flow<OrbitDashboardCardUi?> {
+        val entryPoints = orbitEntryPoints ?: return flowOf(null)
+        return authRepository.observeCurrentProfile().flatMapLatest { profile ->
+            if (profile == null) {
+                flowOf(null)
+            } else {
+                entryPoints.observe(profile.id, orbitRefresh).map(::orbitDashboardCard)
+            }
+        }
+    }
+
+    /**
+     * Reads Orbit's state again. Called when the dashboard is resumed: the date may
+     * have moved into or out of the season while the app was away.
+     */
+    fun refreshOrbit() {
+        orbitRefresh.value++
+    }
+
+    /** The × on the compact card: put away for the rest of this year's season. */
+    fun dismissOrbitCard() {
+        val entryPoints = orbitEntryPoints ?: return
+        val year = orbitCard.value?.year ?: return
+        viewModelScope.launch { entryPoints.dismissDashboardCard(year) }
+    }
+
+    // ── "What's new" ──────────────────────────────────────────────────────────
+
+    /**
+     * Whether this visit to the app began with, or was joined by, a launch that was
+     * for an action.
+     *
+     * Taken over from [WhatsNewSession] and kept until the app next leaves the
+     * foreground. Someone who opened the app from a shortcut is still doing what
+     * they came to do well after the dashboard first composed, so the answer must
+     * not lapse just because the hand-over has been cleared; and it must lapse when
+     * they leave, because coming back from the icon usually resumes this same view
+     * model rather than creating another.
+     */
+    private val launchedForAction = MutableStateFlow(false)
+
+    /** The sequence was closed in this showing; the stored value follows a moment later. */
+    private val whatsNewClosed = MutableStateFlow(false)
+    private val whatsNewPackAdding = MutableStateFlow(false)
+    private val whatsNewPackAdded = MutableStateFlow(false)
+    private val whatsNewPackFailed = Channel<Unit>(Channel.CONFLATED)
+
+    /** Emits each time adding the Holiday pack from card 2 did not work. */
+    val whatsNewPackFailures: Flow<Unit> = whatsNewPackFailed.receiveAsFlow()
+
+    /**
+     * Set once the Paid Projects wizard has been up in this visit. If both are due
+     * the wizard goes first and "What's new" follows on the next launch — not the
+     * moment the wizard is dismissed. Like [launchedForAction], it is let go when the
+     * app leaves the foreground: the next launch usually resumes this view model.
+     */
+    private val paidProjectsWizardShown = MutableStateFlow(false)
+
+    /** Whether Orbit can be introduced, once that has been worked out. */
+    private class OrbitAnswer(val state: OrbitEntryPointState?)
+
+    /**
+     * Asked only while the sequence is still due. Finding out prices the year, and
+     * there is no reason to do that on every dashboard for the rest of time for a
+     * card that will never be shown again.
+     */
+    private val whatsNewOrbit: StateFlow<OrbitAnswer?> = featureDiscoveryPreferences.preferences
+        .map { it.whatsNewSeenRelease != WHATS_NEW_RELEASE }
+        .distinctUntilChanged()
+        .mapLatest { due ->
+            val state = if (due) {
+                // A year that cannot be read is a year that cannot be introduced.
+                runCatching { orbitEntryPoints?.current(always = true) }.getOrNull()
+            } else {
+                null
+            }
+            OrbitAnswer(state)
+        }
+        .flowOn(computationDispatcher)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** What the sequence depends on that the dashboard's own state does not carry. */
+    private data class WhatsNewFacts(
+        val seenRelease: String?,
+        val seasonalTouchesEnabled: Boolean,
+        /** Null when there is no installer, and so no pack to offer. */
+        val storedPacks: Set<ClockFaceGroup>?,
+        val orbitIntroducible: Boolean,
+        val launchedForAction: Boolean,
+        val wizardShown: Boolean,
+        val closed: Boolean,
+        /** Card 2's Add was tapped in this showing; the card stays while it is answered. */
+        val packPinned: Boolean,
+    )
+
+    /**
+     * Null until everything is known, and null again if any of it cannot be read.
+     * Deciding on half an answer would either flash the sequence at someone who has
+     * the pack already or, worse, retire it for good without having shown it.
+     */
+    private val whatsNewFacts: Flow<WhatsNewFacts?> = combine(
+        featureDiscoveryPreferences.preferences
+            .map { it.whatsNewSeenRelease to it.seasonalTouchesEnabled }
+            .distinctUntilChanged(),
+        clockFacePackInstaller?.storedPacks ?: flowOf(null),
+        whatsNewOrbit.filterNotNull(),
+        combine(launchedForAction, paidProjectsWizardShown) { forAction, wizardShown -> forAction to wizardShown },
+        combine(whatsNewClosed, whatsNewPackAdding, whatsNewPackAdded) { closed, adding, added ->
+            closed to (adding || added)
+        },
+    ) { (seenRelease, seasonalTouches), storedPacks, orbit, (forAction, wizardShown), (closed, packPinned) ->
+        WhatsNewFacts(
+            seenRelease = seenRelease,
+            seasonalTouchesEnabled = seasonalTouches,
+            storedPacks = storedPacks,
+            orbitIntroducible = orbit.state?.introducible == true,
+            launchedForAction = forAction,
+            wizardShown = wizardShown,
+            closed = closed,
+            packPinned = packPinned,
+        ) as WhatsNewFacts?
+    }
+        // The dashboard does not wait for this: it is Ready with no sequence until
+        // the facts are in.
+        .onStart { emit(null) }
+        .catch { emit(null) }
+
+    /** What the dialog shows beyond which cards: see [WhatsNewDetails]. */
+    val whatsNewDetails: StateFlow<WhatsNewDetails> = combine(
+        whatsNewOrbit,
+        whatsNewPackAdded,
+        whatsNewPackAdding,
+        flow { emit(clockFacePackInstaller?.sellsPacks() == true) }.catch { emit(false) },
+    ) { orbit, added, adding, sellsPacks ->
+        WhatsNewDetails(
+            orbitYear = orbit?.state?.seasonYear,
+            packAdded = added,
+            packAdding = adding,
+            showFreeBadge = sellsPacks,
+        )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), WhatsNewDetails())
+
+    private fun withWhatsNew(state: DashboardUiState, facts: WhatsNewFacts?): DashboardUiState {
+        if (state !is DashboardUiState.Ready) return state
+        // Remembered from the moment the wizard is up, whether or not the facts are
+        // in yet. Setting it re-runs this with the value set, which is the point.
+        if (state.showPaidProjectsWizard) paidProjectsWizardShown.value = true
+        if (facts == null) return state
+
+        val installed = facts.storedPacks == null ||
+            ClockFaceGroup.HOLIDAY in ClockFacePacks.available(facts.storedPacks, state.settings.clockStyle)
+        val inputs = WhatsNewInputs(
+            // Closing takes effect at once; the stored value catches up.
+            seenRelease = if (facts.closed) WHATS_NEW_RELEASE else facts.seenRelease,
+            onboardingCompleted = state.settings.onboardingCompleted,
+            shiftRunning = state.activeShift != null,
+            launchedForAction = facts.launchedForAction,
+            otherDialogVisible = state.showPaidProjectsWizard || facts.wizardShown,
+            // The device's date and the build's switch, as the decor itself reads them.
+            seasonInProgress = SeasonalTheme.seasonInProgress(deviceToday(calendarClock), seasonalFlag.enabled) != null,
+            seasonalTouchesEnabled = facts.seasonalTouchesEnabled,
+            // A pack added from card 2 is installed by the time the card says so.
+            // That must not take the card away from under "Added to your faces".
+            holidayPackInstalled = installed && !facts.packPinned,
+            orbitAvailable = facts.orbitIntroducible,
+        )
+        // Nothing in this release applies to this user: there is nothing to show
+        // them, now or later.
+        if (shouldRetireSilently(inputs)) markWhatsNewSeen()
+        return state.copy(whatsNewCards = resolveWhatsNew(inputs))
+    }
+
+    /**
+     * Records the release as seen on this device. Every way out of the sequence
+     * ends here — Skip, Close, Later, Open my Orbit, the last card's button, Back on
+     * the first card — and so does having nothing to show.
+     */
+    fun markWhatsNewSeen() {
+        whatsNewClosed.value = true
+        viewModelScope.launch {
+            // A write that fails leaves the release unrecorded, and the sequence
+            // comes back on a later launch: once too often, never lost.
+            runCatching { featureDiscoveryPreferences.setWhatsNewSeenRelease(WHATS_NEW_RELEASE) }
+        }
+    }
+
+    /**
+     * Card 2's "Add Holiday pack": the same installer the store and the dashboard
+     * nudge use, which never changes the selected face.
+     */
+    fun addWhatsNewPack() {
+        val installer = clockFacePackInstaller ?: return
+        if (whatsNewPackAdding.value || whatsNewPackAdded.value) return
+        whatsNewPackAdding.value = true
+        viewModelScope.launch {
+            when (installer.install(ClockFaceGroup.HOLIDAY)) {
+                ClockFacePackInstallResult.INSTALLED -> whatsNewPackAdded.value = true
+                // A free pack is always entitled; if it ever is not, the honest
+                // outcome is the same as a write that failed.
+                ClockFacePackInstallResult.NOT_ENTITLED,
+                ClockFacePackInstallResult.FAILED -> whatsNewPackFailed.trySend(Unit)
+            }
+            whatsNewPackAdding.value = false
+        }
+    }
+
+    /**
+     * The sequence came up, or went away. The activity holds its update prompt back
+     * while it is up, and no review is asked for in a session that showed it.
+     */
+    fun onWhatsNewVisibilityChanged(visible: Boolean) {
+        whatsNewSession?.setDialogVisible(visible)
+        if (visible) reviewPromptRecorder.noteWhatsNewShown()
+    }
 
     private data class RawData(
         val activeShift: Shift?,
@@ -497,6 +858,9 @@ class DashboardViewModel @Inject constructor(
                 else -> state
             }
         }
+        // After the wizard's own flag, which this reads: the two must never be up
+        // together.
+        .combine(whatsNewFacts) { state, facts -> withWhatsNew(state, facts) }
         .catch { e ->
         emit(DashboardUiState.Error(UserFacingError.message(e, R.string.error_generic)))
     }.stateIn(
@@ -591,6 +955,31 @@ class DashboardViewModel @Inject constructor(
     }
 
     init {
+        whatsNewSession?.let { session ->
+            viewModelScope.launch {
+                // The visit ends when the app leaves the foreground, and with it what
+                // was holding the sequence back for the visit's sake.
+                // drop(1): the count as it stands is not a departure.
+                session.visit.drop(1).collect {
+                    launchedForAction.value = false
+                    paidProjectsWizardShown.value = false
+                }
+            }
+            viewModelScope.launch {
+                // Taken over from the activity and cleared there: see launchedForAction.
+                // Collected rather than read once, so an action that arrives while
+                // this dashboard is alive — a notification tapped with the app in
+                // the background — counts as well. Launched after the collector
+                // above, so that a departure and a new action are applied in the
+                // order they happened.
+                session.launchedForAction.collect { forAction ->
+                    if (forAction) {
+                        launchedForAction.value = true
+                        session.consumeLaunchedForAction()
+                    }
+                }
+            }
+        }
         viewModelScope.launch {
             val userId = authRepository.getCurrentProfile()?.id ?: return@launch
             val settings = settingsRepository.getSettings(userId) ?: return@launch
@@ -1070,5 +1459,11 @@ class DashboardViewModel @Inject constructor(
 
     fun setProjectClockInNote(note: String) {
         _projectClockInNote.value = note
+    }
+
+    override fun onCleared() {
+        // The dialog went with the screen; the activity must not go on waiting for it.
+        whatsNewSession?.setDialogVisible(false)
+        super.onCleared()
     }
 }

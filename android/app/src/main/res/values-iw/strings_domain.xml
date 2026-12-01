@@ -55,7 +55,9 @@
     <string name="clock_style_prism">פריזמה</string>
     <string name="clock_style_sand">חול</string>
     <string name="clock_style_blocks">בלוקים</string>
-    <string name="clock_style_orbit">אורביט</string>
+    <!-- The face stored as ORBIT. Renamed in 1.4.0, when the year in review took
+         the name ElmTrackr Orbit; only the name people see changed. -->
+    <string name="clock_style_orbit">לוויין</string>
     <string name="clock_style_tide">גאות</string>
     <string name="clock_style_metro">מטרו</string>
     <string name="clock_style_vinyl">ויניל</string>
@@ -102,6 +104,12 @@
     <string name="clock_style_ember">גחל</string>
     <string name="clock_style_droplet">טיפה</string>
     <string name="clock_style_spark">ניצוץ</string>
+
+    <!-- Holiday pack face names -->
+    <string name="clock_style_snowfall">שלג</string>
+    <string name="clock_style_lights">אורות</string>
+    <string name="clock_style_evergreen">ירוק־עד</string>
+    <string name="clock_style_ribbon">סרט</string>
     <string name="refund_provider_taxi">מונית</string>
     <string name="refund_provider_other">אחר</string>
     <string name="a11y_colour_swatch">צבע %1$d מתוך %2$d</string>

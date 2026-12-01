@@ -1,0 +1,343 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ElmTrackr Orbit, the year in review (release 1.4.0). Hebrew, Arabic and Russian
+  are written per language, not word for word, in the files of the same name.
+
+  Every count is a plural: Hebrew has a dual, and Arabic and Russian have several
+  plural forms, so a plain "%d hours" would be wrong in three of the four languages.
+-->
+<resources>
+
+    <!-- Viewer chrome -->
+    <string name="orbit_header">ElmTrackr Orbit · %1$d</string>
+    <!-- Until 31 December the year is still being written, and the header says so. -->
+    <string name="orbit_header_so_far">ElmTrackr Orbit · %1$d · so far</string>
+    <string name="orbit_close">Close</string>
+    <string name="orbit_previous">Previous card</string>
+    <string name="orbit_next">Next card</string>
+    <!-- Read by screen readers in place of the progress bar. -->
+    <string name="orbit_progress">Card %1$d of %2$d</string>
+    <string name="orbit_loading">Working out your year…</string>
+    <!-- Ends every card that shows money. -->
+    <string name="orbit_money_disclaimer">Estimated from your pay rules. Not a payslip.</string>
+
+    <!-- Card 1: the big number -->
+    <string name="orbit_big_number_eyebrow">Your year at work</string>
+    <!-- Under the big figure, which is the count: "1,348 / hours on the clock". -->
+    <plurals name="orbit_big_number_unit">
+        <item quantity="one">hour on the clock</item>
+        <item quantity="other">hours on the clock</item>
+    </plurals>
+    <plurals name="orbit_big_number_shifts">
+        <item quantity="one">across %d shift</item>
+        <item quantity="other">across %d shifts</item>
+    </plurals>
+    <!-- "About": 12 hours is a round figure for the flight, not a timetable. -->
+    <plurals name="orbit_comparison_flights">
+        <item quantity="one">That’s about %d flight from Tel Aviv to New York.</item>
+        <item quantity="other">That’s about %d flights from Tel Aviv to New York.</item>
+    </plurals>
+    <plurals name="orbit_comparison_tv">
+        <item quantity="one">That’s about %d full season of a TV drama.</item>
+        <item quantity="other">That’s about %d full seasons of a TV drama.</item>
+    </plurals>
+    <plurals name="orbit_comparison_films">
+        <item quantity="one">That’s about %d feature film.</item>
+        <item quantity="other">That’s about %d feature films.</item>
+    </plurals>
+    <!-- Airport codes on the flight drawing. The same in every language. -->
+    <string name="orbit_comparison_airport_from" translatable="false">TLV</string>
+    <string name="orbit_comparison_airport_to" translatable="false">JFK</string>
+
+    <!-- Card 2: the work clock -->
+    <string name="orbit_work_clock_eyebrow">Your work clock</string>
+    <string name="orbit_work_clock_headline">You usually clock in at %1$s.</string>
+    <string name="orbit_work_clock_sub">The midpoint of every clock-in this year.</string>
+    <string name="orbit_work_clock_footer">Most of your shifts started between %1$s and %2$s.</string>
+    <!-- The heatmap's text alternative: the weekday and the hour it is busiest at. -->
+    <string name="orbit_heatmap_description">Your week by hour. Busiest: %1$s around %2$s.</string>
+
+    <!-- Card 7: streaks and breaks -->
+    <string name="orbit_streaks_eyebrow">Streaks &amp; breaks</string>
+    <plurals name="orbit_streaks_headline">
+        <item quantity="one">%d day in a row.</item>
+        <item quantity="other">%d days in a row.</item>
+    </plurals>
+    <string name="orbit_streaks_sub">Your longest run, from %1$s to %2$s.</string>
+    <!-- The headline when the longest run is a single day. -->
+    <string name="orbit_streaks_headline_month">Your busiest month was %1$s.</string>
+    <string name="orbit_streaks_busiest">%1$s was your busiest month.</string>
+    <!-- A run longer than the card has room to show day by day: "+9". -->
+    <string name="orbit_streaks_more_days">+%1$d</string>
+    <plurals name="orbit_streaks_break">
+        <item quantity="one">Longest break: %1$d day in %2$s.</item>
+        <item quantity="other">Longest break: %1$d days in %2$s.</item>
+    </plurals>
+    <!-- One month of the chart's text alternative: "August: 142 hours". -->
+    <plurals name="orbit_month_hours">
+        <item quantity="one">%2$s: %1$d hour</item>
+        <item quantity="other">%2$s: %1$d hours</item>
+    </plurals>
+
+    <!-- Card 11: persona and share -->
+    <string name="orbit_persona_eyebrow">Your %1$d persona</string>
+    <string name="orbit_persona_juggler">The Juggler</string>
+    <string name="orbit_persona_night_owl">Night Owl</string>
+    <string name="orbit_persona_weekend_warrior">Weekend Warrior</string>
+    <string name="orbit_persona_overtime_climber">Overtime Climber</string>
+    <string name="orbit_persona_early_bird">Early Bird</string>
+    <string name="orbit_persona_metronome">The Metronome</string>
+    <string name="orbit_persona_steady_hand">Steady Hand</string>
+    <plurals name="orbit_persona_juggler_desc">
+        <item quantity="one">%d job, one year.</item>
+        <item quantity="other">%d jobs, one year.</item>
+    </plurals>
+    <string name="orbit_persona_night_owl_desc">Much of your time came from shifts that started after %1$s.</string>
+    <string name="orbit_persona_weekend_warrior_desc">%1$d%% of your hours fell on rest days.</string>
+    <plurals name="orbit_persona_overtime_climber_desc">
+        <item quantity="one">%d hour above the 100%% rate.</item>
+        <item quantity="other">%d hours above the 100%% rate.</item>
+    </plurals>
+    <string name="orbit_persona_early_bird_desc">Most of your shifts started before %1$s.</string>
+    <plurals name="orbit_persona_metronome_desc">
+        <item quantity="one">You clocked in within %d minute of the same time, every time.</item>
+        <item quantity="other">You clocked in within %d minutes of the same time, every time.</item>
+    </plurals>
+    <!-- The Metronome when the spread is zero: most clock-ins fell on the same minute. -->
+    <string name="orbit_persona_metronome_desc_exact">You clocked in at the same time, every time.</string>
+    <plurals name="orbit_persona_steady_hand_desc">
+        <item quantity="one">%d shift, one steady year.</item>
+        <item quantity="other">%d shifts, one steady year.</item>
+    </plurals>
+
+    <!-- The share card, as previewed on card 11 and as the image that is shared -->
+    <string name="orbit_share_title">My %1$d at work</string>
+    <string name="orbit_share_hours">On the clock</string>
+    <!-- A figure and the hour unit, for a narrow column: "1,348 h". -->
+    <string name="orbit_share_hours_value">%1$s h</string>
+    <string name="orbit_share_shifts">Shifts</string>
+    <string name="orbit_share_top_task">Top task</string>
+    <string name="orbit_share_favourite_clock">Favourite clock</string>
+    <string name="orbit_share_estimated_gross">Estimated gross</string>
+    <string name="orbit_share_wordmark" translatable="false">ElmTrackr</string>
+    <string name="orbit_share_preview_description">Preview of the image you can share</string>
+
+    <string name="orbit_hide_pay">Hide pay amounts</string>
+    <string name="orbit_share">Share</string>
+    <string name="orbit_replay">Replay</string>
+    <string name="orbit_see_reports">See your full year in Reports</string>
+    <!-- Title of the system share sheet. -->
+    <string name="orbit_share_chooser">Share your %1$d Orbit</string>
+    <string name="orbit_share_failed">Couldn’t create the image. Try again.</string>
+
+    <!-- Dashboard: the card that announces the year, until Orbit has been opened once -->
+    <!-- Set in small capitals above the title. "So far" until 31 December, "final" from 1 January. -->
+    <string name="orbit_dashboard_eyebrow_so_far">ElmTrackr Orbit · so far</string>
+    <string name="orbit_dashboard_eyebrow_final">ElmTrackr Orbit · final</string>
+    <string name="orbit_dashboard_new">New</string>
+    <string name="orbit_dashboard_ready">Your %1$d is ready</string>
+    <plurals name="orbit_dashboard_cards">
+        <item quantity="one">%d card</item>
+        <item quantity="other">%d cards</item>
+    </plurals>
+    <!-- "About": eight seconds a card, rounded up to a whole minute. -->
+    <plurals name="orbit_dashboard_minutes">
+        <item quantity="one">about %d minute</item>
+        <item quantity="other">about %d minutes</item>
+    </plurals>
+    <!-- Two short facts on one line: "11 cards · about 2 minutes", "Final · 11 cards". -->
+    <string name="orbit_dashboard_meta">%1$s · %2$s</string>
+    <string name="orbit_dashboard_play">Play</string>
+
+    <!-- Dashboard: the one-line card for the rest of the season -->
+    <string name="orbit_dashboard_replay">Replay your %1$d Orbit</string>
+    <string name="orbit_edition_so_far">So far</string>
+    <string name="orbit_edition_final">Final</string>
+    <string name="orbit_dashboard_dismiss">Dismiss</string>
+
+    <!-- Reports: the archive of Orbit years, above the month selector -->
+    <string name="orbit_archive_title">ElmTrackr Orbit</string>
+    <!-- Under the year on the large card, while the year is still being written. -->
+    <string name="orbit_archive_so_far">So far · final on 1 January</string>
+    <plurals name="orbit_archive_shifts">
+        <item quantity="one">%s shift</item>
+        <item quantity="other">%s shifts</item>
+    </plurals>
+    <!-- What the round play button on an earlier year's row does. -->
+    <string name="orbit_archive_replay_year">Replay %1$d</string>
+
+    <!-- The one notification of the year, and the channel it is sent on -->
+    <string name="notif_channel_highlights">Highlights</string>
+    <string name="notif_channel_highlights_desc">Once-a-year notes, such as when your ElmTrackr Orbit is ready</string>
+    <string name="orbit_notification_title">Your %1$d Orbit is ready</string>
+    <string name="orbit_notification_text">Your year at work, in a few cards. Tap to play.</string>
+
+    <!-- Launcher shortcut, shown in December and January -->
+    <string name="orbit_shortcut_short">Replay your year</string>
+    <string name="orbit_shortcut_long">Replay your year in Orbit</string>
+
+    <!--
+      Cards 3, 4, 5, 8, 9 and 10. Wherever a sentence quotes a number, the number
+      arrives already formatted (%s, not %d), so 1,034 keeps its separator and takes
+      the locale's digits; the plural is still chosen from the number itself.
+    -->
+    <!-- A figure and the hour unit beside a bar: "37 h". -->
+    <string name="orbit_hours_short">%1$s h</string>
+
+    <!-- Card 3: the pay ladder. %2$s is a rate, already written as "150%". -->
+    <string name="orbit_pay_ladder_eyebrow">The pay ladder</string>
+    <plurals name="orbit_pay_ladder_headline">
+        <item quantity="one">You spent %1$s hour in the %2$s club.</item>
+        <item quantity="other">You spent %1$s hours in the %2$s club.</item>
+    </plurals>
+    <!-- The same headline when the most-used rate above 100% holds less than an hour. -->
+    <plurals name="orbit_pay_ladder_headline_minutes">
+        <item quantity="one">You spent %1$s minute in the %2$s club.</item>
+        <item quantity="other">You spent %1$s minutes in the %2$s club.</item>
+    </plurals>
+    <string name="orbit_pay_ladder_sub">Your year, by the rate each hour earned.</string>
+    <!-- The rung that gathers the least-used rates when there are more rates than rungs. -->
+    <string name="orbit_pay_ladder_other">Other</string>
+    <!-- A rung's text alternative: "Hours at 150%: 37". -->
+    <plurals name="orbit_pay_ladder_row_description">
+        <item quantity="one">Hours at %2$s: %1$s</item>
+        <item quantity="other">Hours at %2$s: %1$s</item>
+    </plurals>
+    <plurals name="orbit_pay_ladder_other_description">
+        <item quantity="one">Hours at other rates: %1$s</item>
+        <item quantity="other">Hours at other rates: %1$s</item>
+    </plurals>
+    <string name="orbit_pay_ladder_explain">What do these rates mean?</string>
+    <string name="orbit_rates_title">What the rates mean</string>
+    <string name="orbit_rates_base" formatted="false">100% is your base hourly rate.</string>
+    <string name="orbit_rates_premium" formatted="false">A higher rate is the base with a premium on top: for overtime, a rest day, a holiday, or whatever else your pay rules set. An hour at 150% earned one and a half times the base.</string>
+    <string name="orbit_rates_source">The ladder counts the hours your pay rules priced at each rate this year. The rules themselves are in Settings.</string>
+    <string name="orbit_rates_other">“Other” gathers the rates you used least.</string>
+    <string name="orbit_rates_close">Got it</string>
+
+    <!-- Card 4: while everyone else was off -->
+    <string name="orbit_off_hours_eyebrow">While everyone else was off</string>
+    <string name="orbit_off_hours_headline">You showed up when the city slowed down.</string>
+    <string name="orbit_off_hours_rest">Shabbat &amp; rest days</string>
+    <string name="orbit_off_hours_holidays">Holidays</string>
+    <string name="orbit_off_hours_nights">Night shifts</string>
+    <plurals name="orbit_off_hours_shifts">
+        <item quantity="one">%1$s shift</item>
+        <item quantity="other">%1$s shifts</item>
+    </plurals>
+    <!-- What those shifts earned above the base rate: "+₪2,140". -->
+    <string name="orbit_off_hours_premium">+%1$s</string>
+    <!-- Under the amount, so the figure is never read as a payslip line. -->
+    <string name="orbit_off_hours_premium_label">estimated premium</string>
+
+    <!-- Card 5: top tasks, or jobs for someone with more than one -->
+    <string name="orbit_top_tasks_eyebrow">Your top tasks</string>
+    <string name="orbit_top_jobs_eyebrow">Your jobs</string>
+    <string name="orbit_top_tasks_headline">%1$s was on repeat all year.</string>
+    <string name="orbit_top_jobs_headline">%1$s took most of your year.</string>
+    <plurals name="orbit_top_tasks_sub">
+        <item quantity="one">Your %1$s most-played task, by hours.</item>
+        <item quantity="other">Your %1$s most-played tasks, by hours.</item>
+    </plurals>
+    <plurals name="orbit_top_jobs_sub">
+        <item quantity="one">Your %1$s job, by hours.</item>
+        <item quantity="other">Your %1$s jobs, by hours.</item>
+    </plurals>
+    <!-- A job that was never given a name: the single-job set-up from before work profiles. -->
+    <string name="orbit_top_unnamed_job">Your job</string>
+    <!-- One ranked row's text alternative: "1. Kitchen: 612 hours". -->
+    <plurals name="orbit_top_entry_description">
+        <item quantity="one">%1$s. %2$s: %3$s hour</item>
+        <item quantity="other">%1$s. %2$s: %3$s hours</item>
+    </plurals>
+
+    <!--
+      Card 6: the raise. Only in builds with orbit.raise.card on. %1$s in the headline
+      is a date ("3 March"); the rates and the value are amounts of money.
+    -->
+    <string name="orbit_raise_eyebrow">The raise</string>
+    <string name="orbit_raise_headline">On %1$s your rate went up.</string>
+    <string name="orbit_raise_sub">From %1$s to %2$s an hour.</string>
+    <!-- The same, naming the job (%3$s) the rate belongs to. -->
+    <string name="orbit_raise_sub_job">From %1$s to %2$s an hour, at %3$s.</string>
+    <!-- Above the amount. "About": it is an estimate from the pay rules. -->
+    <string name="orbit_raise_value_label">Since then, that raise was worth about</string>
+    <!-- The chart's text alternative: %1$s is a list of "rate from date" parts. -->
+    <string name="orbit_raise_chart_description">Your hourly rate through the year: %1$s.</string>
+    <string name="orbit_raise_step_description">%1$s from %2$s</string>
+
+    <!-- Card 8: time for you. Sick days are stated plainly, never as a loss. -->
+    <string name="orbit_time_off_eyebrow">Time for you</string>
+    <plurals name="orbit_time_off_headline">
+        <item quantity="one">You took %1$s day for yourself.</item>
+        <item quantity="other">You took %1$s days for yourself.</item>
+    </plurals>
+    <string name="orbit_time_off_sub">Days off are part of a good year too.</string>
+    <string name="orbit_time_off_vacation">Vacation</string>
+    <string name="orbit_time_off_sick">Sick</string>
+    <plurals name="orbit_time_off_days">
+        <item quantity="one">%1$s day</item>
+        <item quantity="other">%1$s days</item>
+    </plurals>
+    <plurals name="orbit_time_off_getaway">
+        <item quantity="one">Longest getaway: %1$s day in %2$s.</item>
+        <item quantity="other">Longest getaway: %1$s days in %2$s.</item>
+    </plurals>
+    <!-- The dots' text alternative, one part per kind of day. -->
+    <plurals name="orbit_time_off_vacation_description">
+        <item quantity="one">%1$s vacation day</item>
+        <item quantity="other">%1$s vacation days</item>
+    </plurals>
+    <plurals name="orbit_time_off_sick_description">
+        <item quantity="one">%1$s sick day</item>
+        <item quantity="other">%1$s sick days</item>
+    </plurals>
+    <!-- More days than the card has dots for: "+9". -->
+    <string name="orbit_time_off_more">+%1$s</string>
+
+    <!-- Card 9: the commute. %1$s in the headline is an amount of money. -->
+    <string name="orbit_commute_eyebrow">The commute</string>
+    <string name="orbit_commute_headline">%1$s you didn’t leave on the table.</string>
+    <plurals name="orbit_commute_sub">
+        <item quantity="one">%1$s ride claimed back this year.</item>
+        <item quantity="other">%1$s rides claimed back this year.</item>
+    </plurals>
+    <plurals name="orbit_commute_rides">
+        <item quantity="one">%1$s ride</item>
+        <item quantity="other">%1$s rides</item>
+    </plurals>
+    <!-- One provider's text alternative: "Lime: 38 rides". -->
+    <plurals name="orbit_commute_provider_description">
+        <item quantity="one">%2$s: %1$s ride</item>
+        <item quantity="other">%2$s: %1$s rides</item>
+    </plurals>
+    <string name="orbit_commute_to_work">To work</string>
+    <string name="orbit_commute_from_work">Home again</string>
+    <!-- This total is not an estimate from pay rules, so it says what it is instead. -->
+    <string name="orbit_commute_source">The total of the ride claims you recorded.</string>
+
+    <!-- Card 10: the favourite clock. %2$s is the face's name. -->
+    <string name="orbit_clock_eyebrow">Your favourite clock</string>
+    <plurals name="orbit_clock_headline">
+        <item quantity="one">You and %2$s clocked %1$s hour together.</item>
+        <item quantity="other">You and %2$s clocked %1$s hours together.</item>
+    </plurals>
+    <!-- When the log covers too little of the year to quote hours. Claims no figure. -->
+    <string name="orbit_clock_headline_approx">%1$s was your go-to face this year.</string>
+    <plurals name="orbit_clock_grew">
+        <item quantity="one">%2$s grew %1$s time this year.</item>
+        <item quantity="other">%2$s grew %1$s times this year.</item>
+    </plurals>
+    <!-- The same, from an inferred favourite: a rounded figure and "about". -->
+    <plurals name="orbit_clock_grew_about">
+        <item quantity="one">%2$s grew about %1$s time this year.</item>
+        <item quantity="other">%2$s grew about %1$s times this year.</item>
+    </plurals>
+    <!-- The pack a face comes from: "Evolution pack". -->
+    <string name="orbit_clock_pack">%1$s pack</string>
+    <string name="orbit_clock_also">Also spotted</string>
+    <!-- The drawing's text alternative. -->
+    <string name="orbit_clock_face_description">The %1$s clock face</string>
+    <!-- Under the picture of a face: its reading is a sample, not one of the user's figures. -->
+    <string name="orbit_clock_sample">Shown mid-shift, with sample figures.</string>
+</resources>

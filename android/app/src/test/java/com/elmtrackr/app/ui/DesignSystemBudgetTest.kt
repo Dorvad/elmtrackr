@@ -73,6 +73,11 @@ class DesignSystemBudgetTest {
      * real layout drift hides behind the exemption.
      */
     private val illustrationExempt = setOf(
+        // Orbit's charts: the week-by-hour heatmap, the twelve month bars and the
+        // flight arc. Only drawing — their numbers are chart geometry (a heatmap row
+        // is 22dp, a cell gap 2dp), not layout that could take a Spacing token. The
+        // cards and the viewer around them are in the budget and use the tokens.
+        "OrbitCharts.kt",
         "ClockFaceCanvas.kt",
         "ExpressiveClockFaces.kt",
         "PaydayClockFaces.kt",
@@ -94,6 +99,11 @@ class DesignSystemBudgetTest {
         // colours are the seasonal tokens in ui/theme; the two pigments it declares are
         // artwork that belongs to one face.
         "HolidayClockFaces.kt",
+        // The seasonal touches: a holly sprig, the dashboard's snow and the string of
+        // lights. Only drawing, like the faces above — its dp are the geometry of
+        // those three pictures and where the flakes sit in the screen margin. It
+        // declares no colour of its own; every tint is a token in ui/theme.
+        "SeasonalDecor.kt",
         "RetroFlipBoard.kt",
         "RideProviderGraphics.kt",
         "PaidProjectsUpdateWizard.kt",

@@ -163,8 +163,10 @@ most commonly breaks — serialization, reflection, deep links):
 
 ## 3. Hebrew / RTL walkthrough **[manual — device in Hebrew]**
 
-Status: string resources have full parity (1,027 strings in both `values/` and
-`values-iw/`, verified July 2026). What still needs human eyes:
+Status: string resources have full parity (2,170 translatable strings, plurals
+and arrays in both `values/` and `values-iw/`, verified December 2026). The
+1.4.0 strings — `strings_orbit.xml` and `strings_december.xml` — are a first
+pass that no native reader has seen yet. What still needs human eyes:
 
 Set the in-app language to עברית (or device language to Hebrew) and check
 every screen for: leftover English, truncated text, wrong alignment, and
@@ -256,6 +258,204 @@ every crash it finds as a blocker).
 
 ---
 
+## 5b. ElmTrackr Orbit (1.4.0) **[manual]**
+
+Orbit is the year in review that ships in 1.4.0. Its figures and its screens are
+covered by unit tests and snapshot cases; what is listed here is what those cannot
+see — a real launcher, a real notification shade, a real share sheet, a real
+upgrade.
+
+**Set-up.** Use an account with at least 10 completed shifts in the year (fewer
+and Orbit has no entry point at all, by design). A debug build can move the
+calendar without touching the device clock, which is how December, January and
+February are walked in one sitting:
+
+```bash
+# pin a date (debug builds only; replace the package with the build's applicationId)
+adb shell am start -n com.elmlaunch.myapp/com.elmtrackr.app.debug.DateOverrideActivity --es date 2026-12-15
+# back to the real calendar
+adb shell am start -n com.elmlaunch.myapp/com.elmtrackr.app.debug.DateOverrideActivity --ez clear true
+```
+
+The override moves the calendar the app reads, not the timers Android runs: the
+notification below is delayed by real time and has to be waited for, or run from
+Android Studio's App Inspection → Background Task Inspector.
+
+### The sequence
+
+- [ ] **Full sequence in Hebrew.** In-app language עברית. Play every card from the
+      first to the last: no leftover English, no clipped headline, the progress bar
+      fills from the right, and tapping the left 70% goes forward.
+- [ ] **Full sequence in Arabic and in Russian.** The same, once in العربية and
+      once in Русский: no leftover English and no clipped headline. In Arabic,
+      look at the digits: counts, dates and clock times should not mix two
+      numeral systems on one card. In Russian, look at the share preview on the
+      last card with "Hide pay amounts" off: the amount must not be cut short.
+- [ ] **The renamed clock face.** The Journeys face that used to be called Orbit
+      is "Satellite" (לוויין, قمر صناعي, Спутник) in the picker, the face store and
+      on Orbit's favourite-clock card. A user who had it selected before the
+      update still has it selected.
+- [ ] **Tap zones, left-to-right and right-to-left.** English: right 70% is next,
+      left 30% is previous. Hebrew or Arabic: mirrored. Press and hold pauses on
+      both; releasing resumes.
+- [ ] **TalkBack pass.** Auto-advance is off, each card is read as one unit
+      (label, headline, details), and Previous and Next are real buttons. The
+      dashboard card's Play, the compact card's replay and Dismiss, and each row of
+      the Reports archive are announced with what they do.
+- [ ] **Reduce motion.** Settings → Appearance & clock → Reduce motion on: no
+      auto-advance, no count-up, cards change with a cross-fade.
+- [ ] **Share to WhatsApp.** From the last card: the image arrives as a picture,
+      1080 × 1920, with pay hidden unless "Hide pay amounts" was turned off for that
+      share.
+- [ ] **Share image on Android 8 (API 26).** The same share on the oldest
+      supported Android. The image is recorded and played back onto a bitmap, a path
+      that could not be exercised off a device for that API level.
+
+### The ways in
+
+- [ ] **Dashboard.** In December an eligible account sees "Your 2026 is ready"
+      with a card count and a viewing time. After Orbit has been opened once it is
+      the one-line "Replay your 2026 Orbit"; × removes it for the season. Neither
+      shows while a shift is running. Nothing shows from 1 February.
+- [ ] **Reports.** The Hours tab opens with "ElmTrackr Orbit": this year as a large
+      card with its persona, earlier eligible years as rows. Each plays its own year.
+- [ ] **Notification tap.** Three days after the first launch on which Orbit is
+      available, at 19:00, one notification on the **Highlights** channel. Tapping it
+      opens card 1 — also when the viewer was left halfway earlier that day. It never
+      arrives during a running shift, never twice, and not at all once Orbit has
+      been opened. Muting Highlights in system settings silences it and leaves shift
+      reminders alone.
+- [ ] **Launcher shortcut.** Long-press the app icon in December or January:
+      "Replay your year" is listed beside Clock Out (when clocked in) and opens
+      Orbit. With the date moved to 1 February and the app opened once, it is gone.
+      Clocking in and out does not remove it.
+- [ ] **Deep link from a cold start.** Force-stop the app, then
+      `adb shell am start -a android.intent.action.VIEW -d "elmtrackr://orbit/2026"`.
+      The viewer opens over the dashboard; Back returns to the dashboard, not out of
+      the app.
+- [ ] **Deep link into a running app.** The same command with the app open on
+      another tab. Also `elmtrackr://orbit` (the season's year) and
+      `elmtrackr://orbit/2026?start=0` (first card, ignoring where it was left).
+- [ ] **Insights off.** Settings → Features → Insights off: the dashboard card, the
+      Reports section and the shortcut disappear and no notification is sent. The
+      deep link still opens Orbit.
+
+### The build
+
+- [ ] **Kill switch off.** Build with `orbit.enabled=false` in
+      `android/local.properties`: no dashboard card, no Reports section, no
+      shortcut, no notification, and the deep link opens nothing.
+- [ ] **Upgrade install from 1.3.4.** Install 1.3.4, sign in, record a few shifts,
+      then install 1.4.0 over it (`adb install -r`). The app opens with its data
+      intact — this runs the Room 20 → 21 migration that adds the clock-face log.
+      Then clock in and out once: every clock-in now writes a row to that table.
+- [ ] **Build time on a 400-shift account.** On a mid-range phone, with an account
+      seeded with about 400 shifts in the year, tapping Play shows the first card
+      without a visible wait on "Working out your year…". The budget for building
+      the year is 300 ms; confirm it with a CPU trace of `OrbitBuilder.build` in
+      Android Studio's profiler, since the unit test's bound was measured on a
+      desktop JVM.
+
+---
+
+## 5c. December look, Holiday pack and "What's new" (1.4.0) **[manual]**
+
+The same release also ships the seasonal look, the free Holiday clock face pack and
+a one-time "What's new" sequence that introduces both, and Orbit, to people who
+already use the app. The rules for who sees the sequence and which cards they get
+are unit-tested; this block is for what only a device shows — an upgrade, a
+launcher, a dialog in a real window.
+
+**Set-up.** The sequence is shown once per install to an account that has finished
+onboarding. To see it again, clear the app's data and sign back in to an existing
+account (which is itself one of the cases below), or install 1.3.4 and upgrade. The
+date is moved with the debug override described in §5b.
+
+### The sequence
+
+- [ ] **Upgrade install.** Install 1.3.4, sign in and complete onboarding, then
+      install the release build over it. Open the app from its icon: the sequence
+      comes up over the dashboard, once the dashboard has loaded. Close it, kill the
+      app and open it again: it does not come back.
+- [ ] **Fresh install.** Install the release build on a clean device, create an
+      account and go through onboarding: the sequence never appears, on that launch
+      or any later one.
+- [ ] **Existing account, new install.** Sign in on a clean install to an account
+      that has already finished onboarding: the sequence appears once. This is by
+      design — the install is new, the user is not.
+- [ ] **Opened for an action.** With the sequence still due, open the app from the
+      "New Shift" launcher shortcut, from a home-screen widget, from the active-shift
+      notification and from `adb shell am start -a android.intent.action.VIEW -d
+      "elmtrackr://orbit"`: it does not appear. Leave the app (Back out of it), then
+      open it from its icon: it appears. Note that `adb shell am start -n …/.MainActivity`
+      is not the launcher's intent and counts as an action; use the icon.
+- [ ] **A running shift.** With a shift running, open the app from its icon: no
+      sequence. Clock out: it appears.
+- [ ] **Paid Projects wizard.** On an account that is also due the Paid Projects
+      wizard, the wizard comes first and the sequence waits for the next launch. The
+      two are never on screen together.
+- [ ] **Every way out.** Skip on card 1; Close (×) on the last card; "Later. It
+      waits on Home"; "Open my Orbit"; the last card's button when the last card is
+      not Orbit; system Back on card 1. Each closes the sequence for good — check
+      each with a fresh set-up. A tap on the dimmed dashboard does nothing.
+- [ ] **Back on each card.** On cards 2 and 3 system Back steps back one card and
+      the progress bar follows. Rotate on card 2: still card 2.
+- [ ] **The variants.** Seasonal touches switched off in Appearance, or the date in
+      January: two cards, the pack first. An account with fewer than 10 shifts in
+      the year, or with Insights off: no Orbit card. The Holiday pack already added:
+      no pack card. All three at once: nothing is shown, and nothing is shown later.
+- [ ] **Add Holiday pack.** On card 2 the button becomes "Added to your faces" with
+      Next under it. The pack is then in Appearance & clock → faces, the face on
+      the dashboard has not changed, and the dashboard's Holiday pack card is gone.
+- [ ] **Open my Orbit.** Opens Orbit on its first card, also when Orbit was left
+      halfway earlier that day. Closing Orbit returns to the dashboard with no
+      sequence on it.
+- [ ] **TalkBack through all three cards.** Focus lands on each card's title as it
+      arrives. The progress bar reads "Step 2 of 3". The illustrations are skipped,
+      except Orbit's, which is described. Skip and Close are announced by name.
+- [ ] **Reduce motion.** With Reduce motion on, cards cross-fade instead of sliding
+      and the snow behind the dialog stands still.
+- [ ] **Hebrew walkthrough.** In-app language עברית: no leftover English, the
+      progress bar fills from the right, Skip and Close are on the left, forward
+      slides the other way, and the illustrations are not mirrored.
+- [ ] **Arabic and Russian walkthrough.** The same three cards in العربية and in
+      Русский: no leftover English, and on card 2 the four small clocks still show
+      their time (they drop it when the text under them runs long). The pack is
+      the winter pack in all three languages (חורף, الشتاء, Зима), never a holiday.
+- [ ] **Largest font size and a small screen.** System font at its largest, and
+      separately a small phone: the text scrolls inside the card and the buttons stay
+      at the bottom. Nothing is clipped.
+- [ ] **Dark theme.** Cards 1 and 2 follow the theme; the Orbit card is dark in
+      both.
+
+### What stays out of its way
+
+- [ ] **Dashboard nudges.** While the sequence is up, no card is promoted behind it
+      (the Orbit card, the Holiday pack card, the refund reminder). They are there
+      when it closes.
+- [ ] **Review prompt.** In the session that showed the sequence, export a report or
+      complete a shift on an account that is otherwise due the Play review prompt:
+      it is not requested. (Use the internal test track's review flow; Play shows
+      nothing for a sideloaded build.)
+- [ ] **In-app update.** With a newer build available on the track, open the app
+      while the sequence is due: Play's update sheet does not appear over it, and is
+      offered after the sequence has been closed.
+
+### The season and the pack
+
+- [ ] **Midnight on 31 December.** With the debug date override, leave the
+      dashboard open on 31 December, move the date to 1 January and return to the
+      app: the snow, the lights and the sprig are gone, and so is the Seasonal
+      touches row in Appearance. On 1 December they are back.
+- [ ] **Paid packs on and off.** Build with `paid.clock.face.packs=true` and with
+      `false`. On: the store's featured card and card 2's badge say "Free", and the
+      Holiday pack is added without a purchase. Off: both say "New".
+- [ ] **Kill switches.** `seasonal.enabled=false`: no decor, no Appearance row, and
+      no card 1. `orbit.enabled=false`: no card 3 (and nothing else of Orbit, §5b).
+      With both off and the pack installed, the sequence never appears.
+
+---
+
 ## 6. Play Console — first-time publisher path **[manual]**
 
 1. **Create a developer account** at play.google.com/console ($25 one-time,
@@ -305,8 +505,10 @@ must be unique across all form factors, so `:wear` uses its own range,
 | Upload keystore | Guide ready (§1); generate + store manually |
 | Release signing config | Done — safe debug fallback when keystore absent |
 | R8 release build verified | Done in CI-equivalent build; re-verify on device (§2) |
-| Hebrew string parity | Done (1,027/1,027); device walkthrough pending (§3) |
+| Hebrew string parity | Done (2,170/2,170); native review of the 1.4.0 strings and device walkthrough pending (§3) |
 | Crash reporting | Done — opt-out toggle shipped; DSN setup pending (§4) |
 | Data safety form | **Blocking** — rejected September 2026; re-declare from [play-data-safety.md](./play-data-safety.md), and republish the privacy policy with it |
 | Sign in with Google | Client shipped and tested; Google Cloud + Supabase config pending (§4b) |
 | Device matrix | Pending (§5) |
+| ElmTrackr Orbit manual QA | Pending (§5b) |
+| December look, Holiday pack and "What's new" manual QA | Pending (§5c) |

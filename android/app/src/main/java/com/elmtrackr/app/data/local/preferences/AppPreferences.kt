@@ -79,6 +79,12 @@ object AppPreferenceKeys {
      * never by locale.
      */
     val SEASONAL_TOUCHES = booleanPreferencesKey("seasonal_touches")
+
+    /**
+     * Whether the Appearance screen has been opened since the "Seasonal touches"
+     * row arrived on it. Retires the row's "New" badge, and nothing else.
+     */
+    val SEASONAL_ROW_SEEN = booleanPreferencesKey("seasonal_row_seen")
     val SETUP_CHECKLIST_DISMISSED = booleanPreferencesKey("setup_checklist_dismissed")
     val SETUP_CHECKLIST_VISITED_STEPS = stringSetPreferencesKey("setup_checklist_visited_steps")
     val SETUP_CHECKLIST_CELEBRATED = booleanPreferencesKey("setup_checklist_celebrated")
@@ -110,6 +116,30 @@ object AppPreferenceKeys {
      */
     val REFUND_REMINDER_DISMISSED_MONTH =
         stringPreferencesKey("refund_reminder_dismissed_month")
+
+    /**
+     * The year in which the dashboard's Holiday-pack nudge was dismissed, as text.
+     *
+     * A year rather than a flag for the reason the refund reminder stores a month:
+     * the nudge belongs to one December, and "not now" must not silence the next
+     * one. Text rather than a number so that a value of the wrong shape is
+     * something the domain layer reads and discards, as it does for the month
+     * above, instead of a cast failing inside the preferences read.
+     */
+    val HOLIDAY_PACK_PROMO_DISMISSED_YEAR =
+        stringPreferencesKey("holiday_pack_promo_dismissed_year")
+
+    /**
+     * The last release whose "What's new" sequence this device has seen, as the
+     * release's id — `WHATS_NEW_RELEASE` in `domain/whatsnew`.
+     *
+     * Which release, rather than a flag, so the next sequence needs no new key: it
+     * is due whenever this is not the current id. That comparison is also the whole
+     * of the parsing. A value nothing recognises is "not this release", and the
+     * sequence is shown once more, which is the direction in which being wrong is
+     * cheap.
+     */
+    val WHATS_NEW_SEEN_RELEASE = stringPreferencesKey("whats_new_seen_release")
 
     /**
      * Newest-first clock face names, newline-separated.
@@ -194,6 +224,8 @@ data class AppPreferenceValues(
     val reduceMotionEnabled: Boolean = false,
     /** On by default. Only has an effect while a season is in progress. */
     val seasonalTouchesEnabled: Boolean = true,
+    /** Whether the "Seasonal touches" row has lost its "New" badge. */
+    val seasonalRowSeen: Boolean = false,
     val setupChecklistDismissed: Boolean = false,
     val setupChecklistVisitedSteps: Set<String> = emptySet(),
     val setupChecklistCelebrated: Boolean = false,
@@ -202,6 +234,10 @@ data class AppPreferenceValues(
     val projectsGuideSeen: Boolean = false,
     /** Raw `YYYY-MM`, or null if the reminder was never dismissed. Parsed by the domain layer. */
     val refundReminderDismissedMonth: String? = null,
+    /** Raw year, or null if the Holiday-pack nudge was never dismissed. Parsed by the domain layer. */
+    val holidayPackPromoDismissedYear: String? = null,
+    /** Raw release id, or null if no "What's new" sequence was ever seen here. Compared by the domain layer. */
+    val whatsNewSeenRelease: String? = null,
     /** Raw face names, newest first. Resolved to the enum by the UI layer. */
     val recentClockFaces: List<String> = emptyList(),
     /** Raw pack names. Resolved, and widened to include the defaults, by the UI layer. */
@@ -304,6 +340,7 @@ class AppPreferencesRepository(private val context: Context) :
                 appLockEnabled = prefs[AppPreferenceKeys.APP_LOCK_ENABLED] ?: false,
                 reduceMotionEnabled = prefs[AppPreferenceKeys.REDUCE_MOTION] ?: false,
                 seasonalTouchesEnabled = prefs[AppPreferenceKeys.SEASONAL_TOUCHES] ?: true,
+                seasonalRowSeen = prefs[AppPreferenceKeys.SEASONAL_ROW_SEEN] ?: false,
                 setupChecklistDismissed = prefs[AppPreferenceKeys.SETUP_CHECKLIST_DISMISSED] ?: false,
                 setupChecklistVisitedSteps = prefs[AppPreferenceKeys.SETUP_CHECKLIST_VISITED_STEPS] ?: emptySet(),
                 setupChecklistCelebrated = prefs[AppPreferenceKeys.SETUP_CHECKLIST_CELEBRATED] ?: false,
@@ -313,6 +350,9 @@ class AppPreferencesRepository(private val context: Context) :
                 wearSyncEnabled = prefs[AppPreferenceKeys.WEAR_SYNC_ENABLED] ?: true,
                 refundReminderDismissedMonth =
                     prefs[AppPreferenceKeys.REFUND_REMINDER_DISMISSED_MONTH],
+                holidayPackPromoDismissedYear =
+                    prefs[AppPreferenceKeys.HOLIDAY_PACK_PROMO_DISMISSED_YEAR],
+                whatsNewSeenRelease = prefs[AppPreferenceKeys.WHATS_NEW_SEEN_RELEASE],
                 recentClockFaces =
                     prefs[AppPreferenceKeys.RECENT_CLOCK_FACES].orEmpty()
                         .lineSequence()
@@ -411,6 +451,10 @@ class AppPreferencesRepository(private val context: Context) :
         context.appPreferencesDataStore.edit { it[AppPreferenceKeys.SEASONAL_TOUCHES] = enabled }
     }
 
+    override suspend fun setSeasonalRowSeen(seen: Boolean) {
+        context.appPreferencesDataStore.edit { it[AppPreferenceKeys.SEASONAL_ROW_SEEN] = seen }
+    }
+
     override suspend fun setSetupChecklistDismissed(dismissed: Boolean) {
         context.appPreferencesDataStore.edit { it[AppPreferenceKeys.SETUP_CHECKLIST_DISMISSED] = dismissed }
     }
@@ -443,6 +487,18 @@ class AppPreferencesRepository(private val context: Context) :
     override suspend fun setRefundReminderDismissedMonth(month: String) {
         context.appPreferencesDataStore.edit {
             it[AppPreferenceKeys.REFUND_REMINDER_DISMISSED_MONTH] = month
+        }
+    }
+
+    override suspend fun setHolidayPackPromoDismissedYear(year: String) {
+        context.appPreferencesDataStore.edit {
+            it[AppPreferenceKeys.HOLIDAY_PACK_PROMO_DISMISSED_YEAR] = year
+        }
+    }
+
+    override suspend fun setWhatsNewSeenRelease(release: String) {
+        context.appPreferencesDataStore.edit {
+            it[AppPreferenceKeys.WHATS_NEW_SEEN_RELEASE] = release
         }
     }
 
@@ -545,6 +601,9 @@ class AppPreferencesRepository(private val context: Context) :
             it.remove(AppPreferenceKeys.SETUP_CHECKLIST_VISITED_STEPS)
             it.remove(AppPreferenceKeys.SETUP_CHECKLIST_CELEBRATED)
             it.remove(AppPreferenceKeys.PAID_PROJECTS_DISCOVERY_DISMISSED)
+            // Which packs a device has is device-local and stays, but "not now" to
+            // the Holiday-pack nudge was said by the account that is leaving.
+            it.remove(AppPreferenceKeys.HOLIDAY_PACK_PROMO_DISMISSED_YEAR)
             // The guide is per-person, not per-device: the next account on this
             // phone has not seen how projects work just because the last one did.
             it.remove(AppPreferenceKeys.PROJECTS_GUIDE_SEEN)

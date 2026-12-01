@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources xmlns:tools="http://schemas.android.com/tools">
+<resources>
     <!-- Bottom/side navigation tabs -->
     <string name="nav_home">Home</string>
     <string name="nav_shifts">Shifts</string>
@@ -55,7 +55,9 @@
     <string name="clock_style_prism">Prism</string>
     <string name="clock_style_sand">Sand</string>
     <string name="clock_style_blocks">Blocks</string>
-    <string name="clock_style_orbit">Orbit</string>
+    <!-- The face stored as ORBIT. Shown as "Satellite" since 1.4.0, when the year in
+         review took the name ElmTrackr Orbit; only the name people see changed. -->
+    <string name="clock_style_orbit">Satellite</string>
     <string name="clock_style_tide">Tide</string>
     <string name="clock_style_sprout">Sprout</string>
     <string name="clock_style_metro">Metro</string>
@@ -103,12 +105,11 @@
     <string name="clock_style_droplet">Droplet</string>
     <string name="clock_style_spark">Spark</string>
 
-    <!-- Holiday pack face names. English only until the localisation row (DEC-6),
-         which translates them and removes the tools:ignore. -->
-    <string name="clock_style_snowfall" tools:ignore="MissingTranslation">Snowfall</string>
-    <string name="clock_style_lights" tools:ignore="MissingTranslation">Lights</string>
-    <string name="clock_style_evergreen" tools:ignore="MissingTranslation">Evergreen</string>
-    <string name="clock_style_ribbon" tools:ignore="MissingTranslation">Ribbon</string>
+    <!-- Holiday pack face names -->
+    <string name="clock_style_snowfall">Snowfall</string>
+    <string name="clock_style_lights">Lights</string>
+    <string name="clock_style_evergreen">Evergreen</string>
+    <string name="clock_style_ribbon">Ribbon</string>
     <string name="refund_provider_taxi">Taxi</string>
     <string name="refund_provider_other">Other</string>
     <string name="a11y_colour_swatch">Colour %1$d of %2$d</string>

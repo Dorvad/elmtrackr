@@ -28,10 +28,36 @@ class FakeFeatureDiscoveryPreferences(
         state.value = state.value.copy(projectsGuideSeen = seen)
     }
 
+    val seasonalRowSeen: Boolean
+        get() = state.value.seasonalRowSeen
+
+    override suspend fun setSeasonalRowSeen(seen: Boolean) {
+        state.value = state.value.copy(seasonalRowSeen = seen)
+    }
+
     val refundReminderDismissedMonth: String?
         get() = state.value.refundReminderDismissedMonth
 
     override suspend fun setRefundReminderDismissedMonth(month: String) {
         state.value = state.value.copy(refundReminderDismissedMonth = month)
+    }
+
+    val holidayPackPromoDismissedYear: String?
+        get() = state.value.holidayPackPromoDismissedYear
+
+    override suspend fun setHolidayPackPromoDismissedYear(year: String) {
+        state.value = state.value.copy(holidayPackPromoDismissedYear = year)
+    }
+
+    val whatsNewSeenRelease: String?
+        get() = state.value.whatsNewSeenRelease
+
+    /** How often the release was recorded: once is the contract, and a loop would show here. */
+    var whatsNewSeenWrites = 0
+        private set
+
+    override suspend fun setWhatsNewSeenRelease(release: String) {
+        whatsNewSeenWrites++
+        state.value = state.value.copy(whatsNewSeenRelease = release)
     }
 }

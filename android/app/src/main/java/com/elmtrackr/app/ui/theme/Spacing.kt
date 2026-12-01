@@ -147,4 +147,36 @@ object Layout {
      * button people mis-hit.
      */
     val guidePageMinHeight = 400.dp
+
+    // ── The "What's new" sequence ─────────────────────────────────────────────
+    // The card's own measurements, from the December spec. They are not on the
+    // spacing scale and are not meant to be: the card is a one-off sheet, and
+    // these are what make it that shape.
+
+    /** The card's height where the screen allows it; shorter screens get what there is. */
+    val whatsNewCardMaxHeight = 600.dp
+
+    /** Wider than this the card stops growing, so a tablet does not stretch its text. */
+    val whatsNewCardMaxWidth = 480.dp
+
+    /** The card's corner. Rounder than [CornerRadius.Large]: it floats, and reads as a sheet. */
+    val whatsNewCardRadius = 28.dp
+
+    /** The illustration at the head of each card, where the card has the room. */
+    val whatsNewArtHeight = 236.dp
+
+    /**
+     * As small as the illustration is allowed to get before the text under it
+     * scrolls instead. Below this the three pictures stop reading as what they are.
+     */
+    val whatsNewArtMinHeight = 120.dp
+
+    /** The illustration's own corner. */
+    val whatsNewArtRadius = 20.dp
+
+    /** Between two segments of the card's progress bar. */
+    val whatsNewProgressGap = 5.dp
+
+    /** A card's main button. Taller than [minTouchTarget]: it is the card's one decision. */
+    val whatsNewPrimaryButtonHeight = 56.dp
 }

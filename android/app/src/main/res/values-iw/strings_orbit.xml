@@ -1,0 +1,423 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ElmTrackr Orbit, the year in review (release 1.4.0), in Hebrew. A first pass,
+  pending native review.
+
+  Written for Hebrew, not word for word. The reader is never given a gender: the
+  sentences use the past tense and possessives, which are spelled the same for
+  everyone, and the persona names are things, not job titles.
+
+  "ElmTrackr Orbit" and "Orbit" stay in Latin letters, as the app's own name does.
+  A string that starts with them, or with a name the user typed, starts with a
+  RIGHT-TO-LEFT MARK so the line keeps its direction. A bare "+8" starts with a
+  LEFT-TO-RIGHT MARK so the plus stays in front of the number.
+
+  Every count is a plural with one, two, many and other, like the rest of this folder.
+-->
+<resources>
+
+    <!-- Viewer chrome -->
+    <string name="orbit_header">‏ElmTrackr Orbit · %1$d</string>
+    <!-- Until 31 December the year is still being written, and the header says so. -->
+    <string name="orbit_header_so_far">‏ElmTrackr Orbit · %1$d · עד כה</string>
+    <string name="orbit_close">סגירה</string>
+    <string name="orbit_previous">הכרטיס הקודם</string>
+    <string name="orbit_next">הכרטיס הבא</string>
+    <!-- Read by screen readers in place of the progress bar. -->
+    <string name="orbit_progress">כרטיס %1$d מתוך %2$d</string>
+    <string name="orbit_loading">מחשבים את השנה שלך…</string>
+    <!-- Ends every card that shows money. -->
+    <string name="orbit_money_disclaimer">הערכה לפי כללי השכר שלך. לא תלוש שכר.</string>
+
+    <!-- Card 1: the big number -->
+    <string name="orbit_big_number_eyebrow">השנה שלך בעבודה</string>
+    <!-- Under the big figure, which is the count: "1,348 / hours on the clock". -->
+    <plurals name="orbit_big_number_unit">
+        <item quantity="one">שעת עבודה</item>
+        <item quantity="two">שעות עבודה</item>
+        <item quantity="many">שעות עבודה</item>
+        <item quantity="other">שעות עבודה</item>
+    </plurals>
+    <plurals name="orbit_big_number_shifts">
+        <item quantity="one">במשמרת אחת</item>
+        <item quantity="two">בשתי משמרות</item>
+        <item quantity="many">ב־%1$d משמרות</item>
+        <item quantity="other">ב־%1$d משמרות</item>
+    </plurals>
+    <!-- "About": 12 hours is a round figure for the flight, not a timetable. -->
+    <plurals name="orbit_comparison_flights">
+        <item quantity="one">זה בערך טיסה אחת מתל אביב לניו יורק.</item>
+        <item quantity="two">זה בערך שתי טיסות מתל אביב לניו יורק.</item>
+        <item quantity="many">זה בערך %1$d טיסות מתל אביב לניו יורק.</item>
+        <item quantity="other">זה בערך %1$d טיסות מתל אביב לניו יורק.</item>
+    </plurals>
+    <plurals name="orbit_comparison_tv">
+        <item quantity="one">זה בערך עונה שלמה אחת של סדרת דרמה.</item>
+        <item quantity="two">זה בערך שתי עונות שלמות של סדרת דרמה.</item>
+        <item quantity="many">זה בערך %1$d עונות שלמות של סדרת דרמה.</item>
+        <item quantity="other">זה בערך %1$d עונות שלמות של סדרת דרמה.</item>
+    </plurals>
+    <plurals name="orbit_comparison_films">
+        <item quantity="one">זה בערך סרט אחד באורך מלא.</item>
+        <item quantity="two">זה בערך שני סרטים באורך מלא.</item>
+        <item quantity="many">זה בערך %1$d סרטים באורך מלא.</item>
+        <item quantity="other">זה בערך %1$d סרטים באורך מלא.</item>
+    </plurals>
+
+    <!-- Card 2: the work clock -->
+    <string name="orbit_work_clock_eyebrow">שעון העבודה שלך</string>
+    <string name="orbit_work_clock_headline">בדרך כלל נכנסת למשמרת ב־%1$s.</string>
+    <string name="orbit_work_clock_sub">נקודת האמצע של כל הכניסות למשמרת השנה.</string>
+    <string name="orbit_work_clock_footer">רוב המשמרות שלך התחילו בין %1$s ל־%2$s.</string>
+    <!-- The heatmap's text alternative: the weekday and the hour it is busiest at. -->
+    <string name="orbit_heatmap_description">השבוע שלך לפי שעות. הכי עמוס: %1$s בסביבות %2$s.</string>
+
+    <!-- Card 7: streaks and breaks -->
+    <string name="orbit_streaks_eyebrow">רצפים והפסקות</string>
+    <plurals name="orbit_streaks_headline">
+        <item quantity="one">יום אחד ברצף.</item>
+        <item quantity="two">יומיים ברצף.</item>
+        <item quantity="many">%1$d ימים ברצף.</item>
+        <item quantity="other">%1$d ימים ברצף.</item>
+    </plurals>
+    <string name="orbit_streaks_sub">הרצף הארוך ביותר שלך, מ־%1$s עד %2$s.</string>
+    <!-- The headline when the longest run is a single day. -->
+    <string name="orbit_streaks_headline_month">החודש הכי עמוס שלך היה %1$s.</string>
+    <string name="orbit_streaks_busiest">%1$s היה החודש הכי עמוס שלך.</string>
+    <!-- A run longer than the card has room to show day by day: "+9". -->
+    <!-- Behind a LEFT-TO-RIGHT MARK, so the plus stays in front of the digits. -->
+    <string name="orbit_streaks_more_days">‎+%1$d</string>
+    <plurals name="orbit_streaks_break">
+        <item quantity="one">ההפסקה הארוכה ביותר: יום אחד ב%2$s.</item>
+        <item quantity="two">ההפסקה הארוכה ביותר: יומיים ב%2$s.</item>
+        <item quantity="many">ההפסקה הארוכה ביותר: %1$d ימים ב%2$s.</item>
+        <item quantity="other">ההפסקה הארוכה ביותר: %1$d ימים ב%2$s.</item>
+    </plurals>
+    <!-- One month of the chart's text alternative: "August: 142 hours". -->
+    <plurals name="orbit_month_hours">
+        <item quantity="one">%2$s: שעה אחת</item>
+        <item quantity="two">%2$s: שעתיים</item>
+        <item quantity="many">%2$s: %1$d שעות</item>
+        <item quantity="other">%2$s: %1$d שעות</item>
+    </plurals>
+
+    <!-- Card 11: persona and share -->
+    <string name="orbit_persona_eyebrow">הסגנון שלך ב־%1$d</string>
+    <string name="orbit_persona_juggler">כמה כדורים באוויר</string>
+    <string name="orbit_persona_night_owl">ציפור לילה</string>
+    <string name="orbit_persona_weekend_warrior">משמר הסופ״ש</string>
+    <string name="orbit_persona_overtime_climber">במעלה הסולם</string>
+    <string name="orbit_persona_early_bird">טיפוס של בוקר</string>
+    <string name="orbit_persona_metronome">מטרונום</string>
+    <string name="orbit_persona_steady_hand">יד יציבה</string>
+    <plurals name="orbit_persona_juggler_desc">
+        <item quantity="one">עבודה אחת, שנה אחת.</item>
+        <item quantity="two">שתי עבודות, שנה אחת.</item>
+        <item quantity="many">%1$d עבודות, שנה אחת.</item>
+        <item quantity="other">%1$d עבודות, שנה אחת.</item>
+    </plurals>
+    <string name="orbit_persona_night_owl_desc">חלק גדול מהשעות שלך הגיע ממשמרות שהתחילו אחרי %1$s.</string>
+    <string name="orbit_persona_weekend_warrior_desc">‏%1$d%% מהשעות שלך היו בימי מנוחה.</string>
+    <plurals name="orbit_persona_overtime_climber_desc">
+        <item quantity="one">שעה אחת מעל תעריף 100%%.</item>
+        <item quantity="two">שעתיים מעל תעריף 100%%.</item>
+        <item quantity="many">‏%1$d שעות מעל תעריף 100%%.</item>
+        <item quantity="other">‏%1$d שעות מעל תעריף 100%%.</item>
+    </plurals>
+    <string name="orbit_persona_early_bird_desc">רוב המשמרות שלך התחילו לפני %1$s.</string>
+    <plurals name="orbit_persona_metronome_desc">
+        <item quantity="one">נכנסת למשמרת בהפרש של עד דקה מאותה שעה, בכל פעם.</item>
+        <item quantity="two">נכנסת למשמרת בהפרש של עד שתי דקות מאותה שעה, בכל פעם.</item>
+        <item quantity="many">נכנסת למשמרת בהפרש של עד %1$d דקות מאותה שעה, בכל פעם.</item>
+        <item quantity="other">נכנסת למשמרת בהפרש של עד %1$d דקות מאותה שעה, בכל פעם.</item>
+    </plurals>
+    <!-- The Metronome when the spread is zero: most clock-ins fell on the same minute. -->
+    <string name="orbit_persona_metronome_desc_exact">נכנסת למשמרת באותה שעה, בכל פעם.</string>
+    <plurals name="orbit_persona_steady_hand_desc">
+        <item quantity="one">משמרת אחת, שנה יציבה אחת.</item>
+        <item quantity="two">שתי משמרות, שנה יציבה אחת.</item>
+        <item quantity="many">%1$d משמרות, שנה יציבה אחת.</item>
+        <item quantity="other">%1$d משמרות, שנה יציבה אחת.</item>
+    </plurals>
+
+    <!-- The share card, as previewed on card 11 and as the image that is shared -->
+    <string name="orbit_share_title">שנת %1$d שלי בעבודה</string>
+    <string name="orbit_share_hours">שעות עבודה</string>
+    <!-- A figure and the hour unit, for a narrow column: "1,348 h". -->
+    <string name="orbit_share_hours_value">%1$s שע׳</string>
+    <string name="orbit_share_shifts">משמרות</string>
+    <string name="orbit_share_top_task">המשימה המובילה</string>
+    <string name="orbit_share_favourite_clock">השעון האהוב</string>
+    <string name="orbit_share_estimated_gross">ברוטו משוער</string>
+    <string name="orbit_share_preview_description">תצוגה מקדימה של התמונה שאפשר לשתף</string>
+
+    <string name="orbit_hide_pay">הסתרת סכומי השכר</string>
+    <string name="orbit_share">שיתוף</string>
+    <!-- Short on purpose: it shares a row with the year's figures in Reports. -->
+    <string name="orbit_replay">שוב</string>
+    <string name="orbit_see_reports">לשנה המלאה שלך בדוחות</string>
+    <!-- Title of the system share sheet. -->
+    <string name="orbit_share_chooser">שיתוף ה־Orbit שלך לשנת %1$d</string>
+    <string name="orbit_share_failed">לא הצלחנו ליצור את התמונה. נסו שוב.</string>
+
+    <!-- Dashboard: the card that announces the year, until Orbit has been opened once -->
+    <string name="orbit_dashboard_eyebrow_so_far">‏ElmTrackr Orbit · עד כה</string>
+    <string name="orbit_dashboard_eyebrow_final">‏ElmTrackr Orbit · סופי</string>
+    <string name="orbit_dashboard_new">חדש</string>
+    <string name="orbit_dashboard_ready">שנת %1$d שלך מוכנה</string>
+    <plurals name="orbit_dashboard_cards">
+        <item quantity="one">כרטיס אחד</item>
+        <item quantity="two">שני כרטיסים</item>
+        <item quantity="many">%1$d כרטיסים</item>
+        <item quantity="other">%1$d כרטיסים</item>
+    </plurals>
+    <!-- "About": eight seconds a card, rounded up to a whole minute. -->
+    <plurals name="orbit_dashboard_minutes">
+        <item quantity="one">בערך דקה</item>
+        <item quantity="two">בערך שתי דקות</item>
+        <item quantity="many">בערך %1$d דקות</item>
+        <item quantity="other">בערך %1$d דקות</item>
+    </plurals>
+    <!-- Two short facts on one line: "11 cards · about 2 minutes", "Final · 11 cards". -->
+    <string name="orbit_dashboard_meta">%1$s · %2$s</string>
+    <string name="orbit_dashboard_play">צפייה</string>
+
+    <!-- Dashboard: the one-line card for the rest of the season -->
+    <string name="orbit_dashboard_replay">צפייה חוזרת ב־Orbit של %1$d</string>
+    <string name="orbit_edition_so_far">עד כה</string>
+    <string name="orbit_edition_final">סופי</string>
+    <string name="orbit_dashboard_dismiss">סגירה</string>
+
+    <!-- Reports: the archive of Orbit years, above the month selector -->
+    <string name="orbit_archive_title">‏ElmTrackr Orbit</string>
+    <!-- Under the year on the large card, while the year is still being written. -->
+    <string name="orbit_archive_so_far">עד כה · סופי ב־1 בינואר</string>
+    <plurals name="orbit_archive_shifts">
+        <item quantity="one">משמרת אחת</item>
+        <item quantity="two">שתי משמרות</item>
+        <item quantity="many">%1$s משמרות</item>
+        <item quantity="other">%1$s משמרות</item>
+    </plurals>
+    <!-- What the round play button on an earlier year's row does. -->
+    <string name="orbit_archive_replay_year">צפייה חוזרת בשנת %1$d</string>
+
+    <!-- The one notification of the year, and the channel it is sent on -->
+    <string name="notif_channel_highlights">רגעי שיא</string>
+    <string name="notif_channel_highlights_desc">הודעות של פעם בשנה, למשל כשה־ElmTrackr Orbit שלך מוכן</string>
+    <string name="orbit_notification_title">ה־Orbit שלך לשנת %1$d מוכן</string>
+    <string name="orbit_notification_text">השנה שלך בעבודה, בכמה כרטיסים. הקישו לצפייה.</string>
+
+    <!-- Launcher shortcut, shown in December and January -->
+    <string name="orbit_shortcut_short">צפייה בשנה שלך</string>
+    <string name="orbit_shortcut_long">צפייה בשנה שלך ב־Orbit</string>
+
+    <!--
+      Cards 3, 4, 5, 8, 9 and 10. Wherever a sentence quotes a number, the number
+      arrives already formatted (%s, not %d), so 1,034 keeps its separator and takes
+      the locale's digits; the plural is still chosen from the number itself.
+    -->
+    <!-- A figure and the hour unit beside a bar: "37 h". -->
+    <string name="orbit_hours_short">%1$s שע׳</string>
+
+    <!-- Card 3: the pay ladder. %2$s is a rate, already written as "150%". -->
+    <string name="orbit_pay_ladder_eyebrow">סולם השכר</string>
+    <plurals name="orbit_pay_ladder_headline">
+        <item quantity="one">צברת שעה אחת במועדון ה־%2$s.</item>
+        <item quantity="two">צברת שעתיים במועדון ה־%2$s.</item>
+        <item quantity="many">צברת %1$s שעות במועדון ה־%2$s.</item>
+        <item quantity="other">צברת %1$s שעות במועדון ה־%2$s.</item>
+    </plurals>
+    <!-- The same headline when the most-used rate above 100% holds less than an hour. -->
+    <plurals name="orbit_pay_ladder_headline_minutes">
+        <item quantity="one">צברת דקה אחת במועדון ה־%2$s.</item>
+        <item quantity="two">צברת שתי דקות במועדון ה־%2$s.</item>
+        <item quantity="many">צברת %1$s דקות במועדון ה־%2$s.</item>
+        <item quantity="other">צברת %1$s דקות במועדון ה־%2$s.</item>
+    </plurals>
+    <string name="orbit_pay_ladder_sub">השנה שלך, לפי התעריף שכל שעה הרוויחה.</string>
+    <!-- The rung that gathers the least-used rates when there are more rates than rungs. -->
+    <string name="orbit_pay_ladder_other">אחר</string>
+    <!-- A rung's text alternative: "Hours at 150%: 37". -->
+    <plurals name="orbit_pay_ladder_row_description">
+        <item quantity="one">שעות בתעריף %2$s: %1$s</item>
+        <item quantity="two">שעות בתעריף %2$s: %1$s</item>
+        <item quantity="many">שעות בתעריף %2$s: %1$s</item>
+        <item quantity="other">שעות בתעריף %2$s: %1$s</item>
+    </plurals>
+    <plurals name="orbit_pay_ladder_other_description">
+        <item quantity="one">שעות בתעריפים אחרים: %1$s</item>
+        <item quantity="two">שעות בתעריפים אחרים: %1$s</item>
+        <item quantity="many">שעות בתעריפים אחרים: %1$s</item>
+        <item quantity="other">שעות בתעריפים אחרים: %1$s</item>
+    </plurals>
+    <string name="orbit_pay_ladder_explain">מה המשמעות של התעריפים האלה?</string>
+    <string name="orbit_rates_title">מה משמעות התעריפים</string>
+    <string name="orbit_rates_base" formatted="false">‏100% הוא התעריף השעתי הבסיסי שלך.</string>
+    <string name="orbit_rates_premium" formatted="false">תעריף גבוה יותר הוא הבסיס ועליו תוספת: על שעות נוספות, יום מנוחה, חג, או כל דבר אחר שנקבע בכללי השכר שלך. שעה בתעריף 150% הכניסה פי אחד וחצי מהבסיס.</string>
+    <string name="orbit_rates_source">הסולם סופר את השעות שכללי השכר שלך תמחרו בכל תעריף השנה. הכללים עצמם נמצאים בהגדרות.</string>
+    <string name="orbit_rates_other">״אחר״ מרכז את התעריפים שהשתמשת בהם הכי פחות.</string>
+    <string name="orbit_rates_close">הבנתי</string>
+
+    <!-- Card 4: while everyone else was off -->
+    <string name="orbit_off_hours_eyebrow">בזמן שכולם נחו</string>
+    <string name="orbit_off_hours_headline">הגעת גם כשהעיר האטה את הקצב.</string>
+    <string name="orbit_off_hours_rest">שבתות וימי מנוחה</string>
+    <string name="orbit_off_hours_holidays">חגים</string>
+    <string name="orbit_off_hours_nights">משמרות לילה</string>
+    <!-- A figure on a tile, so two keeps its numeral here; in a sentence it is spelled out. -->
+    <plurals name="orbit_off_hours_shifts">
+        <item quantity="one">משמרת אחת</item>
+        <item quantity="two">%1$s משמרות</item>
+        <item quantity="many">%1$s משמרות</item>
+        <item quantity="other">%1$s משמרות</item>
+    </plurals>
+    <!-- What those shifts earned above the base rate: "+₪2,140". -->
+    <!-- No plus sign. The amount arrives with a right-to-left mark of its own in front, so a
+         sign written here is drawn after the figure, not before it. The line under it
+         already says the amount is an addition. -->
+    <string name="orbit_off_hours_premium">%1$s</string>
+    <!-- Under the amount, so the figure is never read as a payslip line. -->
+    <string name="orbit_off_hours_premium_label">תוספת משוערת</string>
+
+    <!-- Card 5: top tasks, or jobs for someone with more than one -->
+    <string name="orbit_top_tasks_eyebrow">המשימות המובילות שלך</string>
+    <string name="orbit_top_jobs_eyebrow">העבודות שלך</string>
+    <string name="orbit_top_tasks_headline">‏%1$s בלופ, כל השנה.</string>
+    <string name="orbit_top_jobs_headline">רוב השנה שלך עברה ב־%1$s.</string>
+    <plurals name="orbit_top_tasks_sub">
+        <item quantity="one">המשימה המובילה שלך, לפי שעות.</item>
+        <item quantity="two">שתי המשימות המובילות שלך, לפי שעות.</item>
+        <item quantity="many">‏%1$s המשימות המובילות שלך, לפי שעות.</item>
+        <item quantity="other">‏%1$s המשימות המובילות שלך, לפי שעות.</item>
+    </plurals>
+    <plurals name="orbit_top_jobs_sub">
+        <item quantity="one">העבודה שלך, לפי שעות.</item>
+        <item quantity="two">שתי העבודות שלך, לפי שעות.</item>
+        <item quantity="many">‏%1$s העבודות שלך, לפי שעות.</item>
+        <item quantity="other">‏%1$s העבודות שלך, לפי שעות.</item>
+    </plurals>
+    <!-- A job that was never given a name: the single-job set-up from before work profiles. -->
+    <string name="orbit_top_unnamed_job">העבודה שלך</string>
+    <!-- One ranked row's text alternative: "1. Kitchen: 612 hours". -->
+    <plurals name="orbit_top_entry_description">
+        <item quantity="one">‏%1$s. %2$s: שעה אחת</item>
+        <item quantity="two">‏%1$s. %2$s: שעתיים</item>
+        <item quantity="many">‏%1$s. %2$s: %3$s שעות</item>
+        <item quantity="other">‏%1$s. %2$s: %3$s שעות</item>
+    </plurals>
+
+    <!--
+      Card 6: the raise. Only in builds with orbit.raise.card on. %1$s in the headline
+      is a date ("3 March"); the rates and the value are amounts of money.
+    -->
+    <string name="orbit_raise_eyebrow">ההעלאה</string>
+    <string name="orbit_raise_headline">ב־%1$s התעריף שלך עלה.</string>
+    <string name="orbit_raise_sub">מ־%1$s ל־%2$s לשעה.</string>
+    <!-- The same, naming the job (%3$s) the rate belongs to. -->
+    <string name="orbit_raise_sub_job">מ־%1$s ל־%2$s לשעה, ב־%3$s.</string>
+    <!-- Above the amount. "About": it is an estimate from the pay rules. -->
+    <string name="orbit_raise_value_label">מאז, ההעלאה הזאת הייתה שווה בערך</string>
+    <!-- The chart's text alternative: %1$s is a list of "rate from date" parts. -->
+    <string name="orbit_raise_chart_description">התעריף השעתי שלך לאורך השנה: %1$s.</string>
+    <string name="orbit_raise_step_description">‏%1$s החל מ־%2$s</string>
+
+    <!-- Card 8: time for you. Sick days are stated plainly, never as a loss. -->
+    <string name="orbit_time_off_eyebrow">זמן בשבילך</string>
+    <plurals name="orbit_time_off_headline">
+        <item quantity="one">לקחת יום אחד לעצמך.</item>
+        <item quantity="two">לקחת יומיים לעצמך.</item>
+        <item quantity="many">לקחת %1$s ימים לעצמך.</item>
+        <item quantity="other">לקחת %1$s ימים לעצמך.</item>
+    </plurals>
+    <string name="orbit_time_off_sub">גם ימי חופש הם חלק משנה טובה.</string>
+    <string name="orbit_time_off_vacation">חופשה</string>
+    <string name="orbit_time_off_sick">מחלה</string>
+    <!-- A figure on a tile, so two keeps its numeral here; in a sentence it is spelled out. -->
+    <plurals name="orbit_time_off_days">
+        <item quantity="one">יום אחד</item>
+        <item quantity="two">%1$s ימים</item>
+        <item quantity="many">%1$s ימים</item>
+        <item quantity="other">%1$s ימים</item>
+    </plurals>
+    <plurals name="orbit_time_off_getaway">
+        <item quantity="one">החופשה הארוכה ביותר: יום אחד ב%2$s.</item>
+        <item quantity="two">החופשה הארוכה ביותר: יומיים ב%2$s.</item>
+        <item quantity="many">החופשה הארוכה ביותר: %1$s ימים ב%2$s.</item>
+        <item quantity="other">החופשה הארוכה ביותר: %1$s ימים ב%2$s.</item>
+    </plurals>
+    <!-- The dots' text alternative, one part per kind of day. -->
+    <plurals name="orbit_time_off_vacation_description">
+        <item quantity="one">יום חופשה אחד</item>
+        <item quantity="two">שני ימי חופשה</item>
+        <item quantity="many">%1$s ימי חופשה</item>
+        <item quantity="other">%1$s ימי חופשה</item>
+    </plurals>
+    <plurals name="orbit_time_off_sick_description">
+        <item quantity="one">יום מחלה אחד</item>
+        <item quantity="two">שני ימי מחלה</item>
+        <item quantity="many">%1$s ימי מחלה</item>
+        <item quantity="other">%1$s ימי מחלה</item>
+    </plurals>
+    <!-- More days than the card has dots for: "+9". -->
+    <!-- Behind a LEFT-TO-RIGHT MARK, so the plus stays in front of the digits. -->
+    <string name="orbit_time_off_more">‎+%1$s</string>
+
+    <!-- Card 9: the commute. %1$s in the headline is an amount of money. -->
+    <string name="orbit_commute_eyebrow">הדרך לעבודה</string>
+    <string name="orbit_commute_headline">‏%1$s שלא השארת על השולחן.</string>
+    <plurals name="orbit_commute_sub">
+        <item quantity="one">נסיעה אחת שביקשת עליה החזר השנה.</item>
+        <item quantity="two">שתי נסיעות שביקשת עליהן החזר השנה.</item>
+        <item quantity="many">‏%1$s נסיעות שביקשת עליהן החזר השנה.</item>
+        <item quantity="other">‏%1$s נסיעות שביקשת עליהן החזר השנה.</item>
+    </plurals>
+    <!-- A figure on a tile, so two keeps its numeral here; in a sentence it is spelled out. -->
+    <plurals name="orbit_commute_rides">
+        <item quantity="one">נסיעה אחת</item>
+        <item quantity="two">%1$s נסיעות</item>
+        <item quantity="many">%1$s נסיעות</item>
+        <item quantity="other">%1$s נסיעות</item>
+    </plurals>
+    <!-- One provider's text alternative: "Lime: 38 rides". -->
+    <plurals name="orbit_commute_provider_description">
+        <item quantity="one">‏%2$s: נסיעה אחת</item>
+        <item quantity="two">‏%2$s: שתי נסיעות</item>
+        <item quantity="many">‏%2$s: %1$s נסיעות</item>
+        <item quantity="other">‏%2$s: %1$s נסיעות</item>
+    </plurals>
+    <string name="orbit_commute_to_work">לעבודה</string>
+    <string name="orbit_commute_from_work">חזרה הביתה</string>
+    <!-- This total is not an estimate from pay rules, so it says what it is instead. -->
+    <string name="orbit_commute_source">סך כל בקשות ההחזר על נסיעות שרשמת.</string>
+
+    <!-- Card 10: the favourite clock. %2$s is the face's name. -->
+    <string name="orbit_clock_eyebrow">השעון האהוב עליך</string>
+    <plurals name="orbit_clock_headline">
+        <item quantity="one">עבדת שעה אחת יחד עם %2$s.</item>
+        <item quantity="two">עבדת שעתיים יחד עם %2$s.</item>
+        <item quantity="many">עבדת %1$s שעות יחד עם %2$s.</item>
+        <item quantity="other">עבדת %1$s שעות יחד עם %2$s.</item>
+    </plurals>
+    <!-- When the log covers too little of the year to quote hours. Claims no figure. -->
+    <string name="orbit_clock_headline_approx">העיצוב הקבוע שלך השנה: %1$s.</string>
+    <plurals name="orbit_clock_grew">
+        <item quantity="one">‏%2$s: שלב גדילה אחד השנה.</item>
+        <item quantity="two">‏%2$s: שני שלבי גדילה השנה.</item>
+        <item quantity="many">‏%2$s: %1$s שלבי גדילה השנה.</item>
+        <item quantity="other">‏%2$s: %1$s שלבי גדילה השנה.</item>
+    </plurals>
+    <!-- The same, from an inferred favourite: a rounded figure and "about". -->
+    <plurals name="orbit_clock_grew_about">
+        <item quantity="one">‏%2$s: בערך שלב גדילה אחד השנה.</item>
+        <item quantity="two">‏%2$s: בערך שני שלבי גדילה השנה.</item>
+        <item quantity="many">‏%2$s: בערך %1$s שלבי גדילה השנה.</item>
+        <item quantity="other">‏%2$s: בערך %1$s שלבי גדילה השנה.</item>
+    </plurals>
+    <!-- The pack a face comes from: "Evolution pack". -->
+    <string name="orbit_clock_pack">חבילת %1$s</string>
+    <string name="orbit_clock_also">הופיעו גם</string>
+    <!-- The drawing's text alternative. -->
+    <string name="orbit_clock_face_description">עיצוב השעון %1$s</string>
+    <!-- Under the picture of a face: its reading is a sample, not one of the user's figures. -->
+    <string name="orbit_clock_sample">מוצג באמצע משמרת, עם נתונים לדוגמה.</string>
+</resources>

@@ -13,8 +13,8 @@ are deliberately the same in both.
 ## Status
 
 The Arabic strings are a **complete first pass, pending native-speaker review.**
-Every translatable key in `res/values` has an Arabic counterpart — 1,719 in
-`:app` and 34 in `:wear` — so lint's `MissingTranslation` has nothing to report
+Every translatable key in `res/values` has an Arabic counterpart — 2,170 in
+`:app` and 38 in `:wear` — so lint's `MissingTranslation` has nothing to report
 and the language is fully usable. What has *not* happened is a native Arabic
 speaker reading the wording.
 
@@ -24,7 +24,8 @@ Review these first, in this order:
    `strings_settings.xml`, `strings_leave.xml`. These carry regulatory terms
    (premium stacking, statutory sick-pay tiers, deduction bases) where a loose
    synonym changes the meaning rather than just the register.
-2. **The four `<plurals>`** — the `few` / `many` split is the single most
+2. **The `<plurals>`** — 46 of them since release 1.4.0, most in
+   `strings_orbit.xml`. The `few` / `many` split is the single most
    error-prone thing in this folder. See the table below.
 3. **Legal text** — `strings_legal.xml` and the disclaimers at the bottom of
    `strings_leave.xml`. The English is deliberately hedged ("estimates only",
@@ -38,6 +39,11 @@ Review these first, in this order:
    Arabic-reading audience. They were translated faithfully rather than
    substituted, because changing which content a locale shows is a product
    decision, not a translation one.
+5. **`strings_orbit.xml` and `strings_december.xml`** (release 1.4.0) — the
+   year in review, the December look and the "What's new" cards. This is
+   voice, not vocabulary: persona names, headlines, and three English idioms
+   that were replaced rather than translated. See
+   [Orbit and the December release](#orbit-and-the-december-release-140).
 
 Two smaller things worth a look:
 
@@ -80,7 +86,9 @@ Strings carrying `formatted="false"` in `res/values` keep that attribute in
 
 **Plurals need six categories.** Arabic's CLDR set is `zero, one, two, few,
 many, other`, where English has `one, other` and Hebrew has `one, two, many,
-other`. All four `<plurals>` in the app supply all six:
+other`. Every `<plurals>` in the app supplies all six, and
+`StringResourceParityTest` fails the build if one in `strings_orbit.xml` or
+`strings_december.xml` does not:
 
 | Category | Applies to | Noun form after the number |
 |----------|-----------|---------------------------|
@@ -170,3 +178,50 @@ The left column is the English string as it appears in `res/values`.
 | Device language | لغة الجهاز | |
 | Discard | تجاهل | |
 | Retry | إعادة المحاولة | |
+
+### Orbit and the December release (1.4.0)
+
+| English | Arabic | Note |
+|---------|--------|------|
+| ElmTrackr Orbit, Orbit | ‏ElmTrackr Orbit, ‏Orbit | the feature's name; Latin script, behind a RIGHT-TO-LEFT MARK |
+| Satellite (clock face) | قمر صناعي | the face stored as `ORBIT`; it was `مدار` until 1.4.0 |
+| Card | بطاقة | one screen of Orbit, and of "What's new" |
+| Play / Replay | بدء العرض / إعادة العرض | |
+| So far / Final | حتى الآن / نهائي | the two editions of a year |
+| Persona | شخصية | |
+| Pay ladder | سلّم الأجر | |
+| Streak | سلسلة | consecutive work days |
+| Holiday (pack) | الشتاء | see below |
+| Holiday pack | حزمة الشتاء | |
+| Seasonal touches | لمسات موسمية | |
+| Face (clock face) | واجهة | as before |
+
+**The season has no holiday in it.** The app does not guess who celebrates
+what, so the English "Holiday" pack is the *winter* pack in Arabic (`الشتاء`),
+the copy speaks of December and of winter, and the holly sprig is a winter
+sprig (`غصن شتوي`). Do not introduce `عيد` or `عطلة` for the pack: `عطلة`
+already means a paid public holiday everywhere else in the app.
+
+**Persona names.** `طائر الليل` (Night Owl) and `طائر الصباح` (Early Bird) —
+a bird, not an owl, which reads as a bad omen; `فارس نهاية الأسبوع` (Weekend
+Warrior); `صاعد السلّم` (Overtime Climber — not `متسلّق`, which also means an
+opportunist); `متعدّد الأعمال` (The Juggler); `ضابط الإيقاع` (The Metronome);
+`يد ثابتة` (Steady Hand). All seven need a native ear.
+
+**Idioms that were replaced.** "The 150% club" survives as `نادي الـ150%`.
+"On repeat all year" became `في وضع التكرار طوال العام`, and "you didn't leave
+on the table" became `لم تذهب سدى`, which also keeps the sentence from
+addressing the reader with a gendered verb.
+
+**Sentences built around a noun.** Where the English verb would have to agree
+with a name the app does not know the gender of — a task, a job, a clock face
+— the Arabic states the fact without one: `مرات نموّ %2$s هذا العام: %1$s`
+rather than "%2$s grew %1$s times".
+
+**Digits.** Numbers the app formats arrive in Arabic-Indic digits; numbers
+written into a string (`100%`, `1 يناير`) are Western, as in the rest of this
+folder. In the screenshot renders the dates and clock times on the Orbit
+cards also came out in Western digits, beside counts in Arabic-Indic ones
+("١٩ يومًا" over "من 2 أغسطس إلى 20 أغسطس"). That is a formatting question
+for the code, not for these files, and it needs a look on a device: the
+renderer formats some arguments differently from Android.

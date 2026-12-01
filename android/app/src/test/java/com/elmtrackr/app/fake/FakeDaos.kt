@@ -112,6 +112,10 @@ class FakeShiftDao : ShiftDao {
         }
         .sortedBy { it.startTime }
 
+    override suspend fun getCompletedShiftStartTimes(userId: String): List<Long> = store.values
+        .filter { it.userId == userId && it.deletedAt == null && it.endTime != null }
+        .map { it.startTime }
+
     override suspend fun hasAnyShifts(userId: String): Boolean =
         store.values.any { it.userId == userId && it.deletedAt == null }
 

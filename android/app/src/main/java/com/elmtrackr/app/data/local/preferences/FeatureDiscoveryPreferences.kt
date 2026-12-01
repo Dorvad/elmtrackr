@@ -28,6 +28,32 @@ interface FeatureDiscoveryPreferences {
      */
     suspend fun setProjectsGuideSeen(seen: Boolean)
 
+    /**
+     * Records that the Appearance screen has been opened with the "Seasonal
+     * touches" row on it, which retires the row's "New" badge. One-time, like the
+     * two above; the toggle itself is a setting and lives with reduce motion.
+     */
+    suspend fun setSeasonalRowSeen(seen: Boolean)
+
     /** @param month `YYYY-MM`, as printed by [java.time.YearMonth.toString]. */
     suspend fun setRefundReminderDismissedMonth(month: String)
+
+    /**
+     * Silences the dashboard's Holiday-pack nudge for one December.
+     *
+     * @param year the calendar year, as printed by [java.time.Year.toString].
+     */
+    suspend fun setHolidayPackPromoDismissedYear(year: String)
+
+    /**
+     * Records that this device has seen — or has no need to see — a release's
+     * "What's new" sequence.
+     *
+     * Unlike the dismissals above this one is not cleared on sign-out. The sequence
+     * introduces the app's new release to someone who knew the old one, and that is
+     * a fact about this install, not about whoever is signed in to it.
+     *
+     * @param release the release's id, `WHATS_NEW_RELEASE`.
+     */
+    suspend fun setWhatsNewSeenRelease(release: String)
 }

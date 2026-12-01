@@ -1,0 +1,421 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ElmTrackr Orbit, the year in review (release 1.4.0), in Russian. A first pass,
+  pending native review; conventions as in docs/russian-localization.md.
+
+  Written for Russian, not word for word. "ElmTrackr Orbit" and "Orbit" stay in
+  Latin letters, as the app's own name does. A month arrives in the nominative, so
+  no sentence puts one after a preposition.
+
+  Every count is a plural with one, few, many and other, and "one" keeps its
+  number: it is also 21, 31 and 101.
+-->
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Viewer chrome -->
+    <string name="orbit_header">ElmTrackr Orbit · %1$d</string>
+    <!-- Until 31 December the year is still being written, and the header says so. -->
+    <string name="orbit_header_so_far">ElmTrackr Orbit · %1$d · на сегодня</string>
+    <string name="orbit_close">Закрыть</string>
+    <string name="orbit_previous">Предыдущая карточка</string>
+    <string name="orbit_next">Следующая карточка</string>
+    <!-- Read by screen readers in place of the progress bar. -->
+    <string name="orbit_progress">Карточка %1$d из %2$d</string>
+    <string name="orbit_loading">Подводим итоги вашего года…</string>
+    <!-- Ends every card that shows money. -->
+    <string name="orbit_money_disclaimer">Оценка по вашим правилам оплаты. Это не расчётный листок.</string>
+
+    <!-- Card 1: the big number -->
+    <string name="orbit_big_number_eyebrow">Ваш год на работе</string>
+    <!-- Under the big figure, which is the count: "1,348 / hours on the clock".
+         The number is drawn on its own line above this one, so no item repeats it.
+         Lint's ImpliedQuantity check expects a %d because the Russian "one" form
+         covers 1, 21, 31 and so on; here that is exactly what is wanted — the
+         unit agrees with the figure above it — so the check is switched off for
+         this one resource. -->
+    <plurals name="orbit_big_number_unit" tools:ignore="ImpliedQuantity">
+        <item quantity="one">час работы</item>
+        <item quantity="few">часа работы</item>
+        <item quantity="many">часов работы</item>
+        <item quantity="other">часа работы</item>
+    </plurals>
+    <plurals name="orbit_big_number_shifts">
+        <item quantity="one">за %1$d смену</item>
+        <item quantity="few">за %1$d смены</item>
+        <item quantity="many">за %1$d смен</item>
+        <item quantity="other">за %1$d смены</item>
+    </plurals>
+    <!-- "About": 12 hours is a round figure for the flight, not a timetable. -->
+    <plurals name="orbit_comparison_flights">
+        <item quantity="one">Это примерно %1$d перелёт из Тель-Авива в Нью-Йорк.</item>
+        <item quantity="few">Это примерно %1$d перелёта из Тель-Авива в Нью-Йорк.</item>
+        <item quantity="many">Это примерно %1$d перелётов из Тель-Авива в Нью-Йорк.</item>
+        <item quantity="other">Это примерно %1$d перелёта из Тель-Авива в Нью-Йорк.</item>
+    </plurals>
+    <plurals name="orbit_comparison_tv">
+        <item quantity="one">Это примерно %1$d полный сезон драматического сериала.</item>
+        <item quantity="few">Это примерно %1$d полных сезона драматического сериала.</item>
+        <item quantity="many">Это примерно %1$d полных сезонов драматического сериала.</item>
+        <item quantity="other">Это примерно %1$d полного сезона драматического сериала.</item>
+    </plurals>
+    <plurals name="orbit_comparison_films">
+        <item quantity="one">Это примерно %1$d полнометражный фильм.</item>
+        <item quantity="few">Это примерно %1$d полнометражных фильма.</item>
+        <item quantity="many">Это примерно %1$d полнометражных фильмов.</item>
+        <item quantity="other">Это примерно %1$d полнометражного фильма.</item>
+    </plurals>
+
+    <!-- Card 2: the work clock -->
+    <string name="orbit_work_clock_eyebrow">Ваши рабочие часы</string>
+    <string name="orbit_work_clock_headline">Обычно вы отмечаете приход в %1$s.</string>
+    <string name="orbit_work_clock_sub">Срединное время всех ваших отметок прихода за год.</string>
+    <string name="orbit_work_clock_footer">Большинство ваших смен начиналось между %1$s и %2$s.</string>
+    <!-- The heatmap's text alternative: the weekday and the hour it is busiest at. -->
+    <string name="orbit_heatmap_description">Ваша неделя по часам. Самое загруженное время: %1$s, около %2$s.</string>
+
+    <!-- Card 7: streaks and breaks -->
+    <string name="orbit_streaks_eyebrow">Серии и перерывы</string>
+    <plurals name="orbit_streaks_headline">
+        <item quantity="one">%1$d день подряд.</item>
+        <item quantity="few">%1$d дня подряд.</item>
+        <item quantity="many">%1$d дней подряд.</item>
+        <item quantity="other">%1$d дня подряд.</item>
+    </plurals>
+    <string name="orbit_streaks_sub">Ваша самая длинная серия: с %1$s по %2$s.</string>
+    <!-- The headline when the longest run is a single day. -->
+    <string name="orbit_streaks_headline_month">Ваш самый загруженный месяц — %1$s.</string>
+    <string name="orbit_streaks_busiest">Самый загруженный месяц — %1$s.</string>
+    <!-- A run longer than the card has room to show day by day: "+9". -->
+    <string name="orbit_streaks_more_days">+%1$d</string>
+    <plurals name="orbit_streaks_break">
+        <item quantity="one">Самый длинный перерыв: %1$d день (%2$s).</item>
+        <item quantity="few">Самый длинный перерыв: %1$d дня (%2$s).</item>
+        <item quantity="many">Самый длинный перерыв: %1$d дней (%2$s).</item>
+        <item quantity="other">Самый длинный перерыв: %1$d дня (%2$s).</item>
+    </plurals>
+    <!-- One month of the chart's text alternative: "August: 142 hours". -->
+    <plurals name="orbit_month_hours">
+        <item quantity="one">%2$s: %1$d час</item>
+        <item quantity="few">%2$s: %1$d часа</item>
+        <item quantity="many">%2$s: %1$d часов</item>
+        <item quantity="other">%2$s: %1$d часа</item>
+    </plurals>
+
+    <!-- Card 11: persona and share -->
+    <string name="orbit_persona_eyebrow">Ваш образ в %1$d году</string>
+    <string name="orbit_persona_juggler">Жонглёр</string>
+    <string name="orbit_persona_night_owl">Сова</string>
+    <string name="orbit_persona_weekend_warrior">Дежурный по выходным</string>
+    <string name="orbit_persona_overtime_climber">Покоритель сверхурочных</string>
+    <string name="orbit_persona_early_bird">Жаворонок</string>
+    <string name="orbit_persona_metronome">Метроном</string>
+    <string name="orbit_persona_steady_hand">Ровный ход</string>
+    <plurals name="orbit_persona_juggler_desc">
+        <item quantity="one">%1$d работа, один год.</item>
+        <item quantity="few">%1$d работы, один год.</item>
+        <item quantity="many">%1$d работ, один год.</item>
+        <item quantity="other">%1$d работы, один год.</item>
+    </plurals>
+    <string name="orbit_persona_night_owl_desc">Значительная часть вашего времени — смены, начавшиеся после %1$s.</string>
+    <string name="orbit_persona_weekend_warrior_desc">%1$d\u00A0%% ваших часов пришлись на дни отдыха.</string>
+    <plurals name="orbit_persona_overtime_climber_desc">
+        <item quantity="one">%1$d час по ставке выше 100\u00A0%%.</item>
+        <item quantity="few">%1$d часа по ставке выше 100\u00A0%%.</item>
+        <item quantity="many">%1$d часов по ставке выше 100\u00A0%%.</item>
+        <item quantity="other">%1$d часа по ставке выше 100\u00A0%%.</item>
+    </plurals>
+    <string name="orbit_persona_early_bird_desc">Большинство ваших смен начиналось до %1$s.</string>
+    <plurals name="orbit_persona_metronome_desc">
+        <item quantity="one">Каждый раз вы отмечали приход в одно и то же время — с разбросом до %1$d минуты.</item>
+        <item quantity="few">Каждый раз вы отмечали приход в одно и то же время — с разбросом до %1$d минут.</item>
+        <item quantity="many">Каждый раз вы отмечали приход в одно и то же время — с разбросом до %1$d минут.</item>
+        <item quantity="other">Каждый раз вы отмечали приход в одно и то же время — с разбросом до %1$d минуты.</item>
+    </plurals>
+    <!-- The Metronome when the spread is zero: most clock-ins fell on the same minute. -->
+    <string name="orbit_persona_metronome_desc_exact">Каждый раз вы отмечали приход в одно и то же время.</string>
+    <plurals name="orbit_persona_steady_hand_desc">
+        <item quantity="one">%1$d смена, один ровный год.</item>
+        <item quantity="few">%1$d смены, один ровный год.</item>
+        <item quantity="many">%1$d смен, один ровный год.</item>
+        <item quantity="other">%1$d смены, один ровный год.</item>
+    </plurals>
+
+    <!-- The share card, as previewed on card 11 and as the image that is shared -->
+    <string name="orbit_share_title">Мой %1$d год на работе</string>
+    <string name="orbit_share_hours">Отработано</string>
+    <!-- A figure and the hour unit, for a narrow column: "1,348 h". -->
+    <string name="orbit_share_hours_value">%1$s ч</string>
+    <string name="orbit_share_shifts">Смены</string>
+    <string name="orbit_share_top_task">Главная задача</string>
+    <!-- Short on purpose: the face's name has to fit beside it on the share card. -->
+    <string name="orbit_share_favourite_clock">Циферблат</string>
+    <!-- Short on purpose: the amount has to fit beside it on the share card. It says
+         "before tax"; that the figure is an estimate is said by the line under the card. -->
+    <string name="orbit_share_estimated_gross">До налогов</string>
+    <string name="orbit_share_preview_description">Предпросмотр изображения, которым можно поделиться</string>
+
+    <string name="orbit_hide_pay">Скрыть суммы оплаты</string>
+    <string name="orbit_share">Поделиться</string>
+    <!-- Short on purpose: it shares a row with the year's figures in Reports. -->
+    <string name="orbit_replay">Ещё раз</string>
+    <string name="orbit_see_reports">Весь ваш год — в «Отчётах»</string>
+    <!-- Title of the system share sheet. -->
+    <string name="orbit_share_chooser">Поделиться Orbit за %1$d год</string>
+    <string name="orbit_share_failed">Не удалось создать изображение. Попробуйте ещё раз.</string>
+
+    <!-- Dashboard: the card that announces the year, until Orbit has been opened once -->
+    <!-- Without "ElmTrackr": with it the line does not fit beside the badge. -->
+    <string name="orbit_dashboard_eyebrow_so_far">Orbit · на сегодня</string>
+    <string name="orbit_dashboard_eyebrow_final">Orbit · итог</string>
+    <string name="orbit_dashboard_new">Новинка</string>
+    <string name="orbit_dashboard_ready">Ваш %1$d год готов</string>
+    <plurals name="orbit_dashboard_cards">
+        <item quantity="one">%1$d карточка</item>
+        <item quantity="few">%1$d карточки</item>
+        <item quantity="many">%1$d карточек</item>
+        <item quantity="other">%1$d карточки</item>
+    </plurals>
+    <!-- "About": eight seconds a card, rounded up to a whole minute. -->
+    <plurals name="orbit_dashboard_minutes">
+        <item quantity="one">около %1$d минуты</item>
+        <item quantity="few">около %1$d минут</item>
+        <item quantity="many">около %1$d минут</item>
+        <item quantity="other">около %1$d минуты</item>
+    </plurals>
+    <!-- Two short facts on one line: "11 cards · about 2 minutes", "Final · 11 cards". -->
+    <string name="orbit_dashboard_meta">%1$s · %2$s</string>
+    <string name="orbit_dashboard_play">Смотреть</string>
+
+    <!-- Dashboard: the one-line card for the rest of the season -->
+    <string name="orbit_dashboard_replay">Пересмотреть Orbit за %1$d год</string>
+    <string name="orbit_edition_so_far">На сегодня</string>
+    <string name="orbit_edition_final">Итог</string>
+    <string name="orbit_dashboard_dismiss">Скрыть</string>
+
+    <!-- Reports: the archive of Orbit years, above the month selector -->
+    <string name="orbit_archive_title">ElmTrackr Orbit</string>
+    <!-- Under the year on the large card, while the year is still being written. -->
+    <string name="orbit_archive_so_far">На сегодня · итог — 1 января</string>
+    <plurals name="orbit_archive_shifts">
+        <item quantity="one">%1$s смена</item>
+        <item quantity="few">%1$s смены</item>
+        <item quantity="many">%1$s смен</item>
+        <item quantity="other">%1$s смены</item>
+    </plurals>
+    <!-- What the round play button on an earlier year's row does. -->
+    <string name="orbit_archive_replay_year">Пересмотреть %1$d год</string>
+
+    <!-- The one notification of the year, and the channel it is sent on -->
+    <string name="notif_channel_highlights">Главное</string>
+    <string name="notif_channel_highlights_desc">Сообщения раз в год — например, когда готов ваш ElmTrackr Orbit</string>
+    <string name="orbit_notification_title">Ваш Orbit за %1$d год готов</string>
+    <string name="orbit_notification_text">Ваш год на работе в нескольких карточках. Нажмите, чтобы посмотреть.</string>
+
+    <!-- Launcher shortcut, shown in December and January -->
+    <string name="orbit_shortcut_short">Пересмотреть год</string>
+    <string name="orbit_shortcut_long">Пересмотреть год в Orbit</string>
+
+    <!--
+      Cards 3, 4, 5, 8, 9 and 10. Wherever a sentence quotes a number, the number
+      arrives already formatted (%s, not %d), so 1,034 keeps its separator and takes
+      the locale's digits; the plural is still chosen from the number itself.
+    -->
+    <!-- A figure and the hour unit beside a bar: "37 h". -->
+    <string name="orbit_hours_short">%1$s ч</string>
+
+    <!-- Card 3: the pay ladder. %2$s is a rate, already written as "150%". -->
+    <string name="orbit_pay_ladder_eyebrow">Лестница ставок</string>
+    <plurals name="orbit_pay_ladder_headline">
+        <item quantity="one">Вы провели %1$s час в клубе «%2$s».</item>
+        <item quantity="few">Вы провели %1$s часа в клубе «%2$s».</item>
+        <item quantity="many">Вы провели %1$s часов в клубе «%2$s».</item>
+        <item quantity="other">Вы провели %1$s часа в клубе «%2$s».</item>
+    </plurals>
+    <!-- The same headline when the most-used rate above 100% holds less than an hour. -->
+    <plurals name="orbit_pay_ladder_headline_minutes">
+        <item quantity="one">Вы провели %1$s минуту в клубе «%2$s».</item>
+        <item quantity="few">Вы провели %1$s минуты в клубе «%2$s».</item>
+        <item quantity="many">Вы провели %1$s минут в клубе «%2$s».</item>
+        <item quantity="other">Вы провели %1$s минуты в клубе «%2$s».</item>
+    </plurals>
+    <string name="orbit_pay_ladder_sub">Ваш год: по какой ставке оплачен каждый час.</string>
+    <!-- The rung that gathers the least-used rates when there are more rates than rungs. -->
+    <string name="orbit_pay_ladder_other">Другие</string>
+    <!-- A rung's text alternative: "Hours at 150%: 37". -->
+    <plurals name="orbit_pay_ladder_row_description">
+        <item quantity="one">Часов по ставке %2$s: %1$s</item>
+        <item quantity="few">Часов по ставке %2$s: %1$s</item>
+        <item quantity="many">Часов по ставке %2$s: %1$s</item>
+        <item quantity="other">Часов по ставке %2$s: %1$s</item>
+    </plurals>
+    <plurals name="orbit_pay_ladder_other_description">
+        <item quantity="one">Часов по другим ставкам: %1$s</item>
+        <item quantity="few">Часов по другим ставкам: %1$s</item>
+        <item quantity="many">Часов по другим ставкам: %1$s</item>
+        <item quantity="other">Часов по другим ставкам: %1$s</item>
+    </plurals>
+    <string name="orbit_pay_ladder_explain">Что означают эти ставки?</string>
+    <string name="orbit_rates_title">Что означают ставки</string>
+    <!-- Percentages take a no-break space, as the number formatter writes the rates on the card. -->
+    <string name="orbit_rates_base" formatted="false">100\u00A0% — это ваша базовая почасовая ставка.</string>
+    <string name="orbit_rates_premium" formatted="false">Более высокая ставка — это базовая плюс надбавка: за сверхурочные, день отдыха, праздник или что-то ещё, что задано вашими правилами оплаты. Час по ставке 150\u00A0% приносит в полтора раза больше базовой.</string>
+    <string name="orbit_rates_source">Лестница показывает, сколько часов ваши правила оплаты оценили по каждой ставке в этом году. Сами правила — в настройках.</string>
+    <string name="orbit_rates_other">В «Другие» собраны ставки, которые встречались реже всего.</string>
+    <string name="orbit_rates_close">Понятно</string>
+
+    <!-- Card 4: while everyone else was off -->
+    <string name="orbit_off_hours_eyebrow">Пока все отдыхали</string>
+    <string name="orbit_off_hours_headline">Вы выходили на смену, когда город сбавлял ход.</string>
+    <string name="orbit_off_hours_rest">Шаббат и дни отдыха</string>
+    <string name="orbit_off_hours_holidays">Праздники</string>
+    <string name="orbit_off_hours_nights">Ночные смены</string>
+    <plurals name="orbit_off_hours_shifts">
+        <item quantity="one">%1$s смена</item>
+        <item quantity="few">%1$s смены</item>
+        <item quantity="many">%1$s смен</item>
+        <item quantity="other">%1$s смены</item>
+    </plurals>
+    <!-- What those shifts earned above the base rate: "+₪2,140". -->
+    <string name="orbit_off_hours_premium">+%1$s</string>
+    <!-- Under the amount, so the figure is never read as a payslip line. -->
+    <string name="orbit_off_hours_premium_label">оценка надбавки</string>
+
+    <!-- Card 5: top tasks, or jobs for someone with more than one -->
+    <string name="orbit_top_tasks_eyebrow">Ваши главные задачи</string>
+    <string name="orbit_top_jobs_eyebrow">Ваши работы</string>
+    <string name="orbit_top_tasks_headline">«%1$s» — на повторе весь год.</string>
+    <string name="orbit_top_jobs_headline">Большая часть года — «%1$s».</string>
+    <plurals name="orbit_top_tasks_sub">
+        <item quantity="one">Топ-%1$s ваших задач по часам.</item>
+        <item quantity="few">Топ-%1$s ваших задач по часам.</item>
+        <item quantity="many">Топ-%1$s ваших задач по часам.</item>
+        <item quantity="other">Топ-%1$s ваших задач по часам.</item>
+    </plurals>
+    <plurals name="orbit_top_jobs_sub">
+        <item quantity="one">Ваши работы по часам: %1$s.</item>
+        <item quantity="few">Ваши работы по часам: %1$s.</item>
+        <item quantity="many">Ваши работы по часам: %1$s.</item>
+        <item quantity="other">Ваши работы по часам: %1$s.</item>
+    </plurals>
+    <!-- A job that was never given a name: the single-job set-up from before work profiles. -->
+    <string name="orbit_top_unnamed_job">Ваша работа</string>
+    <!-- One ranked row's text alternative: "1. Kitchen: 612 hours". -->
+    <plurals name="orbit_top_entry_description">
+        <item quantity="one">%1$s. %2$s: %3$s час</item>
+        <item quantity="few">%1$s. %2$s: %3$s часа</item>
+        <item quantity="many">%1$s. %2$s: %3$s часов</item>
+        <item quantity="other">%1$s. %2$s: %3$s часа</item>
+    </plurals>
+
+    <!--
+      Card 6: the raise. Only in builds with orbit.raise.card on. %1$s in the headline
+      is a date ("3 March"); the rates and the value are amounts of money.
+    -->
+    <string name="orbit_raise_eyebrow">Повышение</string>
+    <string name="orbit_raise_headline">%1$s ваша ставка выросла.</string>
+    <string name="orbit_raise_sub">С %1$s до %2$s в час.</string>
+    <!-- The same, naming the job (%3$s) the rate belongs to. -->
+    <string name="orbit_raise_sub_job">С %1$s до %2$s в час, «%3$s».</string>
+    <!-- Above the amount. "About": it is an estimate from the pay rules. -->
+    <string name="orbit_raise_value_label">С тех пор это повышение принесло примерно</string>
+    <!-- The chart's text alternative: %1$s is a list of "rate from date" parts. -->
+    <string name="orbit_raise_chart_description">Ваша почасовая ставка в течение года: %1$s.</string>
+    <string name="orbit_raise_step_description">%1$s с %2$s</string>
+
+    <!-- Card 8: time for you. Sick days are stated plainly, never as a loss. -->
+    <string name="orbit_time_off_eyebrow">Время для себя</string>
+    <plurals name="orbit_time_off_headline">
+        <item quantity="one">Вы взяли %1$s день для себя.</item>
+        <item quantity="few">Вы взяли %1$s дня для себя.</item>
+        <item quantity="many">Вы взяли %1$s дней для себя.</item>
+        <item quantity="other">Вы взяли %1$s дня для себя.</item>
+    </plurals>
+    <string name="orbit_time_off_sub">Дни без работы — тоже часть хорошего года.</string>
+    <string name="orbit_time_off_vacation">Отпуск</string>
+    <string name="orbit_time_off_sick">Больничный</string>
+    <plurals name="orbit_time_off_days">
+        <item quantity="one">%1$s день</item>
+        <item quantity="few">%1$s дня</item>
+        <item quantity="many">%1$s дней</item>
+        <item quantity="other">%1$s дня</item>
+    </plurals>
+    <plurals name="orbit_time_off_getaway">
+        <item quantity="one">Самый долгий отпуск: %1$s день (%2$s).</item>
+        <item quantity="few">Самый долгий отпуск: %1$s дня (%2$s).</item>
+        <item quantity="many">Самый долгий отпуск: %1$s дней (%2$s).</item>
+        <item quantity="other">Самый долгий отпуск: %1$s дня (%2$s).</item>
+    </plurals>
+    <!-- The dots' text alternative, one part per kind of day. -->
+    <plurals name="orbit_time_off_vacation_description">
+        <item quantity="one">%1$s день отпуска</item>
+        <item quantity="few">%1$s дня отпуска</item>
+        <item quantity="many">%1$s дней отпуска</item>
+        <item quantity="other">%1$s дня отпуска</item>
+    </plurals>
+    <plurals name="orbit_time_off_sick_description">
+        <item quantity="one">%1$s день на больничном</item>
+        <item quantity="few">%1$s дня на больничном</item>
+        <item quantity="many">%1$s дней на больничном</item>
+        <item quantity="other">%1$s дня на больничном</item>
+    </plurals>
+    <!-- More days than the card has dots for: "+9". -->
+    <string name="orbit_time_off_more">+%1$s</string>
+
+    <!-- Card 9: the commute. %1$s in the headline is an amount of money. -->
+    <string name="orbit_commute_eyebrow">Дорога на работу</string>
+    <string name="orbit_commute_headline">%1$s, которые вы не упустили.</string>
+    <plurals name="orbit_commute_sub">
+        <item quantity="one">%1$s поездка заявлена к компенсации в этом году.</item>
+        <item quantity="few">%1$s поездки заявлены к компенсации в этом году.</item>
+        <item quantity="many">%1$s поездок заявлено к компенсации в этом году.</item>
+        <item quantity="other">%1$s поездки заявлено к компенсации в этом году.</item>
+    </plurals>
+    <plurals name="orbit_commute_rides">
+        <item quantity="one">%1$s поездка</item>
+        <item quantity="few">%1$s поездки</item>
+        <item quantity="many">%1$s поездок</item>
+        <item quantity="other">%1$s поездки</item>
+    </plurals>
+    <!-- One provider's text alternative: "Lime: 38 rides". -->
+    <plurals name="orbit_commute_provider_description">
+        <item quantity="one">%2$s: %1$s поездка</item>
+        <item quantity="few">%2$s: %1$s поездки</item>
+        <item quantity="many">%2$s: %1$s поездок</item>
+        <item quantity="other">%2$s: %1$s поездки</item>
+    </plurals>
+    <string name="orbit_commute_to_work">На работу</string>
+    <string name="orbit_commute_from_work">Домой</string>
+    <!-- This total is not an estimate from pay rules, so it says what it is instead. -->
+    <string name="orbit_commute_source">Сумма заявок на компенсацию поездок, которые вы внесли.</string>
+
+    <!-- Card 10: the favourite clock. %2$s is the face's name. -->
+    <string name="orbit_clock_eyebrow">Ваш любимый циферблат</string>
+    <plurals name="orbit_clock_headline">
+        <item quantity="one">Вы и «%2$s» провели вместе %1$s час.</item>
+        <item quantity="few">Вы и «%2$s» провели вместе %1$s часа.</item>
+        <item quantity="many">Вы и «%2$s» провели вместе %1$s часов.</item>
+        <item quantity="other">Вы и «%2$s» провели вместе %1$s часа.</item>
+    </plurals>
+    <!-- When the log covers too little of the year to quote hours. Claims no figure. -->
+    <string name="orbit_clock_headline_approx">«%1$s» — ваш привычный циферблат в этом году.</string>
+    <plurals name="orbit_clock_grew">
+        <item quantity="one">«%2$s»: рост за год — %1$s раз.</item>
+        <item quantity="few">«%2$s»: рост за год — %1$s раза.</item>
+        <item quantity="many">«%2$s»: рост за год — %1$s раз.</item>
+        <item quantity="other">«%2$s»: рост за год — %1$s раза.</item>
+    </plurals>
+    <!-- The same, from an inferred favourite: a rounded figure and "about". -->
+    <plurals name="orbit_clock_grew_about">
+        <item quantity="one">«%2$s»: рост за год — около %1$s раза.</item>
+        <item quantity="few">«%2$s»: рост за год — около %1$s раз.</item>
+        <item quantity="many">«%2$s»: рост за год — около %1$s раз.</item>
+        <item quantity="other">«%2$s»: рост за год — около %1$s раза.</item>
+    </plurals>
+    <!-- The pack a face comes from: "Evolution pack". -->
+    <string name="orbit_clock_pack">Набор «%1$s»</string>
+    <string name="orbit_clock_also">Также замечены</string>
+    <!-- The drawing's text alternative. -->
+    <string name="orbit_clock_face_description">Циферблат «%1$s»</string>
+    <!-- Under the picture of a face: its reading is a sample, not one of the user's figures. -->
+    <string name="orbit_clock_sample">Показан в середине смены, с примерными цифрами.</string>
+</resources>

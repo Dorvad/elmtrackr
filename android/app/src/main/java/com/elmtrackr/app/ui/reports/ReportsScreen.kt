@@ -180,6 +180,13 @@ fun ReportsScreen(
     onNavigateToShift: (String) -> Unit = {},
     pendingLaunch: ReportsLaunchRequest? = null,
     onPendingLaunchConsumed: () -> Unit = {},
+    /**
+     * ElmTrackr Orbit's archive, drawn at the top of the Hours tab. A slot, and empty
+     * by default: the archive has its own view model and its own conditions (see
+     * `OrbitReportsArchive`), and this screen should neither know them nor need them
+     * to be rendered on its own.
+     */
+    orbitArchive: @Composable () -> Unit = {},
 ) {
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -256,6 +263,9 @@ fun ReportsScreen(
             projectsEnabled = ready?.projectReport != null,
             onSelect = { activeTab = it },
         )
+        // Above the job picker and the month selector: a year in review is about
+        // every job and every month, so it is not something either of them narrows.
+        if (effectiveTab == ReportTab.HOURS) orbitArchive()
         if (effectiveTab == ReportTab.HOURS && ready?.canChooseJob == true) {
             JobScopeSelector(
                 state = ready,

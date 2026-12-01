@@ -89,6 +89,50 @@ class SettingsViewModelTest {
         job.cancel()
     }
 
+    // ── Seasonal touches ───────────────────────────────────
+
+    @Test
+    fun `seasonal touches are on until the user switches them off`() = runTest {
+        val vm = buildVm()
+        val states = mutableListOf<SettingsUiState>()
+        val job = launch { vm.uiState.collect { states.add(it) } }
+        repo.setSettings(defaultSettings())
+        advanceUntilIdle()
+
+        assertTrue(states.filterIsInstance<SettingsUiState.Ready>().last().seasonalTouchesEnabled)
+
+        vm.setSeasonalTouches(false)
+        advanceUntilIdle()
+
+        assertEquals(false, states.filterIsInstance<SettingsUiState.Ready>().last().seasonalTouchesEnabled)
+        job.cancel()
+    }
+
+    @Test
+    fun `switching seasonal touches is written to the device, not to the synced settings`() = runTest {
+        val vm = buildVm()
+        val states = mutableListOf<SettingsUiState>()
+        val job = launch { vm.uiState.collect { states.add(it) } }
+        val settings = defaultSettings()
+        repo.setSettings(settings)
+        advanceUntilIdle()
+
+        vm.setSeasonalTouches(false)
+        advanceUntilIdle()
+
+        val ready = states.filterIsInstance<SettingsUiState.Ready>().last()
+        assertEquals(false, ready.seasonalTouchesEnabled)
+        // The settings row — the thing that syncs — is exactly as it was.
+        assertEquals(settings, ready.settings)
+        // And reduce motion, its neighbour in the same store, is not disturbed.
+        assertEquals(false, ready.reduceMotionEnabled)
+
+        vm.setSeasonalTouches(true)
+        advanceUntilIdle()
+        assertTrue(states.filterIsInstance<SettingsUiState.Ready>().last().seasonalTouchesEnabled)
+        job.cancel()
+    }
+
     @Test
     fun `ensureSettingsExist creates defaults when no settings`() = runTest {
         val vm = buildVm()

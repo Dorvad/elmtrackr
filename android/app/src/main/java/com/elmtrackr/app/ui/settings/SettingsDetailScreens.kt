@@ -26,6 +26,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.automirrored.filled.ShowChart
+import androidx.compose.material.icons.filled.AcUnit
 import androidx.compose.material.icons.filled.CreditCard
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.LocalShipping
@@ -54,10 +55,12 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalContext
@@ -84,6 +87,10 @@ import com.elmtrackr.app.ui.theme.auroraSemantics
 import com.elmtrackr.app.ui.theme.AuroraPlum
 import com.elmtrackr.app.ui.theme.CornerRadius
 import com.elmtrackr.app.ui.theme.Spacing
+import com.elmtrackr.app.ui.theme.seasonalPalette
+import com.elmtrackr.app.ui.seasonal.GarlandGround
+import com.elmtrackr.app.ui.seasonal.LocalSeasonInProgress
+import com.elmtrackr.app.ui.seasonal.seasonalLights
 import com.elmtrackr.app.wear.WearSyncPublisher
 import kotlinx.coroutines.launch
 
@@ -629,7 +636,30 @@ internal fun AppearanceDetailScreen(
     onBack: () -> Unit,
     onTheme: (String) -> Unit,
     onBrowseAllFaces: () -> Unit,
+    onSeasonalTouchesChange: (Boolean) -> Unit = {},
+    /**
+     * Whether the "Seasonal touches" row has been seen before: null while that is
+     * still being read. Defaults to seen, so a caller that does not track it shows
+     * no badge.
+     */
+    seasonalRowSeen: Boolean? = true,
+    onSeasonalRowShown: () -> Unit = {},
 ) {
+    // The season the calendar is in, whatever the switch says: the row has to stay
+    // while the touches are off, or there would be no way to turn them back on.
+    val seasonInProgress = LocalSeasonInProgress.current != null
+    // Decided once per visit, from the first value the screen is given. Recording
+    // the visit flips the stored flag at once; reading the badge off that flag
+    // directly would take it away in the same breath, before anyone had seen it.
+    var seasonalRowIsNew by rememberSaveable { mutableStateOf(seasonalRowSeen?.let { !it }) }
+    LaunchedEffect(seasonalRowSeen) {
+        if (seasonalRowIsNew == null && seasonalRowSeen != null) seasonalRowIsNew = !seasonalRowSeen
+    }
+    LaunchedEffect(seasonInProgress, seasonalRowIsNew) {
+        // Only once the row is actually on screen: opening Appearance in November
+        // must not spend the badge on a row that is not there yet.
+        if (seasonInProgress && seasonalRowIsNew == true) onSeasonalRowShown()
+    }
     LazyColumn(
         modifier = Modifier
             .fillMaxWidth()
@@ -652,6 +682,19 @@ internal fun AppearanceDetailScreen(
                 icon = Icons.Filled.Schedule,
                 iconTint = AuroraPlum,
             )
+        }
+        if (seasonInProgress) {
+            item {
+                SettingsToggleRow(
+                    title = stringResource(R.string.settings_seasonal_touches),
+                    description = stringResource(R.string.settings_seasonal_touches_desc),
+                    checked = state.seasonalTouchesEnabled,
+                    onCheckedChange = onSeasonalTouchesChange,
+                    icon = Icons.Filled.AcUnit,
+                    iconTint = seasonalPalette().pine,
+                    badge = if (seasonalRowIsNew == true) stringResource(R.string.settings_pack_new) else null,
+                )
+            }
         }
         item {
             SettingsToggleRow(
@@ -703,7 +746,16 @@ internal fun AppearanceDetailScreen(
                                     style,
                                     Modifier
                                         .fillMaxWidth()
-                                        .aspectRatio(ClockFaceAspect),
+                                        .aspectRatio(ClockFaceAspect)
+                                        // As on the dashboard: the plain faces
+                                        // only, and only while the touches are on.
+                                        .then(
+                                            when (style) {
+                                                ClockStyle.CLASSIC, ClockStyle.MINIMAL -> Modifier.seasonalLights()
+                                                ClockStyle.AURORA -> Modifier.seasonalLights(GarlandGround.GRADIENT)
+                                                else -> Modifier
+                                            },
+                                        ),
                                 )
                                 Spacer(Modifier.height(8.dp))
                                 Text(

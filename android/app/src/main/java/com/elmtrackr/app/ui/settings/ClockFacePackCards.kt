@@ -102,7 +102,11 @@ internal fun ClockFacePackOfferCard(
     val name = clockFaceGroupName(group)
     val description = clockFaceGroupDescription(group)
     val countLabel = stringResource(R.string.settings_pack_faces_count, group.faces.size)
-    val ownedLabel = stringResource(R.string.settings_pack_owned)
+    // A free pack is addable without ever having been bought, so "Owned" would
+    // tell a screen reader something that did not happen. It is described as free.
+    val ownedLabel = stringResource(
+        if (group.isFree) R.string.settings_pack_free else R.string.settings_pack_owned,
+    )
 
     val pagerState = rememberPagerState { group.faces.size }
     val scope = rememberCoroutineScope()

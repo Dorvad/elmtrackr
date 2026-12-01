@@ -46,8 +46,14 @@ android {
         // bundle needs a code Play has not seen. If Play's highest code is above
         // 57 by the time this is built, use the next free one and keep wear at
         // 10000 + it.
-        versionCode = 58
-        versionName = "1.3.4"
+        //
+        // 59 / 10059: the December release, 1.4.0. The first version name that
+        // matches the `since = "1.4.0"` the Stats-for-nerds, Evolution and Holiday
+        // packs carry in ClockFaceCatalog, which is what gives them their "New"
+        // ribbon. As above: if Play's highest code is already 59 or more when this
+        // is built, take the next free one and keep wear at 10000 + it.
+        versionCode = 59
+        versionName = "1.4.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         buildConfigField("String", "SUPABASE_URL", "\"${localProps.getProperty("supabase.url", "")}\"")
@@ -79,6 +85,24 @@ android {
             "boolean",
             "ORBIT_ENABLED",
             localProps.getProperty("orbit.enabled", "true").toBoolean().toString(),
+        )
+
+        // Whether Orbit shows card 6, the raise. Off by default.
+        //
+        // The card dates a raise from the pay rate each shift recorded when it was
+        // clocked out. Saving a shift in the editor records the rate again, at
+        // whatever it is that day, so an old shift corrected after a raise can make
+        // the raise look earlier than it was. The calculation leaves such shifts
+        // out, but that has only been checked against hand-built histories. Until
+        // it has been checked against real ones the card stays out of the build, and
+        // the sequence is complete without it. A flag of its own, so that switching
+        // this one card on or off never touches the rest of Orbit.
+        //
+        // Set `orbit.raise.card=true` in local.properties to switch it on.
+        buildConfigField(
+            "boolean",
+            "ORBIT_RAISE_CARD",
+            localProps.getProperty("orbit.raise.card", "false").toBoolean().toString(),
         )
 
         // Whether clock face packs cost money. On: the five products in

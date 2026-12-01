@@ -25,4 +25,10 @@ interface ReviewPromptRecorder {
 
     /** Call on errors, failed purchases, missed reminders — suppresses prompts for a while. */
     fun noteDiscouragingEvent()
+
+    /**
+     * Call when the "What's new" sequence comes up. No review is requested for the
+     * rest of the session: one thing asking for the user's attention is enough.
+     */
+    fun noteWhatsNewShown()
 }

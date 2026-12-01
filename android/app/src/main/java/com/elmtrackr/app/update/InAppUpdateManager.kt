@@ -38,6 +38,14 @@ class InAppUpdateManager(
     private val activity: ComponentActivity,
     private val appUpdateManager: AppUpdateManager = AppUpdateManagerFactory.create(activity),
     private val promptStore: InAppUpdatePromptStore = InAppUpdatePromptStore(activity),
+    /**
+     * Whether an update may be put in front of the user right now. False while the
+     * app's own one-time dialog — the "What's new" sequence — is up: Play's update
+     * flow is drawn over everything, that dialog included, and two things asking for
+     * a decision at once is one too many. The check is not lost, only held: see
+     * [onPromptsAllowed].
+     */
+    private val canPrompt: () -> Boolean = { true },
     private val onPrompt: (InAppUpdatePrompt) -> Unit,
 ) : DefaultLifecycleObserver {
 
@@ -70,6 +78,9 @@ class InAppUpdateManager(
 
     private var flexibleFlowStarted = false
     private var listenerRegistered = false
+
+    /** A check found [canPrompt] false and stopped; it is owed once prompts are allowed. */
+    private var checkDeferred = false
 
     init {
         activity.lifecycle.addObserver(this)
@@ -105,12 +116,29 @@ class InAppUpdateManager(
             }
     }
 
+    /**
+     * Whatever was holding prompts back is gone. Runs the check that was skipped
+     * meanwhile, if one was; otherwise does nothing — the next resume asks anyway.
+     */
+    fun onPromptsAllowed() {
+        if (!checkDeferred) return
+        checkDeferred = false
+        checkForUpdate()
+    }
+
     /** Completes a downloaded flexible update by restarting the app to install it. */
     fun completeFlexibleUpdate() {
         appUpdateManager.completeUpdate()
     }
 
     private suspend fun handleUpdateInfo(info: AppUpdateInfo) {
+        // Asked here, when Play has answered, and not when the question was put: the
+        // answer arrives a moment after resume, which is about when the dashboard
+        // decides to show its dialog.
+        if (!canPrompt()) {
+            checkDeferred = true
+            return
+        }
         if (info.installStatus() == InstallStatus.DOWNLOADED) {
             onPrompt(InAppUpdatePrompt.RestartReady)
             return

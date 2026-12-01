@@ -54,6 +54,7 @@ import com.elmtrackr.app.ui.design.AuroraListScreen
 import com.elmtrackr.app.ui.design.AuroraStateCrossfade
 import com.elmtrackr.app.ui.design.auroraMotionEnabled
 import com.elmtrackr.app.ui.design.auroraSubScreenTransition
+import com.elmtrackr.app.ui.seasonal.rememberDeviceToday
 import com.elmtrackr.app.ui.theme.ElmTrackrTheme
 import com.elmtrackr.app.ui.theme.Spacing
 import java.time.Instant
@@ -127,6 +128,7 @@ internal fun SettingsDestination.motionOrder(): Int = when (this) {
 @Composable
 fun SettingsScreen(
     viewModel: SettingsViewModel = hiltViewModel(),
+    seasonalRowDiscovery: SeasonalRowDiscoveryViewModel = hiltViewModel(),
     authState: AuthUiState? = null,
     onSignOut: () -> Unit = {},
     onReplayOnboarding: () -> Unit = {},
@@ -198,12 +200,17 @@ fun SettingsScreen(
     }
 
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val seasonalRowSeen by seasonalRowDiscovery.rowSeen.collectAsStateWithLifecycle()
     // Collected here rather than inside the store so a price arriving from Play
     // recomposes only the settings subtree, not the whole activity.
     val packStorefront by viewModel.packStorefront.collectAsStateWithLifecycle()
     val packPurchaseFeedback by viewModel.packPurchaseFeedback.collectAsStateWithLifecycle()
     val justUnlockedPacks by viewModel.justUnlockedPacks.collectAsStateWithLifecycle()
     val isRestoringPacks by viewModel.isRestoringPacks.collectAsStateWithLifecycle()
+    // Whether the store leads with the Holiday pack. The calendar's answer, re-read
+    // on resume like the season itself, and worked out here so the store is handed
+    // a plain value instead of reaching for a clock.
+    val holidaySeason = ClockFaceFeaturing.isHolidaySeason(rememberDeviceToday(viewModel.calendarClock))
     LaunchedEffect(Unit) { viewModel.ensureSettingsExist() }
 
     AnimatedContent(
@@ -281,6 +288,9 @@ fun SettingsScreen(
                             onDeleteAccount = viewModel::deleteAccount,
                             onDismissAccountFeedback = viewModel::clearAccountActionFeedback,
                             onSyncNow = viewModel::syncNow,
+                            onSeasonalTouchesChange = viewModel::setSeasonalTouches,
+                            seasonalRowSeen = seasonalRowSeen,
+                            onSeasonalRowShown = seasonalRowDiscovery::markRowSeen,
                             onSetAppLockEnabled = viewModel::setAppLockEnabled,
                             onReduceMotionChange = viewModel::setReduceMotion,
                             onInstallClockFacePack = viewModel::installClockFacePack,
@@ -294,6 +304,7 @@ fun SettingsScreen(
                             onDismissJustUnlocked = viewModel::clearJustUnlockedPacks,
                             onRestoreClockFacePacks = viewModel::restoreClockFacePacks,
                             isRestoringPacks = isRestoringPacks,
+                            holidaySeason = holidaySeason,
                         )
                         is SettingsUiState.Error -> ErrorState(
                             message = state.message.asString(),
@@ -343,6 +354,9 @@ private fun SettingsFormHost(
     onDeleteAccount: () -> Unit,
     onDismissAccountFeedback: () -> Unit,
     onSyncNow: () -> Unit,
+    onSeasonalTouchesChange: (Boolean) -> Unit = {},
+    seasonalRowSeen: Boolean? = true,
+    onSeasonalRowShown: () -> Unit = {},
     onSetAppLockEnabled: (Boolean) -> Unit,
     onReduceMotionChange: (Boolean) -> Unit,
     onInstallClockFacePack: (ClockFaceGroup) -> Unit,
@@ -356,6 +370,7 @@ private fun SettingsFormHost(
     onDismissJustUnlocked: () -> Unit = {},
     onRestoreClockFacePacks: () -> Unit = {},
     isRestoringPacks: Boolean = false,
+    holidaySeason: Boolean = false,
 ) {
     val context = LocalContext.current
     val activity = context as FragmentActivity
@@ -562,6 +577,9 @@ private fun SettingsFormHost(
                 onBack = onNavigateBack,
                 onTheme = onTheme,
                 onBrowseAllFaces = { onNavigate(SettingsDestination.CLOCK_FACES) },
+                onSeasonalTouchesChange = onSeasonalTouchesChange,
+                seasonalRowSeen = seasonalRowSeen,
+                onSeasonalRowShown = onSeasonalRowShown,
             )
             SettingsDestination.LANGUAGE -> LanguageDetailScreen(onBack = onNavigateBack)
             SettingsDestination.CLOCK_FACES -> ClockFaceStoreScreen(
@@ -587,6 +605,7 @@ private fun SettingsFormHost(
                 isRestoring = isRestoringPacks,
                 onDismissUnlocked = onDismissJustUnlocked,
                 onBack = onNavigateBack,
+                holidaySeason = holidaySeason,
             )
             SettingsDestination.FEATURES -> {
                 val reminderRulesViewModel: ReminderRulesViewModel = hiltViewModel()
