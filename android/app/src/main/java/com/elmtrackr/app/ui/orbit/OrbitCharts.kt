@@ -25,14 +25,20 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.inset
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
@@ -44,6 +50,7 @@ import com.elmtrackr.app.domain.orbit.OrbitHeatmap
 import com.elmtrackr.app.ui.dashboard.EvolutionSpecies
 import com.elmtrackr.app.ui.dashboard.drawEvolutionPortrait
 import com.elmtrackr.app.ui.theme.OrbitAquaInk
+import com.elmtrackr.app.ui.theme.OrbitBackground
 import com.elmtrackr.app.ui.theme.OrbitBarQuiet
 import com.elmtrackr.app.ui.theme.OrbitHeat
 import com.elmtrackr.app.ui.theme.OrbitHeatEmpty
@@ -53,7 +60,9 @@ import com.elmtrackr.app.ui.theme.OrbitInk
 import com.elmtrackr.app.ui.theme.OrbitInkSoft
 import com.elmtrackr.app.ui.theme.OrbitPanel
 import com.elmtrackr.app.ui.theme.OrbitPeachInk
+import com.elmtrackr.app.ui.theme.OrbitProgress
 import com.elmtrackr.app.ui.theme.OrbitRung
+import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.max
 
@@ -488,4 +497,132 @@ internal fun OrbitCreaturePortrait(species: EvolutionSpecies, description: Strin
             cap = StrokeCap.Round,
         )
     }
+}
+
+// ── The raise ────────────────────────────────────────────────────────────────
+
+private val RateChartHeight = 168.dp
+
+/** Room kept above the highest level for the label that names it. */
+private val RateLabelRoom = 52.dp
+
+/** How far the lowest level sits above the chart's floor, so it reads as a line and not as the axis. */
+private val RateFloorGap = 30.dp
+
+/**
+ * The hourly rate through the year as a step line, the raise marked.
+ *
+ * A line with no fill under it. The levels are scaled between the year's lowest and
+ * highest rate (see `orbitRateSegments`), and a filled area on a scale that does not
+ * start at zero would show the raise as several times its size. The line says when;
+ * the two labels say how much.
+ *
+ * January is at the start side, so the year runs with the reading direction.
+ *
+ * @param raiseAt where along the year the raise falls, 0..1.
+ * @param oldLevel the level the rate stood at before the raise, and [newLevel] after.
+ * @param monthLabels twelve narrow month names, January first.
+ * @param raiseMonth the index of the month to pick out among them.
+ */
+@Composable
+internal fun OrbitRateSteps(
+    segments: List<OrbitRateSegment>,
+    raiseAt: Float,
+    oldLevel: Float,
+    newLevel: Float,
+    oldLabel: String,
+    newLabel: String,
+    monthLabels: List<String>,
+    raiseMonth: Int,
+    description: String,
+    modifier: Modifier = Modifier,
+) {
+    OrbitChartLabels {
+        val measurer = rememberTextMeasurer()
+        val labelStyle = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
+        Column(modifier.semantics(mergeDescendants = true) { contentDescription = description }) {
+            Canvas(Modifier.fillMaxWidth().height(RateChartHeight)) {
+                val rtl = layoutDirection == LayoutDirection.Rtl
+                fun x(fraction: Float) = size.width * (if (rtl) 1f - fraction else fraction).coerceIn(0f, 1f)
+                val floor = size.height - 1.dp.toPx()
+                val span = (floor - RateFloorGap.toPx() - RateLabelRoom.toPx()).coerceAtLeast(0f)
+                fun y(level: Float) = floor - RateFloorGap.toPx() - level.coerceIn(0f, 1f) * span
+
+                drawLine(OrbitBarQuiet, Offset(0f, floor), Offset(size.width, floor), strokeWidth = 1.dp.toPx())
+
+                val path = Path()
+                segments.forEachIndexed { index, segment ->
+                    val from = Offset(x(segment.start), y(segment.level))
+                    // The first stretch starts the line; each later one is reached by
+                    // the riser from the level before it.
+                    if (index == 0) path.moveTo(from.x, from.y) else path.lineTo(from.x, from.y)
+                    path.lineTo(x(segment.end), from.y)
+                }
+                drawPath(
+                    path,
+                    color = OrbitHeat,
+                    style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
+                )
+
+                // The raise: a ring on the corner where the new rate begins.
+                val corner = Offset(x(raiseAt), y(newLevel))
+                drawCircle(OrbitInk, radius = 7.dp.toPx(), center = corner)
+                drawCircle(OrbitBackground, radius = 4.dp.toPx(), center = corner)
+
+                // The new rate, above the line it names and just after the corner.
+                val gap = 12.dp.toPx()
+                val newText = measurer.measure(newLabel, labelStyle.copy(color = OrbitBackground), maxLines = 1)
+                val newWidth = pillWidth(newText)
+                val newLeft = if (rtl) corner.x - gap - newWidth else corner.x + gap
+                drawPill(newText, OrbitProgress, newLeft.coerceIn(0f, max(size.width - newWidth, 0f)), corner.y - gap)
+
+                // The old rate, above the stretch before the raise — when that stretch
+                // is long enough to carry it. A raise in the first days of January
+                // leaves no room, and the sentence above the chart has both rates.
+                val before = segments.lastOrNull { it.start < raiseAt }
+                if (before != null) {
+                    val oldText = measurer.measure(oldLabel, labelStyle.copy(color = OrbitInk), maxLines = 1)
+                    val oldWidth = pillWidth(oldText)
+                    val from = minOf(x(before.start), x(raiseAt))
+                    val room = abs(x(raiseAt) - x(before.start)) - gap
+                    if (room >= oldWidth) {
+                        val left = from + (if (rtl) gap else 0f) + (room - oldWidth) / 2f
+                        drawPill(oldText, OrbitBarQuiet, left, y(oldLevel) - gap)
+                    }
+                }
+            }
+            Spacer(Modifier.height(6.dp))
+            Row(Modifier.fillMaxWidth().clearAndSetSemantics { }) {
+                monthLabels.forEachIndexed { index, label ->
+                    Text(
+                        label,
+                        modifier = Modifier.weight(1f),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = if (index == raiseMonth) FontWeight.Bold else FontWeight.Medium,
+                        color = if (index == raiseMonth) OrbitInk else OrbitInkSoft,
+                        textAlign = TextAlign.Center,
+                        maxLines = 1,
+                    )
+                }
+            }
+        }
+    }
+}
+
+private val PillPaddingH = 10.dp
+private val PillPaddingV = 5.dp
+
+private fun DrawScope.pillWidth(text: TextLayoutResult): Float = text.size.width + PillPaddingH.toPx() * 2f
+
+/** A rounded label whose bottom edge is at [bottom] and whose left edge is at [left]. */
+private fun DrawScope.drawPill(text: TextLayoutResult, fill: Color, left: Float, bottom: Float) {
+    val height = text.size.height + PillPaddingV.toPx() * 2f
+    val top = (bottom - height).coerceAtLeast(0f)
+    drawRoundRect(
+        fill,
+        topLeft = Offset(left, top),
+        size = Size(pillWidth(text), height),
+        cornerRadius = CornerRadius(height / 2f),
+    )
+    drawText(text, topLeft = Offset(left + PillPaddingH.toPx(), top + PillPaddingV.toPx()))
 }

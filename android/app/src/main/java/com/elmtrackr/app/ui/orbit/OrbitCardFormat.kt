@@ -3,10 +3,12 @@ package com.elmtrackr.app.ui.orbit
 import com.elmtrackr.app.domain.orbit.OrbitOffHours
 import com.elmtrackr.app.domain.orbit.OrbitPayLadderRow
 import com.elmtrackr.app.domain.orbit.OrbitRankedEntry
+import com.elmtrackr.app.domain.orbit.OrbitRateStep
 import com.elmtrackr.app.domain.orbit.OrbitTimeOff
 import com.elmtrackr.app.ui.common.parseIdentityColor
 import com.elmtrackr.app.ui.tasks.TASK_COLOR_OPTIONS
 import java.text.NumberFormat
+import java.time.LocalDate
 import java.util.Locale
 import kotlin.math.pow
 import kotlin.math.roundToInt
@@ -119,6 +121,51 @@ internal fun orbitEntryInitial(name: String?, locale: Locale): String {
     val codePoint = text.codePointAt(index)
     return String(Character.toChars(codePoint)).uppercase(locale)
 }
+
+// ── Card 6 ────────────────────────────────────────────────────────────────────
+
+/**
+ * One level stretch of the rate chart.
+ *
+ * @property start where along the year it begins, 0 for 1 January and 1 for the
+ *   year's end.
+ * @property end where the next rate takes over, or 1 for the last.
+ * @property level how high it is drawn: 0 for the year's lowest rate, 1 for its
+ *   highest.
+ */
+internal data class OrbitRateSegment(val start: Float, val end: Float, val level: Float, val rate: Double)
+
+/**
+ * The year's rates as stretches of a step chart, earliest first.
+ *
+ * Each rate holds from the day it was first paid until the next one; the last holds
+ * to the end of the year. Nothing is drawn before the first recorded rate: what the
+ * job paid before the year's first shift is not known.
+ *
+ * The levels run from the lowest rate to the highest, not from zero. A raise of five
+ * percent on a scale from zero is a step of a few pixels; the chart is there to show
+ * *when* the rate changed, and the figures printed on it say by how much.
+ */
+internal fun orbitRateSegments(steps: List<OrbitRateStep>): List<OrbitRateSegment> {
+    val ordered = steps.sortedBy { it.date }
+    return ordered.mapIndexed { index, step ->
+        val start = orbitYearFraction(step.date)
+        val end = ordered.getOrNull(index + 1)?.let { orbitYearFraction(it.date) } ?: 1f
+        OrbitRateSegment(start, end.coerceAtLeast(start), orbitRateLevel(step.rate, steps), step.rate)
+    }
+}
+
+/** Where [rate] sits between the lowest and highest of [steps], 0..1. Halfway when they are all one rate. */
+internal fun orbitRateLevel(rate: Double, steps: List<OrbitRateStep>): Float {
+    val lowest = steps.minOfOrNull { it.rate } ?: return 0.5f
+    val highest = steps.maxOfOrNull { it.rate } ?: return 0.5f
+    if (highest <= lowest) return 0.5f
+    return ((rate - lowest) / (highest - lowest)).toFloat().coerceIn(0f, 1f)
+}
+
+/** How far through its year [date] is: 0 on 1 January, just under 1 on 31 December. */
+internal fun orbitYearFraction(date: LocalDate): Float =
+    (date.dayOfYear - 1).toFloat() / date.lengthOfYear()
 
 // ── Card 8 ────────────────────────────────────────────────────────────────────
 

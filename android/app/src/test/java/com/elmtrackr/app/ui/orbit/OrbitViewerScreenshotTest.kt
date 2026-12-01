@@ -23,6 +23,7 @@ import com.elmtrackr.app.domain.model.RefundDirection
 import com.elmtrackr.app.domain.model.RefundProvider
 import com.elmtrackr.app.domain.model.Shift
 import com.elmtrackr.app.domain.model.Task
+import com.elmtrackr.app.domain.orbit.OrbitBuildOptions
 import com.elmtrackr.app.domain.orbit.OrbitBuilder
 import com.elmtrackr.app.domain.orbit.OrbitCardId
 import com.elmtrackr.app.domain.orbit.OrbitClockRunnerUp
@@ -37,7 +38,9 @@ import com.elmtrackr.app.domain.orbit.OrbitOffHours
 import com.elmtrackr.app.domain.orbit.OrbitOffHoursTile
 import com.elmtrackr.app.domain.orbit.OrbitPayLadder
 import com.elmtrackr.app.domain.orbit.OrbitPayLadderRow
+import com.elmtrackr.app.domain.orbit.OrbitRaise
 import com.elmtrackr.app.domain.orbit.OrbitRankedEntry
+import com.elmtrackr.app.domain.orbit.OrbitRateStep
 import com.elmtrackr.app.domain.orbit.OrbitRankingMode
 import com.elmtrackr.app.domain.orbit.OrbitTopTasks
 import com.elmtrackr.app.domain.orbit.OrbitYear
@@ -60,8 +63,9 @@ import java.time.LocalDate
  * the builder into each would take a fixture apiece and show nothing more.
  *
  * Cards 1, 2, 7 and 11 are drawn from [sampleYear], a plain year with few optional
- * cards; the six optional cards from [fullYear], which has all of them. Card 6, the
- * raise, is not drawn by this build.
+ * cards; the optional cards from [fullYear], which has all of them. Card 6, the raise,
+ * is in a year only when the build's flag is on, so its cases build their year the way
+ * such a build would.
  *
  * No golden images are committed for these cases yet. They are recorded with the
  * Paparazzi record task, like every other golden in this module.
@@ -232,6 +236,39 @@ class OrbitViewerScreenshotTest {
         ),
     )
 
+    // ── Card 6: the raise, as a build with ORBIT_RAISE_CARD on shows it ───────
+
+    private val raised: OrbitYear by lazy { fullYear(includeRaise = true) }
+
+    /** Also the longest sequence there is: eleven segments. */
+    @Test fun raise() = card("orbit-06-raise", OrbitCardId.RAISE, year = raised)
+
+    @Test fun raiseHebrew() = card("orbit-06-raise-he", OrbitCardId.RAISE, locale = "iw", year = raised)
+
+    @Test fun raiseLargestFont() = card("orbit-06-raise-font-200", OrbitCardId.RAISE, fontScale = 2f, year = raised)
+
+    /** A raise in the first week of January, after a cut: no room for the old rate's label. */
+    @Test fun raiseEarlyInTheYear() = card(
+        "orbit-06-raise-early",
+        OrbitCardId.RAISE,
+        year = raised.copy(
+            raise = OrbitRaise(
+                profileId = "job-il",
+                profileName = "",
+                date = LocalDate.of(2026, 1, 6),
+                oldRate = 40.0,
+                newRate = 46.5,
+                currencyCode = "USD",
+                valueSince = 0.0,
+                steps = listOf(
+                    OrbitRateStep(LocalDate.of(2026, 1, 1), 44.0),
+                    OrbitRateStep(LocalDate.of(2026, 1, 4), 40.0),
+                    OrbitRateStep(LocalDate.of(2026, 1, 6), 46.5),
+                ),
+            ),
+        ),
+    )
+
     @Test fun timeOff() = card("orbit-08-time-off", OrbitCardId.TIME_OFF, year = full)
 
     @Test fun timeOffHebrew() = card("orbit-08-time-off-he", OrbitCardId.TIME_OFF, locale = "iw", year = full)
@@ -318,7 +355,7 @@ class OrbitViewerScreenshotTest {
         ),
     )
 
-    /** The last card of the longest sequence this build shows: ten segments, all filled. */
+    /** The last card of the longest sequence a default build shows: ten segments, all filled. */
     @Test fun fullSequenceProgress() = card("orbit-11-persona-full-sequence", OrbitCardId.PERSONA, year = full)
 
     private fun card(
@@ -422,8 +459,17 @@ class OrbitViewerScreenshotTest {
          * own emoji, one of them never given a colour. Rides with four providers.
          * Most of the year on Fern, with enough on Aurora and Ember to be runner-ups.
          */
-        fun fullYear(profileRate: Double? = 50.0): OrbitYear {
-            val shifts = fullYearShifts()
+        fun fullYear(profileRate: Double? = 50.0, includeRaise: Boolean = false): OrbitYear {
+            val job = israeliProfile(rate = profileRate)
+            // For the raise: every shift carries the rate it was clocked out at, 48 an
+            // hour until 3 March and 52 from then on.
+            val raiseDay = OrbitFixtures.at("2026-03-03", "00:00")
+            val shifts = fullYearShifts().map { s ->
+                if (!includeRaise) return@map s
+                s.copy(
+                    compensationSnapshot = OrbitFixtures.snapshot(job, if (s.startTime.isBefore(raiseDay)) 48.0 else 52.0),
+                )
+            }
             val faces = shifts.mapIndexed { index, s ->
                 s.id to when {
                     index % 10 == 3 -> ClockStyle.AURORA
@@ -436,13 +482,14 @@ class OrbitViewerScreenshotTest {
                     year = OrbitFixtures.YEAR,
                     settings = OrbitFixtures.settings(refunds = true),
                     shifts = shifts,
-                    profiles = listOf(israeliProfile(rate = profileRate)),
+                    profiles = listOf(job),
                     tasks = TASKS,
                     leaveDays = LEAVE,
                     refundClaims = rides(shifts),
                     clockFaceLog = faces,
                 ),
                 TODAY,
+                OrbitBuildOptions(includeRaise = includeRaise),
             )!!
         }
 

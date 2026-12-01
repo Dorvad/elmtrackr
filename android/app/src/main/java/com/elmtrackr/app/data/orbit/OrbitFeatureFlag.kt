@@ -13,4 +13,14 @@ import javax.inject.Inject
  */
 open class OrbitFeatureFlag @Inject constructor() {
     open val enabled: Boolean get() = BuildConfig.ORBIT_ENABLED
+
+    /**
+     * Whether a year may include card 6, the raise: `BuildConfig.ORBIT_RAISE_CARD`,
+     * off unless the build asks for it.
+     *
+     * Separate from [enabled] on purpose. The raise is the one card whose figure has
+     * not been checked against real pay histories, and it has to be possible to hold
+     * it back, or let it out, without touching anything else in Orbit.
+     */
+    open val raiseCard: Boolean get() = BuildConfig.ORBIT_RAISE_CARD
 }

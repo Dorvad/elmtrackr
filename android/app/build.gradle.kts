@@ -81,6 +81,24 @@ android {
             localProps.getProperty("orbit.enabled", "true").toBoolean().toString(),
         )
 
+        // Whether Orbit shows card 6, the raise. Off by default.
+        //
+        // The card dates a raise from the pay rate each shift recorded when it was
+        // clocked out. Saving a shift in the editor records the rate again, at
+        // whatever it is that day, so an old shift corrected after a raise can make
+        // the raise look earlier than it was. The calculation leaves such shifts
+        // out, but that has only been checked against hand-built histories. Until
+        // it has been checked against real ones the card stays out of the build, and
+        // the sequence is complete without it. A flag of its own, so that switching
+        // this one card on or off never touches the rest of Orbit.
+        //
+        // Set `orbit.raise.card=true` in local.properties to switch it on.
+        buildConfigField(
+            "boolean",
+            "ORBIT_RAISE_CARD",
+            localProps.getProperty("orbit.raise.card", "false").toBoolean().toString(),
+        )
+
         // Whether clock face packs cost money. On: the five products in
         // ClockFacePackProducts are live in Play Console.
         //

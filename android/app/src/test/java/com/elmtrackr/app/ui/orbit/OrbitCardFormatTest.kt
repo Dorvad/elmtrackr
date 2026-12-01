@@ -5,6 +5,7 @@ import com.elmtrackr.app.domain.orbit.OrbitOffHours
 import com.elmtrackr.app.domain.orbit.OrbitOffHoursTile
 import com.elmtrackr.app.domain.orbit.OrbitPayLadderRow
 import com.elmtrackr.app.domain.orbit.OrbitRankedEntry
+import com.elmtrackr.app.domain.orbit.OrbitRateStep
 import com.elmtrackr.app.domain.orbit.OrbitTimeOff
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -180,6 +181,71 @@ class OrbitCardFormatTest {
         assertEquals("3", orbitEntryInitial("#3 line", Locale.ENGLISH))
         assertEquals("", orbitEntryInitial("—", Locale.ENGLISH))
         assertEquals("", orbitEntryInitial(null, Locale.ENGLISH))
+    }
+
+    // ── Card 6 ────────────────────────────────────────────────────────────────
+
+    @Test
+    fun `each rate holds from its first day to the next rate's, and the last to the year's end`() {
+        val steps = listOf(
+            OrbitRateStep(LocalDate.of(2026, 1, 1), 48.0),
+            OrbitRateStep(LocalDate.of(2026, 3, 3), 52.0),
+        )
+
+        val segments = orbitRateSegments(steps)
+
+        assertEquals(2, segments.size)
+        assertEquals(0f, segments[0].start, 0f)
+        // 3 March is the 62nd day of 2026: sixty-one days in.
+        assertEquals(61f / 365f, segments[0].end, 1e-6f)
+        assertEquals(segments[0].end, segments[1].start, 0f)
+        assertEquals(1f, segments[1].end, 0f)
+        assertEquals("the lower rate is the chart's floor", 0f, segments[0].level, 0f)
+        assertEquals("and the higher its ceiling", 1f, segments[1].level, 0f)
+    }
+
+    @Test
+    fun `a cut and a raise sit at their own heights between the year's lowest and highest`() {
+        val steps = listOf(
+            OrbitRateStep(LocalDate.of(2026, 1, 5), 60.0),
+            OrbitRateStep(LocalDate.of(2026, 2, 2), 50.0),
+            OrbitRateStep(LocalDate.of(2026, 3, 2), 55.0),
+        )
+
+        assertEquals(listOf(1f, 0f, 0.5f), orbitRateSegments(steps).map { it.level })
+        assertEquals(0.5f, orbitRateLevel(55.0, steps), 0f)
+    }
+
+    @Test
+    fun `nothing is drawn before the first recorded rate`() {
+        val steps = listOf(OrbitRateStep(LocalDate.of(2026, 7, 2), 50.0), OrbitRateStep(LocalDate.of(2026, 9, 1), 55.0))
+
+        assertEquals(182f / 365f, orbitRateSegments(steps).first().start, 1e-6f)
+    }
+
+    @Test
+    fun `steps are placed by date whatever order they arrive in`() {
+        val steps = listOf(
+            OrbitRateStep(LocalDate.of(2026, 6, 1), 55.0),
+            OrbitRateStep(LocalDate.of(2026, 1, 1), 50.0),
+        )
+
+        assertEquals(listOf(50.0, 55.0), orbitRateSegments(steps).map { it.rate })
+    }
+
+    @Test
+    fun `a single rate is drawn halfway up, with no scale to place it on`() {
+        val steps = listOf(OrbitRateStep(LocalDate.of(2026, 1, 1), 50.0))
+
+        assertEquals(0.5f, orbitRateSegments(steps).single().level, 0f)
+        assertEquals(0.5f, orbitRateLevel(50.0, emptyList()), 0f)
+    }
+
+    @Test
+    fun `the year fraction knows a leap year`() {
+        assertEquals(0f, orbitYearFraction(LocalDate.of(2026, 1, 1)), 0f)
+        assertEquals(364f / 365f, orbitYearFraction(LocalDate.of(2026, 12, 31)), 1e-6f)
+        assertEquals(365f / 366f, orbitYearFraction(LocalDate.of(2028, 12, 31)), 1e-6f)
     }
 
     // ── Card 8 ────────────────────────────────────────────────────────────────

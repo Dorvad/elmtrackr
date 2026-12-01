@@ -16,6 +16,13 @@ supabase.anon.key=
 # the deep link and the "What's new" card that introduces it.
 # orbit.enabled=true
 
+# --- Orbit: the raise card ---
+# Off by default. Set to true to add card 6, "the raise", to the Orbit sequence:
+# the date the hourly rate went up and what that has been worth since. It stays
+# off until its dates have been checked against real pay histories, because
+# editing an old shift after a raise can make the raise look earlier than it was.
+# orbit.raise.card=false
+
 # --- One-time products (clock face packs) ---
 # On by default: the five products in ClockFacePackProducts are live in Play
 # Console, so packs are sold.

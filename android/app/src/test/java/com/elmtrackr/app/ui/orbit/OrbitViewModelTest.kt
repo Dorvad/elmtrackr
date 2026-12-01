@@ -88,24 +88,32 @@ class OrbitViewModelTest {
     }
 
     @Test
-    fun `only the cards this build can draw are in the sequence`() {
-        // The fixture year has a raise, the one card this build has no drawing for.
+    fun `the sequence is every card the year has, the raise included when the year has one`() {
+        // The fixture year carries a raise. Whether a real year does is the build
+        // flag's business, decided where the year is built; the viewer draws what it
+        // is given.
         assertTrue(OrbitCardId.RAISE in year2026.cards)
 
         val cards = viewModel().ready().cards
 
+        assertEquals(year2026.cards, cards)
         assertEquals(
             listOf(
                 OrbitCardId.BIG_NUMBER,
                 OrbitCardId.WORK_CLOCK,
                 OrbitCardId.PAY_LADDER,
+                OrbitCardId.RAISE,
                 OrbitCardId.STREAKS,
                 OrbitCardId.FAVOURITE_CLOCK,
                 OrbitCardId.PERSONA,
             ),
             cards,
         )
-        assertTrue(ORBIT_DRAWN_CARDS.containsAll(cards))
+    }
+
+    @Test
+    fun `every card has a drawing`() {
+        assertEquals(OrbitCardId.entries.toSet(), ORBIT_DRAWN_CARDS)
     }
 
     @Test
@@ -358,8 +366,8 @@ class OrbitViewModelTest {
         ),
         today = LocalDate.of(2026, 12, 10),
     )!!.copy(
-        // And a raise, set by hand: the card this build cannot draw, which the viewer
-        // has to leave out of the sequence.
+        // And a raise, set by hand: the builder leaves it out unless the build's flag
+        // is on, and the viewer has to draw it when a year does carry one.
         raise = OrbitRaise(
             profileId = "job-il",
             profileName = "Café",

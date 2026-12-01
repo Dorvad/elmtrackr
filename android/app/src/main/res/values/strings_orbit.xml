@@ -207,6 +207,21 @@
         <item quantity="other">%1$s. %2$s: %3$s hours</item>
     </plurals>
 
+    <!--
+      Card 6: the raise. Only in builds with orbit.raise.card on. %1$s in the headline
+      is a date ("3 March"); the rates and the value are amounts of money.
+    -->
+    <string name="orbit_raise_eyebrow">The raise</string>
+    <string name="orbit_raise_headline">On %1$s your rate went up.</string>
+    <string name="orbit_raise_sub">From %1$s to %2$s an hour.</string>
+    <!-- The same, naming the job (%3$s) the rate belongs to. -->
+    <string name="orbit_raise_sub_job">From %1$s to %2$s an hour, at %3$s.</string>
+    <!-- Above the amount. "About": it is an estimate from the pay rules. -->
+    <string name="orbit_raise_value_label">Since then, that raise was worth about</string>
+    <!-- The chart's text alternative: %1$s is a list of "rate from date" parts. -->
+    <string name="orbit_raise_chart_description">Your hourly rate through the year: %1$s.</string>
+    <string name="orbit_raise_step_description">%1$s from %2$s</string>
+
     <!-- Card 8: time for you. Sick days are stated plainly, never as a loss. -->
     <string name="orbit_time_off_eyebrow">Time for you</string>
     <plurals name="orbit_time_off_headline">
