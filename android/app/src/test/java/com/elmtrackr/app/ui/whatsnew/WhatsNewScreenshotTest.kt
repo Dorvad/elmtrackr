@@ -83,6 +83,14 @@ class WhatsNewScreenshotTest {
         Sequence(ALL, index = 1, details = FREE)
     }
 
+    @Test fun packArabic() = capture("whats-new-2-pack-ar", locale = "ar") {
+        Sequence(ALL, index = 1, details = FREE)
+    }
+
+    @Test fun packRussian() = capture("whats-new-2-pack-ru", locale = "ru") {
+        Sequence(ALL, index = 1, details = FREE)
+    }
+
     @Test fun packDark() = capture("whats-new-2-pack-dark", darkTheme = true) {
         Sequence(ALL, index = 1, details = FREE)
     }
@@ -104,6 +112,10 @@ class WhatsNewScreenshotTest {
     @Test fun orbit() = capture("whats-new-3-orbit") { Sequence(ALL, index = 2) }
 
     @Test fun orbitHebrew() = capture("whats-new-3-orbit-he", locale = "iw") { Sequence(ALL, index = 2) }
+
+    @Test fun orbitArabic() = capture("whats-new-3-orbit-ar", locale = "ar") { Sequence(ALL, index = 2) }
+
+    @Test fun orbitRussian() = capture("whats-new-3-orbit-ru", locale = "ru") { Sequence(ALL, index = 2) }
 
     /** Dark in both themes; this is the case that would show it if it were not. */
     @Test fun orbitDark() = capture("whats-new-3-orbit-dark", darkTheme = true) { Sequence(ALL, index = 2) }

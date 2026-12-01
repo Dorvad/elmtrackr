@@ -52,9 +52,10 @@ import org.junit.Test
 import java.time.LocalDate
 
 /**
- * The Orbit viewer, a card at a time: every card in English, in Hebrew's
- * right-to-left layout and at the largest font size; the loading state; the buttons
- * a screen reader gets; and the image that is shared, with pay hidden and shown.
+ * The Orbit viewer, a card at a time: every card in English, in Hebrew and at the
+ * largest font size, and the plural-led cards in Arabic and Russian; the loading
+ * state; the buttons a screen reader gets; and the image that is shared, with pay
+ * hidden and shown.
  *
  * The years are real ones, built by `OrbitBuilder` from fixtures, so what is drawn is
  * what the calculation layer actually produces and not a hand-filled model. The
@@ -354,6 +355,62 @@ class OrbitViewerScreenshotTest {
             ),
         ),
     )
+
+    /**
+     * A Holiday face as the favourite. The card draws any face that is not a creature
+     * through the clock-face canvas, so the pack's faces arrive here with no code of
+     * their own; this is the case that would show it if one of them did not. The
+     * second runner-up is the face stored as ORBIT, under the name it has had since
+     * the year in review took that one.
+     */
+    @Test fun favouriteClockHolidayFace() = card(
+        "orbit-10-clock-holiday-face",
+        OrbitCardId.FAVOURITE_CLOCK,
+        year = full.copy(
+            favouriteClock = OrbitFavouriteClock(
+                face = ClockStyle.EVERGREEN,
+                loggedMinutes = 96 * 60,
+                approximate = false,
+                runnerUps = listOf(
+                    OrbitClockRunnerUp(ClockStyle.SNOWFALL, 2_400),
+                    OrbitClockRunnerUp(ClockStyle.ORBIT, 1_100),
+                ),
+                evolutionGrowths = null,
+            ),
+        ),
+    )
+
+    // ── Arabic and Russian ────────────────────────────────────────────────────
+    // Not every card again: the ones where these two languages differ most from
+    // English and from each other. Cards 7 and 3 lead with a plural — nineteen days,
+    // and hours beside a percentage each language writes its own way; card 5 opens a
+    // line with a name the user typed, in Latin letters; and card 11 holds the
+    // longest labels in the narrowest columns.
+
+    @Test fun streaksArabic() = card("orbit-07-streaks-ar", OrbitCardId.STREAKS, locale = "ar")
+
+    @Test fun streaksRussian() = card("orbit-07-streaks-ru", OrbitCardId.STREAKS, locale = "ru")
+
+    @Test fun payLadderArabic() = card("orbit-03-pay-ladder-ar", OrbitCardId.PAY_LADDER, locale = "ar", year = full)
+
+    @Test fun payLadderRussian() = card("orbit-03-pay-ladder-ru", OrbitCardId.PAY_LADDER, locale = "ru", year = full)
+
+    @Test fun topTasksArabic() = card("orbit-05-top-tasks-ar", OrbitCardId.TOP_TASKS, locale = "ar", year = full)
+
+    @Test fun topTasksRussian() = card("orbit-05-top-tasks-ru", OrbitCardId.TOP_TASKS, locale = "ru", year = full)
+
+    /**
+     * Pay shown, in all three: the amount is the widest value the share preview has
+     * to fit beside a label, and the preview is narrower than the image it previews.
+     */
+    @Test fun personaPayShownHebrew() =
+        card("orbit-11-persona-pay-shown-he", OrbitCardId.PERSONA, locale = "iw", hidePay = false)
+
+    @Test fun personaPayShownArabic() =
+        card("orbit-11-persona-pay-shown-ar", OrbitCardId.PERSONA, locale = "ar", hidePay = false)
+
+    @Test fun personaPayShownRussian() =
+        card("orbit-11-persona-pay-shown-ru", OrbitCardId.PERSONA, locale = "ru", hidePay = false)
 
     /** The last card of the longest sequence a default build shows: ten segments, all filled. */
     @Test fun fullSequenceProgress() = card("orbit-11-persona-full-sequence", OrbitCardId.PERSONA, year = full)

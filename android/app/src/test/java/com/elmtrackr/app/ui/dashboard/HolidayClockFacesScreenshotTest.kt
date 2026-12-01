@@ -14,7 +14,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
@@ -45,9 +47,10 @@ import java.time.ZoneOffset
  * "since" time does not move with the host, and reduce-motion holds the shared
  * pulse at zero. Nothing in a sheet depends on when or where it was rendered.
  *
- * The last sheet repeats the running state at the largest system font size. The
+ * One sheet repeats the running state at the largest system font size. The
  * drawings size themselves around the reading; that is only worth claiming if
- * something checks it.
+ * something checks it. The last four show the captions in Hebrew, Arabic and
+ * Russian.
  */
 class HolidayClockFacesScreenshotTest {
 
@@ -76,6 +79,25 @@ class HolidayClockFacesScreenshotTest {
         HOLIDAY_FACES.map { face -> face.name to (face to FaceState.RUNNING) }
     }
 
+    // The captions over the clock — "SNOW FALLING", "LIGHTS OFF" — are the only words
+    // these faces own. In Hebrew, Arabic and Russian they are longer or shorter than
+    // the English and written without capitals, so each language gets the four faces
+    // running; Russian, whose captions are the longest, also gets them clocked out.
+
+    @Test fun captionsHebrew() = captions("holiday-captions-he", "iw", FaceState.RUNNING)
+
+    @Test fun captionsArabic() = captions("holiday-captions-ar", "ar", FaceState.RUNNING)
+
+    @Test fun captionsRussian() = captions("holiday-captions-ru", "ru", FaceState.RUNNING)
+
+    @Test fun captionsRussianClockedOut() = captions("holiday-captions-idle-ru", "ru", FaceState.IDLE)
+
+    /** The four faces in one state, in [locale]. */
+    private fun captions(name: String, locale: String, state: FaceState) =
+        sheet(name, darkTheme = false, fontScale = 1f, locale = locale) {
+            HOLIDAY_FACES.map { face -> face.name to (face to state) }
+        }
+
     /** Idle, running, at target, overtime — one face. */
     private fun states(name: String, face: SupportedClockStyle, darkTheme: Boolean) =
         sheet(name, darkTheme = darkTheme, fontScale = 1f) {
@@ -86,13 +108,28 @@ class HolidayClockFacesScreenshotTest {
         name: String,
         darkTheme: Boolean,
         fontScale: Float,
+        locale: String? = null,
         cells: () -> List<Pair<String, Pair<SupportedClockStyle, FaceState>>>,
     ) {
+        val rtl = locale in RTL_LOCALES
+        if (locale != null) {
+            paparazzi.unsafeUpdateConfig(
+                deviceConfig = SHEET_DEVICE.copy(
+                    locale = locale,
+                    layoutDirection = if (rtl) {
+                        com.android.resources.LayoutDirection.RTL
+                    } else {
+                        com.android.resources.LayoutDirection.LTR
+                    },
+                ),
+            )
+        }
         paparazzi.snapshot(name = name) {
             CompositionLocalProvider(
                 LocalDensity provides Density(2f, fontScale),
                 LocalReduceMotion provides true,
                 LocalWorkZone provides ZoneOffset.UTC,
+                LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LocalLayoutDirection.current,
             ) {
                 ElmTrackrTheme(darkTheme = darkTheme) {
                     Surface(
@@ -174,6 +211,9 @@ class HolidayClockFacesScreenshotTest {
             screenWidth = SHEET_WIDTH * 2,
             screenHeight = SHEET_HEIGHT * 2,
         )
+
+        /** `iw` is the resource qualifier Android uses for Hebrew. */
+        val RTL_LOCALES = setOf("iw", "ar")
 
         const val TARGET_MINUTES = 480
         const val IDLE_READING = "13:42"

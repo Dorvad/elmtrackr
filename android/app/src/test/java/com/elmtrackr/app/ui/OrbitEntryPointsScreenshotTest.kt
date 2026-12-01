@@ -85,6 +85,14 @@ class OrbitEntryPointsScreenshotTest {
         Dashboard(FIRST)
     }
 
+    @Test fun dashboardFirstAppearanceArabic() = capture("orbit-dashboard-first-ar", locale = "ar") {
+        Dashboard(FIRST)
+    }
+
+    @Test fun dashboardFirstAppearanceRussian() = capture("orbit-dashboard-first-ru", locale = "ru") {
+        Dashboard(FIRST)
+    }
+
     @Test fun dashboardFirstAppearanceLargestFont() = capture("orbit-dashboard-first-font-200", fontScale = 2f) {
         Dashboard(FIRST)
     }
@@ -121,6 +129,11 @@ class OrbitEntryPointsScreenshotTest {
     @Test fun reportsArchiveDark() = capture("orbit-reports-archive-dark", darkTheme = true) { Reports(ARCHIVE) }
 
     @Test fun reportsArchiveHebrew() = capture("orbit-reports-archive-he", locale = "iw") { Reports(ARCHIVE) }
+
+    /** The lead card's figures and its Replay button share a row: the longest words decide it. */
+    @Test fun reportsArchiveArabic() = capture("orbit-reports-archive-ar", locale = "ar") { Reports(ARCHIVE) }
+
+    @Test fun reportsArchiveRussian() = capture("orbit-reports-archive-ru", locale = "ru") { Reports(ARCHIVE) }
 
     @Test fun reportsArchiveLargestFont() = capture("orbit-reports-archive-font-200", fontScale = 2f) {
         Reports(ARCHIVE)
