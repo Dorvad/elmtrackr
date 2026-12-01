@@ -14,6 +14,12 @@ object NotificationChannels {
     /** Its own channel so a user can silence billing nudges without losing shift reminders. */
     const val CHANNEL_PROJECT_BILLING = "project_billing"
 
+    /**
+     * Occasional notes that are not reminders: once a year, "your Orbit is ready".
+     * Its own channel so a user can mute it without losing shift reminders.
+     */
+    const val CHANNEL_HIGHLIGHTS = "highlights"
+
     fun createAll(context: Context) {
         val manager = context.getSystemService(NotificationManager::class.java)
         val localized = context.withAppLocale()
@@ -47,6 +53,18 @@ object NotificationChannels {
                 NotificationManager.IMPORTANCE_DEFAULT,
             ).apply {
                 description = localized.getString(R.string.notif_channel_project_billing_desc)
+            },
+        )
+
+        manager.createNotificationChannel(
+            NotificationChannel(
+                CHANNEL_HIGHLIGHTS,
+                localized.getString(R.string.notif_channel_highlights),
+                // Not LOW: it is sent once a year and is meant to be noticed. Not HIGH
+                // either — nothing about it is urgent enough to interrupt.
+                NotificationManager.IMPORTANCE_DEFAULT,
+            ).apply {
+                description = localized.getString(R.string.notif_channel_highlights_desc)
             },
         )
     }

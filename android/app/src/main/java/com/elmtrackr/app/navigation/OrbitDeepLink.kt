@@ -64,6 +64,18 @@ object OrbitDeepLink {
         return AppRoute.orbit(target.year, target.startCard)
     }
 
+    /**
+     * The link that opens [year] — or the season's year when null — on [startCard],
+     * or wherever the viewer would resume when that is null. What [parse] reads back.
+     *
+     * For the entry points that leave the app and come back through an intent: the
+     * notification and the launcher shortcut.
+     */
+    fun uriFor(year: Int? = null, startCard: Int? = null): String {
+        val path = if (year == null) PREFIX else "$PREFIX/$year"
+        return if (startCard == null) path else "$path?$START_PARAMETER=$startCard"
+    }
+
     private const val START_PARAMETER = "start"
 
     /** Four ASCII digits in a range the app could have data for. */

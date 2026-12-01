@@ -216,7 +216,10 @@ class ActiveShiftSideEffectsCoordinator @Inject constructor(
             )
             .build()
 
-        shortcutManager.dynamicShortcuts = listOf(shortcut)
+        // add, not set: assigning the list would remove every other dynamic shortcut,
+        // and Clock Out is no longer the only one (see OrbitShortcut). Adding a
+        // shortcut whose id already exists updates it in place.
+        shortcutManager.addDynamicShortcuts(listOf(shortcut))
     }
 
     private data class NotificationPayload(
