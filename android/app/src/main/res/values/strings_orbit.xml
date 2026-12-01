@@ -209,8 +209,8 @@
     </plurals>
     <string name="orbit_pay_ladder_explain">What do these rates mean?</string>
     <string name="orbit_rates_title">What the rates mean</string>
-    <string name="orbit_rates_base">100% is your base hourly rate.</string>
-    <string name="orbit_rates_premium">A higher rate is the base with a premium on top: for overtime, a rest day, a holiday, or whatever else your pay rules set. An hour at 150% earned one and a half times the base.</string>
+    <string name="orbit_rates_base" formatted="false">100% is your base hourly rate.</string>
+    <string name="orbit_rates_premium" formatted="false">A higher rate is the base with a premium on top: for overtime, a rest day, a holiday, or whatever else your pay rules set. An hour at 150% earned one and a half times the base.</string>
     <string name="orbit_rates_source">The ladder counts the hours your pay rules priced at each rate this year. The rules themselves are in Settings.</string>
     <string name="orbit_rates_other">“Other” gathers the rates you used least.</string>
     <string name="orbit_rates_close">Got it</string>

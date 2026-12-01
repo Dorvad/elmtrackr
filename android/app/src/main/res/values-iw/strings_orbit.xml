@@ -252,8 +252,8 @@
     </plurals>
     <string name="orbit_pay_ladder_explain">מה המשמעות של התעריפים האלה?</string>
     <string name="orbit_rates_title">מה משמעות התעריפים</string>
-    <string name="orbit_rates_base">‏100% הוא התעריף השעתי הבסיסי שלך.</string>
-    <string name="orbit_rates_premium">תעריף גבוה יותר הוא הבסיס ועליו תוספת: על שעות נוספות, יום מנוחה, חג, או כל דבר אחר שנקבע בכללי השכר שלך. שעה בתעריף 150% הכניסה פי אחד וחצי מהבסיס.</string>
+    <string name="orbit_rates_base" formatted="false">‏100% הוא התעריף השעתי הבסיסי שלך.</string>
+    <string name="orbit_rates_premium" formatted="false">תעריף גבוה יותר הוא הבסיס ועליו תוספת: על שעות נוספות, יום מנוחה, חג, או כל דבר אחר שנקבע בכללי השכר שלך. שעה בתעריף 150% הכניסה פי אחד וחצי מהבסיס.</string>
     <string name="orbit_rates_source">הסולם סופר את השעות שכללי השכר שלך תמחרו בכל תעריף השנה. הכללים עצמם נמצאים בהגדרות.</string>
     <string name="orbit_rates_other">״אחר״ מרכז את התעריפים שהשתמשת בהם הכי פחות.</string>
     <string name="orbit_rates_close">הבנתי</string>
