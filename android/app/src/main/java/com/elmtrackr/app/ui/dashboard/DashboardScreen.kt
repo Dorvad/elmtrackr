@@ -6,6 +6,7 @@ import androidx.compose.animation.EnterTransition
 import com.elmtrackr.app.ui.common.asString
 import androidx.compose.ui.graphics.compositeOver
 import com.elmtrackr.app.ui.theme.labelOnFill
+import com.elmtrackr.app.ui.theme.contrastRatio
 import com.elmtrackr.app.ui.theme.readableInk
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -95,6 +96,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalDensity
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.elmtrackr.app.domain.ShiftDurationCalculator
 import com.elmtrackr.app.domain.PayrollCalculator
@@ -1385,6 +1387,25 @@ private fun AuroraClockCard(
 
 // â”€â”€ Month summary â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
+/**
+ * Ribbon's reading: one size down from the other faces, and no larger than the ring
+ * can hold.
+ *
+ * The ring is drawn at a fixed size in dp, and the reading sits inside it. A type
+ * size in sp grows with the system font scale and the ring does not, so at 200% the
+ * digits ran across the ribbon on both sides. The size is therefore capped in dp at
+ * what fits the ring's inner width; at the default font scale that is the style's
+ * own size, so nothing changes there. The "since" line and the button below still
+ * follow the font scale.
+ */
+@Composable
+private fun ribbonReadingStyle(): androidx.compose.ui.text.TextStyle {
+    val base = MaterialTheme.typography.headlineMedium
+    val cap = with(LocalDensity.current) { RibbonReadingMaxSize.toSp() }
+    if (base.fontSize.value <= cap.value) return base
+    return base.copy(fontSize = cap, lineHeight = cap * (base.lineHeight.value / base.fontSize.value))
+}
+
 @Composable
 internal fun ExpressiveClockCard(
     style: SupportedClockStyle,
@@ -1592,8 +1613,7 @@ internal fun ExpressiveClockCard(
                         style = when (style) {
                             SupportedClockStyle.BOLD -> MaterialTheme.typography.displayLarge
                             SupportedClockStyle.FOCUS -> MaterialTheme.typography.displayMedium
-                            // One size down, so the digits sit inside the ribbon.
-                            SupportedClockStyle.RIBBON -> MaterialTheme.typography.headlineMedium
+                            SupportedClockStyle.RIBBON -> ribbonReadingStyle()
                             else -> MaterialTheme.typography.displaySmall
                         }.let { base ->
                             base.copy(
@@ -1613,7 +1633,7 @@ internal fun ExpressiveClockCard(
                         idleReading ?: rememberCurrentInstant(MINUTE_MILLIS)
                             .atZone(LocalWorkZone.current)
                             .format(rememberWallTimeFormatter()),
-                        style = if (style == SupportedClockStyle.BOLD) MaterialTheme.typography.displayLarge else if (style == SupportedClockStyle.FOCUS) MaterialTheme.typography.displayMedium else if (style == SupportedClockStyle.RIBBON) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.displaySmall,
+                        style = if (style == SupportedClockStyle.BOLD) MaterialTheme.typography.displayLarge else if (style == SupportedClockStyle.FOCUS) MaterialTheme.typography.displayMedium else if (style == SupportedClockStyle.RIBBON) ribbonReadingStyle() else MaterialTheme.typography.displaySmall,
                         fontWeight = if (style == SupportedClockStyle.FOCUS) FontWeight.Light else FontWeight.Bold,
                         color = foreground,
                         textAlign = TextAlign.Center,
@@ -1631,11 +1651,14 @@ internal fun ExpressiveClockCard(
             } else Text(
                 stringResource(R.string.dashboard_tap_to_start),
                 style = MaterialTheme.typography.bodySmall,
-                // 60% of the ink, as before — held to AA, because on a tinted plate
-                // that the theme did not choose (Ribbon's) 60% lands a hair under it.
-                // Where 60% already passes, which is every other face, this is the
-                // same colour.
-                color = readableInk(groundForeground.copy(alpha = .6f).compositeOver(ground), ground),
+                // 60% of the ink, exactly as before, wherever that reads — which is
+                // every face that existed before the Holiday pack, so their pixels do
+                // not move. On a tinted plate the theme did not choose (Ribbon's) 60%
+                // lands a hair under AA, and only there is the ink strengthened.
+                color = groundForeground.copy(alpha = .6f).let { soft ->
+                    val drawn = soft.compositeOver(ground)
+                    if (contrastRatio(drawn, ground) >= 4.5f) soft else readableInk(drawn, ground)
+                },
             )
             Spacer(Modifier.height(12.dp))
             Button(

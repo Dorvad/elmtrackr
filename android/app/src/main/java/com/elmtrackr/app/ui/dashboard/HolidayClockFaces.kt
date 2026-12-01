@@ -401,6 +401,12 @@ internal fun DrawScope.drawEvergreenFace(growthHours: Float, starEarned: Boolean
 // ── Ribbon ────────────────────────────────────────────────────────────────────
 
 /**
+ * The largest reading that fits inside Ribbon's ring, eight tabular characters
+ * across. In dp, because the ring is: see `ribbonReadingStyle` on the dashboard.
+ */
+internal val RibbonReadingMaxSize = 28.dp
+
+/**
  * Ribbon face: Classic's progress ring, dressed for December. A cranberry ribbon
  * winds round the reading with the running-gated progress, as Classic's ring
  * does, and the bow at the top is a dashed outline until the ring closes at the
