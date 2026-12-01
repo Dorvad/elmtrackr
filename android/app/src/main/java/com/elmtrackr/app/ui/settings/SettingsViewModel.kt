@@ -13,6 +13,7 @@ import com.elmtrackr.app.billing.PackPurchaseEvent
 import com.elmtrackr.app.billing.PackRestoreResult
 import com.elmtrackr.app.data.clockfaces.ClockFacePackInstaller
 import com.elmtrackr.app.data.local.preferences.ClockFacePreferences
+import com.elmtrackr.app.di.CalendarClock
 import com.elmtrackr.app.data.repository.CompensationProfilesRepository
 import com.elmtrackr.app.domain.compensation.CompensationResolver
 import com.elmtrackr.app.domain.model.AuthResult
@@ -41,6 +42,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import java.time.Clock
 import java.time.Instant
 import kotlin.math.roundToInt
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -72,6 +74,11 @@ class SettingsViewModel @Inject constructor(
     // installer the app's graph supplies as a singleton.
     private val clockFacePackInstaller: ClockFacePackInstaller =
         ClockFacePackInstaller(clockFacePackEntitlements, clockFacePreferences),
+    /**
+     * The calendar, for "is it December?" — see [CalendarClock]. Exposed so the
+     * screen can re-read the date each time it is resumed.
+     */
+    @CalendarClock val calendarClock: Clock = Clock.systemUTC(),
 ) : ViewModel() {
 
     private val _isSaving = MutableStateFlow(false)

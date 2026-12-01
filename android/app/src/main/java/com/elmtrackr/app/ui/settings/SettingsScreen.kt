@@ -54,6 +54,7 @@ import com.elmtrackr.app.ui.design.AuroraListScreen
 import com.elmtrackr.app.ui.design.AuroraStateCrossfade
 import com.elmtrackr.app.ui.design.auroraMotionEnabled
 import com.elmtrackr.app.ui.design.auroraSubScreenTransition
+import com.elmtrackr.app.ui.seasonal.rememberDeviceToday
 import com.elmtrackr.app.ui.theme.ElmTrackrTheme
 import com.elmtrackr.app.ui.theme.Spacing
 import java.time.Instant
@@ -204,6 +205,10 @@ fun SettingsScreen(
     val packPurchaseFeedback by viewModel.packPurchaseFeedback.collectAsStateWithLifecycle()
     val justUnlockedPacks by viewModel.justUnlockedPacks.collectAsStateWithLifecycle()
     val isRestoringPacks by viewModel.isRestoringPacks.collectAsStateWithLifecycle()
+    // Whether the store leads with the Holiday pack. The calendar's answer, re-read
+    // on resume like the season itself, and worked out here so the store is handed
+    // a plain value instead of reaching for a clock.
+    val holidaySeason = ClockFaceFeaturing.isHolidaySeason(rememberDeviceToday(viewModel.calendarClock))
     LaunchedEffect(Unit) { viewModel.ensureSettingsExist() }
 
     AnimatedContent(
@@ -294,6 +299,7 @@ fun SettingsScreen(
                             onDismissJustUnlocked = viewModel::clearJustUnlockedPacks,
                             onRestoreClockFacePacks = viewModel::restoreClockFacePacks,
                             isRestoringPacks = isRestoringPacks,
+                            holidaySeason = holidaySeason,
                         )
                         is SettingsUiState.Error -> ErrorState(
                             message = state.message.asString(),
@@ -356,6 +362,7 @@ private fun SettingsFormHost(
     onDismissJustUnlocked: () -> Unit = {},
     onRestoreClockFacePacks: () -> Unit = {},
     isRestoringPacks: Boolean = false,
+    holidaySeason: Boolean = false,
 ) {
     val context = LocalContext.current
     val activity = context as FragmentActivity
@@ -587,6 +594,7 @@ private fun SettingsFormHost(
                 isRestoring = isRestoringPacks,
                 onDismissUnlocked = onDismissJustUnlocked,
                 onBack = onNavigateBack,
+                holidaySeason = holidaySeason,
             )
             SettingsDestination.FEATURES -> {
                 val reminderRulesViewModel: ReminderRulesViewModel = hiltViewModel()

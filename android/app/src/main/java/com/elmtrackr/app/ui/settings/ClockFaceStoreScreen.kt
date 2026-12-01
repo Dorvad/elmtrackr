@@ -123,6 +123,15 @@ internal fun ClockFaceStoreScreen(
     // The screenshot suite opens straight onto the shelf; users always land
     // on their own faces first.
     startInShop: Boolean = false,
+    /**
+     * Whether the calendar says December: see [ClockFaceFeaturing.isHolidaySeason].
+     *
+     * Handed in rather than read from a clock here, so the store draws the same
+     * for the same arguments — which is what a snapshot of it has to be able to
+     * rely on — and false by default, so every caller that predates the Holiday
+     * pack shows the store exactly as it did.
+     */
+    holidaySeason: Boolean = false,
 ) {
     val installed = ClockFaceGroup.entries.filter { it in availablePacks }
     // New arrivals lead the shelf — the one merchandising reorder the store
@@ -131,6 +140,7 @@ internal fun ClockFaceStoreScreen(
     val products = ClockFaceGroup.entries
         .filter { it !in availablePacks }
         .sortedByDescending { it.isNewIn(appVersion) }
+    val featured = ClockFaceFeaturing.featuredPack(holidaySeason, availablePacks)
     var inShop by rememberSaveable { mutableStateOf(startInShop) }
     // Read here, not in transitionSpec: spec lambdas run outside composition.
     val motionEnabled = auroraMotionEnabled()
@@ -214,6 +224,12 @@ internal fun ClockFaceStoreScreen(
                         YourFacesTab(
                             installed = installed,
                             products = products,
+                            featured = featured,
+                            // "Free" only where other packs carry prices; where
+                            // every pack is free the ordinary New ribbon is worn.
+                            showFreeBadge = !storefront.everythingOwned,
+                            appVersion = appVersion,
+                            onInstallPack = onInstallPack,
                             selected = selected,
                             onSelect = onSelect,
                             onRemovePack = onRemovePack,
@@ -276,6 +292,10 @@ private fun StoreSystemBars() {
 private fun YourFacesTab(
     installed: List<ClockFaceGroup>,
     products: List<ClockFaceGroup>,
+    featured: ClockFaceGroup?,
+    showFreeBadge: Boolean,
+    appVersion: String,
+    onInstallPack: (ClockFaceGroup) -> Unit,
     selected: ClockStyle,
     onSelect: (ClockStyle) -> Unit,
     onRemovePack: (ClockFaceGroup) -> Unit,
@@ -287,6 +307,21 @@ private fun YourFacesTab(
         verticalArrangement = Arrangement.spacedBy(Layout.cardGap),
     ) {
         item(key = "top-gap") { Spacer(Modifier.height(Spacing.s4)) }
+        // Above the user's own faces, and only while it is in season and not yet
+        // theirs. Adding it moves the pack into the list below as an ordinary
+        // section, under the same key, so the list animates one item changing
+        // shape rather than one leaving and another arriving.
+        if (featured != null) {
+            item(key = featured.name) {
+                FeaturedPackCard(
+                    group = featured,
+                    showFreeBadge = showFreeBadge,
+                    isNew = featured.isNewIn(appVersion),
+                    onAdd = { onInstallPack(featured) },
+                    modifier = Modifier.animateItem(),
+                )
+            }
+        }
         installed.forEach { group ->
             item(key = group.name) {
                 OwnedPackSection(
