@@ -112,6 +112,18 @@ object AppPreferenceKeys {
         stringPreferencesKey("refund_reminder_dismissed_month")
 
     /**
+     * The year in which the dashboard's Holiday-pack nudge was dismissed, as text.
+     *
+     * A year rather than a flag for the reason the refund reminder stores a month:
+     * the nudge belongs to one December, and "not now" must not silence the next
+     * one. Text rather than a number so that a value of the wrong shape is
+     * something the domain layer reads and discards, as it does for the month
+     * above, instead of a cast failing inside the preferences read.
+     */
+    val HOLIDAY_PACK_PROMO_DISMISSED_YEAR =
+        stringPreferencesKey("holiday_pack_promo_dismissed_year")
+
+    /**
      * Newest-first clock face names, newline-separated.
      *
      * A string rather than a string set because the order *is* the data — a set
@@ -202,6 +214,8 @@ data class AppPreferenceValues(
     val projectsGuideSeen: Boolean = false,
     /** Raw `YYYY-MM`, or null if the reminder was never dismissed. Parsed by the domain layer. */
     val refundReminderDismissedMonth: String? = null,
+    /** Raw year, or null if the Holiday-pack nudge was never dismissed. Parsed by the domain layer. */
+    val holidayPackPromoDismissedYear: String? = null,
     /** Raw face names, newest first. Resolved to the enum by the UI layer. */
     val recentClockFaces: List<String> = emptyList(),
     /** Raw pack names. Resolved, and widened to include the defaults, by the UI layer. */
@@ -313,6 +327,8 @@ class AppPreferencesRepository(private val context: Context) :
                 wearSyncEnabled = prefs[AppPreferenceKeys.WEAR_SYNC_ENABLED] ?: true,
                 refundReminderDismissedMonth =
                     prefs[AppPreferenceKeys.REFUND_REMINDER_DISMISSED_MONTH],
+                holidayPackPromoDismissedYear =
+                    prefs[AppPreferenceKeys.HOLIDAY_PACK_PROMO_DISMISSED_YEAR],
                 recentClockFaces =
                     prefs[AppPreferenceKeys.RECENT_CLOCK_FACES].orEmpty()
                         .lineSequence()
@@ -446,6 +462,12 @@ class AppPreferencesRepository(private val context: Context) :
         }
     }
 
+    override suspend fun setHolidayPackPromoDismissedYear(year: String) {
+        context.appPreferencesDataStore.edit {
+            it[AppPreferenceKeys.HOLIDAY_PACK_PROMO_DISMISSED_YEAR] = year
+        }
+    }
+
     override suspend fun setRecentClockFaces(styleNames: List<String>) {
         context.appPreferencesDataStore.edit {
             it[AppPreferenceKeys.RECENT_CLOCK_FACES] = styleNames.joinToString("\n")
@@ -545,6 +567,9 @@ class AppPreferencesRepository(private val context: Context) :
             it.remove(AppPreferenceKeys.SETUP_CHECKLIST_VISITED_STEPS)
             it.remove(AppPreferenceKeys.SETUP_CHECKLIST_CELEBRATED)
             it.remove(AppPreferenceKeys.PAID_PROJECTS_DISCOVERY_DISMISSED)
+            // Which packs a device has is device-local and stays, but "not now" to
+            // the Holiday-pack nudge was said by the account that is leaving.
+            it.remove(AppPreferenceKeys.HOLIDAY_PACK_PROMO_DISMISSED_YEAR)
             // The guide is per-person, not per-device: the next account on this
             // phone has not seen how projects work just because the last one did.
             it.remove(AppPreferenceKeys.PROJECTS_GUIDE_SEEN)

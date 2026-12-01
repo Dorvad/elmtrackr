@@ -18,6 +18,7 @@ class DashboardPromoSlotTest {
         projectSummaryAvailable: Boolean = false,
         updateWizardVisible: Boolean = false,
         shiftRecapAvailable: Boolean = false,
+        holidayPackPromoEligible: Boolean = false,
     ) = DashboardPromoInputs(
         unresolvedRefundCount = unresolvedRefundCount,
         isRefundWindow = isRefundWindow,
@@ -27,6 +28,7 @@ class DashboardPromoSlotTest {
         projectSummaryAvailable = projectSummaryAvailable,
         updateWizardVisible = updateWizardVisible,
         shiftRecapAvailable = shiftRecapAvailable,
+        holidayPackPromoEligible = holidayPackPromoEligible,
     )
 
     @Test
@@ -210,5 +212,98 @@ class DashboardPromoSlotTest {
     @Test
     fun `the stored form round-trips through YearMonth`() {
         assertTrue(isRefundReminderDismissed(august.toString(), august))
+    }
+
+    // ── Holiday pack ──────────────────────────────────────────────────────────
+
+    @Test
+    fun `the holiday pack is shown when nothing else is`() {
+        assertEquals(
+            DashboardPromo.HOLIDAY_PACK,
+            activeDashboardPromo(inputs(holidayPackPromoEligible = true)),
+        )
+    }
+
+    @Test
+    fun `the holiday pack ranks last, behind every other nudge`() {
+        val everything = inputs(
+            unresolvedRefundCount = 1,
+            isRefundWindow = true,
+            setupChecklistAvailable = true,
+            projectSummaryAvailable = true,
+            shiftRecapAvailable = true,
+            holidayPackPromoEligible = true,
+        )
+
+        assertEquals(
+            listOf(
+                DashboardPromo.SHIFT_RECAP,
+                DashboardPromo.REFUND_REMINDER,
+                DashboardPromo.SETUP_CHECKLIST,
+                DashboardPromo.PROJECT_SUMMARY,
+                DashboardPromo.HOLIDAY_PACK,
+            ),
+            resolveDashboardPromos(everything),
+        )
+    }
+
+    @Test
+    fun `each other nudge on its own outranks the holiday pack`() {
+        val alone = listOf(
+            inputs(shiftRecapAvailable = true, holidayPackPromoEligible = true) to DashboardPromo.SHIFT_RECAP,
+            inputs(unresolvedRefundCount = 2, isRefundWindow = true, holidayPackPromoEligible = true) to
+                DashboardPromo.REFUND_REMINDER,
+            inputs(hasNoShifts = true, holidayPackPromoEligible = true) to DashboardPromo.FIRST_RUN_WELCOME,
+            inputs(setupChecklistAvailable = true, holidayPackPromoEligible = true) to
+                DashboardPromo.SETUP_CHECKLIST,
+            inputs(projectSummaryAvailable = true, holidayPackPromoEligible = true) to
+                DashboardPromo.PROJECT_SUMMARY,
+        )
+        for ((given, expected) in alone) {
+            assertEquals(expected, activeDashboardPromo(given))
+            assertEquals(DashboardPromo.HOLIDAY_PACK, resolveDashboardPromos(given).last())
+        }
+    }
+
+    @Test
+    fun `the holiday pack does not appear under the update wizard`() {
+        assertNull(activeDashboardPromo(inputs(holidayPackPromoEligible = true, updateWizardVisible = true)))
+    }
+
+    @Test
+    fun `the holiday pack is offered in season, when not installed and not dismissed`() {
+        assertTrue(isHolidayPackPromoEligible(true, false, storedDismissedYear = null, currentYear = 2026))
+    }
+
+    @Test
+    fun `each of its three conditions retires the holiday pack offer on its own`() {
+        assertFalse(
+            "out of season",
+            isHolidayPackPromoEligible(false, false, storedDismissedYear = null, currentYear = 2026),
+        )
+        assertFalse(
+            "already installed",
+            isHolidayPackPromoEligible(true, true, storedDismissedYear = null, currentYear = 2026),
+        )
+        assertFalse(
+            "dismissed this year",
+            isHolidayPackPromoEligible(true, false, storedDismissedYear = "2026", currentYear = 2026),
+        )
+    }
+
+    @Test
+    fun `a dismissal lasts one December and the offer returns the next`() {
+        assertTrue(isHolidayPackPromoDismissed("2026", 2026))
+        assertFalse(isHolidayPackPromoDismissed("2026", 2027))
+        assertTrue(isHolidayPackPromoEligible(true, false, storedDismissedYear = "2026", currentYear = 2027))
+    }
+
+    @Test
+    fun `an unreadable dismissed year is treated as not dismissed`() {
+        for (corrupt in listOf(null, "", "   ", "twenty", "2026-12", "20 26", "2026.0")) {
+            assertFalse("for '$corrupt'", isHolidayPackPromoDismissed(corrupt, 2026))
+        }
+        // Padding is tolerated; it is still plainly the year.
+        assertTrue(isHolidayPackPromoDismissed(" 2026 ", 2026))
     }
 }

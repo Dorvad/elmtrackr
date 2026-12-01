@@ -6,6 +6,7 @@ import androidx.compose.animation.EnterTransition
 import com.elmtrackr.app.ui.common.asString
 import androidx.compose.ui.graphics.compositeOver
 import com.elmtrackr.app.ui.theme.labelOnFill
+import com.elmtrackr.app.ui.seasonal.rememberDeviceToday
 import com.elmtrackr.app.ui.theme.contrastRatio
 import com.elmtrackr.app.ui.theme.readableInk
 import androidx.compose.foundation.Canvas
@@ -210,6 +211,9 @@ fun DashboardScreen(
     val projectShiftSummary by viewModel.projectShiftSummary.collectAsStateWithLifecycle()
     val setupChecklist by viewModel.setupChecklist.collectAsStateWithLifecycle()
     val todayEarnings by viewModel.todayEarnings.collectAsStateWithLifecycle()
+    val holidayPack by viewModel.holidayPackPromo.collectAsStateWithLifecycle()
+    // The device's calendar date, re-read on resume as the season is.
+    val calendarToday = rememberDeviceToday(viewModel.calendarClock)
     // Plain remember: restoring the overlay after a tab switch stranded users
     // inside task management when they came back to the dashboard.
     var showTasks by remember { mutableStateOf(false) }
@@ -291,6 +295,15 @@ fun DashboardScreen(
                             onEnablePaidProjects = viewModel::enablePaidProjectsFromWizard,
                             onDismissPaidProjectsWizard = viewModel::dismissPaidProjectsWizard,
                             onDismissRefundReminder = viewModel::dismissRefundReminder,
+                            holidayPackPromo = resolveHolidayPackPromo(
+                                promo = holidayPack,
+                                today = calendarToday,
+                                selected = state.settings?.clockStyle,
+                                shiftRunning = state.activeShift != null,
+                            ),
+                            holidayPackShowsFree = holidayPack?.sellsPacks == true,
+                            onAddHolidayPack = viewModel::addHolidayPack,
+                            onDismissHolidayPackPromo = viewModel::dismissHolidayPackPromo,
                             setupChecklist = setupChecklist,
                             onSetupNavigate = { step ->
                                 viewModel.markSetupStepVisited(step)
@@ -357,6 +370,11 @@ private fun DashboardReady(
     onEnablePaidProjects: () -> Unit = {},
     onDismissPaidProjectsWizard: () -> Unit = {},
     onDismissRefundReminder: () -> Unit = {},
+    /** What the Holiday-pack nudge shows, or null for nothing. See [resolveHolidayPackPromo]. */
+    holidayPackPromo: HolidayPackPromoUi? = null,
+    holidayPackShowsFree: Boolean = false,
+    onAddHolidayPack: () -> Unit = {},
+    onDismissHolidayPackPromo: () -> Unit = {},
     setupChecklist: SetupChecklistUiState? = null,
     onSetupNavigate: (SetupStep) -> Unit = {},
     onRequestPinWidget: () -> Unit = {},
@@ -514,6 +532,10 @@ private fun DashboardReady(
                     projectSummaryAvailable = projectShiftSummary != null,
                     updateWizardVisible = state.showPaidProjectsWizard,
                     shiftRecapAvailable = shiftRecap != null,
+                    // Already null while a shift runs (see resolveHolidayPackPromo);
+                    // checked again here so no caller can put an offer beside a
+                    // running clock.
+                    holidayPackPromoEligible = holidayPackPromo != null && activeShift == null,
                 ),
             )
 
@@ -754,6 +776,24 @@ private fun DashboardReady(
                 }
             }
 
+            // Under the clock, where the checklist goes and never beside it: the
+            // slot holds one occupant, and this one ranks last.
+            val holidayCard: (@Composable () -> Unit)? = holidayPackPromo
+                ?.takeIf { promo == DashboardPromo.HOLIDAY_PACK }
+                ?.let { holidayState ->
+                @Composable {
+                    HolidayPackPromoCard(
+                        state = holidayState,
+                        showFreeBadge = holidayPackShowsFree,
+                        onAdd = onAddHolidayPack,
+                        onDismiss = onDismissHolidayPackPromo,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .auroraEnter(index = 2),
+                    )
+                }
+            }
+
             if (isTablet) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -767,6 +807,7 @@ private fun DashboardReady(
                         clockCard()
                         projectCard?.invoke()
                         setupCard?.invoke()
+                        holidayCard?.invoke()
                     }
                     Column(
                         modifier = Modifier.weight(0.58f),
@@ -792,6 +833,8 @@ private fun DashboardReady(
                 projectCard?.invoke()
 
                 setupCard?.invoke()
+
+                holidayCard?.invoke()
 
                 MonthSummaryCard(
                     report       = state.monthlyReport,
@@ -2115,12 +2158,16 @@ internal fun DashboardReadyPreview(
     shiftRecap: DashboardViewModel.ShiftRecap? = null,
     onOpenShift: (String) -> Unit = {},
     onSetRate: () -> Unit = {},
+    holidayPackPromo: HolidayPackPromoUi? = null,
+    holidayPackShowsFree: Boolean = false,
 ) {
     DashboardReady(
         state = state,
         shiftRecap = shiftRecap,
         onOpenShift = onOpenShift,
         onSetRate = onSetRate,
+        holidayPackPromo = holidayPackPromo,
+        holidayPackShowsFree = holidayPackShowsFree,
         onClockIn = {},
         onClockOut = {},
         onEditStartTime = { _, _ -> },
