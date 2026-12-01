@@ -4,9 +4,11 @@ import com.elmtrackr.app.data.local.preferences.AppLockPreferencesStore
 import com.elmtrackr.app.data.local.preferences.AppPreferencesRepository
 import com.elmtrackr.app.data.local.preferences.AppPreferencesStore
 import com.elmtrackr.app.data.local.preferences.ClockFacePreferences
+import com.elmtrackr.app.data.local.preferences.DataStoreOrbitPreferences
 import com.elmtrackr.app.data.local.preferences.EntitlementsMigration
 import com.elmtrackr.app.data.local.preferences.FeatureDiscoveryPreferences
 import com.elmtrackr.app.data.local.preferences.OnboardingPreferences
+import com.elmtrackr.app.data.local.preferences.OrbitPreferences
 import com.elmtrackr.app.data.local.preferences.PurchasePreferences
 import com.elmtrackr.app.data.local.preferences.SetupChecklistPreferences
 import com.elmtrackr.app.data.local.preferences.WearSyncPreferences
@@ -57,4 +59,8 @@ abstract class PreferencesModule {
     @Binds
     @Singleton
     abstract fun bindWearSyncPreferences(impl: AppPreferencesRepository): WearSyncPreferences
+
+    @Binds
+    @Singleton
+    abstract fun bindOrbitPreferences(impl: DataStoreOrbitPreferences): OrbitPreferences
 }
