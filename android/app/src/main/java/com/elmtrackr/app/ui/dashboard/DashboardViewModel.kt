@@ -43,6 +43,9 @@ import com.elmtrackr.app.domain.tasks.TaskSorting
 import com.elmtrackr.app.domain.time.WorkTimezone
 import com.elmtrackr.app.data.clockfaces.ClockFacePackInstallResult
 import com.elmtrackr.app.data.clockfaces.ClockFacePackInstaller
+import com.elmtrackr.app.data.orbit.OrbitEntryPoints
+import com.elmtrackr.app.ui.orbit.OrbitDashboardCardUi
+import com.elmtrackr.app.ui.orbit.orbitDashboardCard
 import com.elmtrackr.app.di.CalendarClock
 import com.elmtrackr.app.di.ComputationDispatcher
 import com.elmtrackr.app.ui.seasonal.deviceToday
@@ -105,6 +108,9 @@ class DashboardViewModel @Inject constructor(
      * screen can re-read the date each time it is resumed, as the season does.
      */
     @CalendarClock val calendarClock: Clock = Clock.systemUTC(),
+    // Nullable with a default like the installer above. Without it the dashboard
+    // never offers Orbit.
+    private val orbitEntryPoints: OrbitEntryPoints? = null,
 ) : ViewModel() {
 
     /**
@@ -329,6 +335,55 @@ class DashboardViewModel @Inject constructor(
                 deviceToday(calendarClock).year.toString(),
             )
         }
+    }
+
+    // ── ElmTrackr Orbit ───────────────────────────────────────────────────────
+
+    private val orbitRefresh = MutableStateFlow(0)
+
+    /**
+     * Orbit's card for the promo slot, or null for none. Everything that decides it —
+     * the season, eligibility, the Insights setting, the kill switch, what this
+     * device remembers — is [OrbitEntryPoints]'; this only turns the answer into
+     * what the card prints.
+     *
+     * Its own flow, like the Holiday pack's: [uiState] would otherwise wait for a
+     * year of shifts to be priced before showing the clock.
+     */
+    val orbitCard: StateFlow<OrbitDashboardCardUi?> = orbitCardSource()
+        // Never the reason the dashboard fails: a year that cannot be read is a card
+        // that is not shown.
+        .catch { emit(null) }
+        // Reading the year's inputs maps a year of rows before the build moves to
+        // the computation dispatcher itself; none of it belongs on the main thread
+        // of the home screen.
+        .flowOn(computationDispatcher)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    private fun orbitCardSource(): Flow<OrbitDashboardCardUi?> {
+        val entryPoints = orbitEntryPoints ?: return flowOf(null)
+        return authRepository.observeCurrentProfile().flatMapLatest { profile ->
+            if (profile == null) {
+                flowOf(null)
+            } else {
+                entryPoints.observe(profile.id, orbitRefresh).map(::orbitDashboardCard)
+            }
+        }
+    }
+
+    /**
+     * Reads Orbit's state again. Called when the dashboard is resumed: the date may
+     * have moved into or out of the season while the app was away.
+     */
+    fun refreshOrbit() {
+        orbitRefresh.value++
+    }
+
+    /** The × on the compact card: put away for the rest of this year's season. */
+    fun dismissOrbitCard() {
+        val entryPoints = orbitEntryPoints ?: return
+        val year = orbitCard.value?.year ?: return
+        viewModelScope.launch { entryPoints.dismissDashboardCard(year) }
     }
 
     private data class RawData(

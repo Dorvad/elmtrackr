@@ -1,5 +1,6 @@
 package com.elmtrackr.app.domain.dashboard
 
+import com.elmtrackr.app.domain.orbit.OrbitDashboardState
 import java.time.YearMonth
 
 /**
@@ -21,6 +22,9 @@ enum class DashboardPromo {
 
     /** Unresolved travel refunds, shown only in the last days of the month. */
     REFUND_REMINDER,
+
+    /** ElmTrackr Orbit, the year in review: its large card, then its one-line replay. */
+    ORBIT,
 
     /** Shown until the first shift exists. */
     FIRST_RUN_WELCOME,
@@ -51,6 +55,14 @@ data class DashboardPromoInputs(
      * the pack was added from the nudge, so its confirmation has somewhere to show.
      */
     val holidayPackPromoEligible: Boolean = false,
+    /**
+     * What Orbit has for the dashboard today — `OrbitAvailabilityResult.dashboardState`.
+     * The season, the user's eligibility, the Insights setting and the build's kill
+     * switch are all decided there; here it is either something or nothing.
+     */
+    val orbitState: OrbitDashboardState = OrbitDashboardState.NONE,
+    /** A shift is on the clock. Orbit stands down until it ends. */
+    val shiftRunning: Boolean = false,
 )
 
 /**
@@ -65,13 +77,18 @@ data class DashboardPromoInputs(
  *    no feedback.
  * 1. [DashboardPromo.REFUND_REMINDER] — only appears in a few days each month
  *    and expires on its own, so a later slot may never come round.
- * 2. [DashboardPromo.FIRST_RUN_WELCOME] — only meaningful before the first
+ * 2. [DashboardPromo.ORBIT] — below the two above because both of them expire within
+ *    days and Orbit has two months; above everything below because those are for
+ *    someone setting the app up, and Orbit needs a year of shifts. In practice the
+ *    welcome card and the checklist never meet it. Never shown while a shift is
+ *    running: the dashboard is then a clock, and a year in review can wait for it.
+ * 3. [DashboardPromo.FIRST_RUN_WELCOME] — only meaningful before the first
  *    shift exists, which is a window of minutes for an engaged user. Suppressed
  *    entirely while the checklist is available, since they ask for the same tap.
- * 3. [DashboardPromo.SETUP_CHECKLIST] — persistent and dismissible; it can wait.
- * 4. [DashboardPromo.PROJECT_SUMMARY] — the shift it recaps is already saved and
+ * 4. [DashboardPromo.SETUP_CHECKLIST] — persistent and dismissible; it can wait.
+ * 5. [DashboardPromo.PROJECT_SUMMARY] — the shift it recaps is already saved and
  *    visible in the list, so this is the most redundant of the four.
- * 5. [DashboardPromo.HOLIDAY_PACK] — last, and by design. It is the only one here
+ * 6. [DashboardPromo.HOLIDAY_PACK] — last, and by design. It is the only one here
  *    that sells nothing the user asked about: every slot above answers something
  *    they did or have to do, and this one is an offer. It has all of December to
  *    be seen, the store features the same pack, and the "What's new" sequence
@@ -91,6 +108,9 @@ fun resolveDashboardPromos(inputs: DashboardPromoInputs): List<DashboardPromo> {
             !inputs.refundReminderDismissed
         ) {
             add(DashboardPromo.REFUND_REMINDER)
+        }
+        if (inputs.orbitState != OrbitDashboardState.NONE && !inputs.shiftRunning) {
+            add(DashboardPromo.ORBIT)
         }
         // The welcome card yields to the checklist rather than outranking it. Both
         // carry the same "clock in once" call to action — the checklist's FIRST_SHIFT

@@ -76,6 +76,7 @@ import com.elmtrackr.app.ui.projects.ProjectsScreen
 import com.elmtrackr.app.ui.auth.AuthUiState
 import com.elmtrackr.app.ui.auth.AuthViewModel
 import com.elmtrackr.app.ui.dashboard.DashboardScreen
+import com.elmtrackr.app.ui.orbit.OrbitReportsArchive
 import com.elmtrackr.app.ui.reports.ReportsScreen
 import com.elmtrackr.app.ui.reports.ReportsLaunchRequest
 import com.elmtrackr.app.ui.settings.SettingsLaunchRequest
@@ -116,6 +117,11 @@ fun MainScaffold(
     paidProjectsEnabled: Boolean? = false,
     pendingDeepLink: String? = null,
     onDeepLinkConsumed: (String) -> Unit = {},
+    /**
+     * Opens ElmTrackr Orbit for a year. The viewer is a destination of the outer
+     * graph — it covers this scaffold's navigation — so opening it is the caller's.
+     */
+    onOpenOrbit: (year: Int) -> Unit = {},
 ) {
     var replayOnboarding by rememberSaveable { mutableStateOf(false) }
     var pendingShiftEditId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -264,6 +270,7 @@ fun MainScaffold(
                         pendingReportsLaunch = request.name
                         navigateToTab(BottomNavItem.REPORTS.route)
                     },
+                    onOpenOrbit = onOpenOrbit,
                 )
             }
         }
@@ -341,6 +348,7 @@ fun MainScaffold(
                     pendingReportsLaunch = request.name
                     navigateToTab(BottomNavItem.REPORTS.route)
                 },
+                onOpenOrbit = onOpenOrbit,
             )
         }
         }
@@ -363,9 +371,11 @@ private fun NavGraphBuilder.mainNavGraph(
     pendingReportsLaunch: String?,
     onPendingReportsLaunchConsumed: () -> Unit,
     onOpenReportsTab: (ReportsLaunchRequest) -> Unit,
+    onOpenOrbit: (year: Int) -> Unit,
 ) {
     composable(BottomNavItem.DASHBOARD.route) {
         DashboardScreen(
+            onOpenOrbit = onOpenOrbit,
             onNavigateToReports = {
                 navController.navigate(BottomNavItem.REPORTS.route) {
                     popUpTo(BottomNavItem.DASHBOARD.route) { saveState = true }
@@ -418,6 +428,7 @@ private fun NavGraphBuilder.mainNavGraph(
                 ReportsLaunchRequest.entries.firstOrNull { it.name == name }
             },
             onPendingLaunchConsumed = onPendingReportsLaunchConsumed,
+            orbitArchive = { OrbitReportsArchive(onOpenYear = onOpenOrbit) },
         )
     }
     // Registered unconditionally, and gated by PaidProjectsNavGuard rather

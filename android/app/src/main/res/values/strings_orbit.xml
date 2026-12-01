@@ -131,4 +131,50 @@
     <!-- Title of the system share sheet. -->
     <string name="orbit_share_chooser">Share your %1$d Orbit</string>
     <string name="orbit_share_failed">Couldn’t create the image. Try again.</string>
+
+    <!-- Dashboard: the card that announces the year, until Orbit has been opened once -->
+    <!-- Set in small capitals above the title. "So far" until 31 December, "final" from 1 January. -->
+    <string name="orbit_dashboard_eyebrow_so_far">ElmTrackr Orbit · so far</string>
+    <string name="orbit_dashboard_eyebrow_final">ElmTrackr Orbit · final</string>
+    <string name="orbit_dashboard_new">New</string>
+    <string name="orbit_dashboard_ready">Your %1$d is ready</string>
+    <plurals name="orbit_dashboard_cards">
+        <item quantity="one">%d card</item>
+        <item quantity="other">%d cards</item>
+    </plurals>
+    <!-- "About": eight seconds a card, rounded up to a whole minute. -->
+    <plurals name="orbit_dashboard_minutes">
+        <item quantity="one">about %d minute</item>
+        <item quantity="other">about %d minutes</item>
+    </plurals>
+    <!-- Two short facts on one line: "11 cards · about 2 minutes", "Final · 11 cards". -->
+    <string name="orbit_dashboard_meta">%1$s · %2$s</string>
+    <string name="orbit_dashboard_play">Play</string>
+
+    <!-- Dashboard: the one-line card for the rest of the season -->
+    <string name="orbit_dashboard_replay">Replay your %1$d Orbit</string>
+    <string name="orbit_edition_so_far">So far</string>
+    <string name="orbit_edition_final">Final</string>
+    <string name="orbit_dashboard_dismiss">Dismiss</string>
+
+    <!-- Reports: the archive of Orbit years, above the month selector -->
+    <string name="orbit_archive_title">ElmTrackr Orbit</string>
+    <!-- Under the year on the large card, while the year is still being written. -->
+    <string name="orbit_archive_so_far">So far · final on 1 January</string>
+    <plurals name="orbit_archive_shifts">
+        <item quantity="one">%s shift</item>
+        <item quantity="other">%s shifts</item>
+    </plurals>
+    <!-- What the round play button on an earlier year's row does. -->
+    <string name="orbit_archive_replay_year">Replay %1$d</string>
+
+    <!-- The one notification of the year, and the channel it is sent on -->
+    <string name="notif_channel_highlights">Highlights</string>
+    <string name="notif_channel_highlights_desc">Once-a-year notes, such as when your ElmTrackr Orbit is ready</string>
+    <string name="orbit_notification_title">Your %1$d Orbit is ready</string>
+    <string name="orbit_notification_text">Your year at work, in a few cards. Tap to play.</string>
+
+    <!-- Launcher shortcut, shown in December and January -->
+    <string name="orbit_shortcut_short">Replay your year</string>
+    <string name="orbit_shortcut_long">Replay your year in Orbit</string>
 </resources>

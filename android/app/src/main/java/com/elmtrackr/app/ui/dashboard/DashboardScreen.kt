@@ -109,6 +109,9 @@ import com.elmtrackr.app.domain.PayrollCalculator
 import com.elmtrackr.app.domain.dashboard.DashboardPromo
 import com.elmtrackr.app.domain.dashboard.DashboardPromoInputs
 import com.elmtrackr.app.domain.dashboard.activeDashboardPromo
+import com.elmtrackr.app.domain.orbit.OrbitDashboardState
+import com.elmtrackr.app.ui.orbit.OrbitDashboardCard
+import com.elmtrackr.app.ui.orbit.OrbitDashboardCardUi
 import com.elmtrackr.app.domain.dashboard.LongShiftNotice
 import androidx.compose.foundation.clickable
 import com.elmtrackr.app.ui.common.appLocale
@@ -208,6 +211,8 @@ fun DashboardScreen(
     onNavigateToProjects: () -> Unit = {},
     /** Opens one shift's form in the Shifts tab — the recap's "Review or edit". */
     onOpenShift: (String) -> Unit = {},
+    /** Opens ElmTrackr Orbit for a year, from the Orbit card. */
+    onOpenOrbit: (year: Int) -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val shiftRecap by viewModel.shiftRecap.collectAsStateWithLifecycle()
@@ -217,6 +222,7 @@ fun DashboardScreen(
     val setupChecklist by viewModel.setupChecklist.collectAsStateWithLifecycle()
     val todayEarnings by viewModel.todayEarnings.collectAsStateWithLifecycle()
     val holidayPack by viewModel.holidayPackPromo.collectAsStateWithLifecycle()
+    val orbitCard by viewModel.orbitCard.collectAsStateWithLifecycle()
     // The device's calendar date, re-read on resume as the season is.
     val calendarToday = rememberDeviceToday(viewModel.calendarClock)
     // Plain remember: restoring the overlay after a tab switch stranded users
@@ -231,7 +237,11 @@ fun DashboardScreen(
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) viewModel.refreshWidgetPinState()
+            if (event == Lifecycle.Event.ON_RESUME) {
+                viewModel.refreshWidgetPinState()
+                // The date may have moved into or out of Orbit's season meanwhile.
+                viewModel.refreshOrbit()
+            }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
@@ -309,6 +319,9 @@ fun DashboardScreen(
                             holidayPackShowsFree = holidayPack?.sellsPacks == true,
                             onAddHolidayPack = viewModel::addHolidayPack,
                             onDismissHolidayPackPromo = viewModel::dismissHolidayPackPromo,
+                            orbitCard = orbitCard,
+                            onPlayOrbit = onOpenOrbit,
+                            onDismissOrbitCard = viewModel::dismissOrbitCard,
                             setupChecklist = setupChecklist,
                             onSetupNavigate = { step ->
                                 viewModel.markSetupStepVisited(step)
@@ -380,6 +393,10 @@ private fun DashboardReady(
     holidayPackShowsFree: Boolean = false,
     onAddHolidayPack: () -> Unit = {},
     onDismissHolidayPackPromo: () -> Unit = {},
+    /** ElmTrackr Orbit's card, or null for none. See `orbitDashboardCard`. */
+    orbitCard: OrbitDashboardCardUi? = null,
+    onPlayOrbit: (year: Int) -> Unit = {},
+    onDismissOrbitCard: () -> Unit = {},
     setupChecklist: SetupChecklistUiState? = null,
     onSetupNavigate: (SetupStep) -> Unit = {},
     onRequestPinWidget: () -> Unit = {},
@@ -541,6 +558,8 @@ private fun DashboardReady(
                     // checked again here so no caller can put an offer beside a
                     // running clock.
                     holidayPackPromoEligible = holidayPackPromo != null && activeShift == null,
+                    orbitState = orbitCard?.state ?: OrbitDashboardState.NONE,
+                    shiftRunning = activeShift != null,
                 ),
             )
 
@@ -553,6 +572,19 @@ private fun DashboardReady(
                     count = state.unresolvedRefundCount,
                     onDismiss = onDismissRefundReminder,
                     onReviewRefunds = onReviewRefunds,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .auroraEnter(index = 1),
+                )
+            }
+
+            // At the top, where the welcome card and the refund reminder go: it is the
+            // one thing on the dashboard that is about more than today.
+            orbitCard?.takeIf { promo == DashboardPromo.ORBIT }?.let { card ->
+                OrbitDashboardCard(
+                    card = card,
+                    onPlay = { onPlayOrbit(card.year) },
+                    onDismiss = onDismissOrbitCard,
                     modifier = Modifier
                         .fillMaxWidth()
                         .auroraEnter(index = 1),
@@ -2168,6 +2200,7 @@ internal fun DashboardReadyPreview(
     onSetRate: () -> Unit = {},
     holidayPackPromo: HolidayPackPromoUi? = null,
     holidayPackShowsFree: Boolean = false,
+    orbitCard: OrbitDashboardCardUi? = null,
 ) {
     DashboardReady(
         state = state,
@@ -2176,6 +2209,7 @@ internal fun DashboardReadyPreview(
         onSetRate = onSetRate,
         holidayPackPromo = holidayPackPromo,
         holidayPackShowsFree = holidayPackShowsFree,
+        orbitCard = orbitCard,
         onClockIn = {},
         onClockOut = {},
         onEditStartTime = { _, _ -> },

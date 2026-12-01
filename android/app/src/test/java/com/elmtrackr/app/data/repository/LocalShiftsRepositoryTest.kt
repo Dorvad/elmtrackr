@@ -413,6 +413,10 @@ class LocalShiftsRepositoryTest {
         override suspend fun getAllShiftsForUser(userId: String): List<ShiftEntity> =
             shifts.value.filter { it.userId == userId && it.deletedAt == null }
 
+        override suspend fun getCompletedShiftStartTimes(userId: String): List<Long> = shifts.value
+            .filter { it.userId == userId && it.deletedAt == null && it.endTime != null }
+            .map { it.startTime }
+
         override suspend fun getCompletedShiftsInRange(
             userId: String,
             fromEpoch: Long,

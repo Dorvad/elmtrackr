@@ -132,6 +132,19 @@ interface ShiftDao {
     )
     suspend fun getCompletedShiftsInRange(userId: String, fromEpoch: Long, toEpoch: Long): List<ShiftEntity>
 
+    /**
+     * When every completed shift started, and nothing else about it.
+     *
+     * For counting shifts per year without loading them: the Orbit archive in Reports
+     * has to know which years are worth asking about before it asks. One narrow
+     * column, read through the user index — a long history costs a list of numbers,
+     * not a list of rows.
+     */
+    @Query(
+        "SELECT startTime FROM shifts WHERE userId = :userId AND deletedAt IS NULL AND endTime IS NOT NULL",
+    )
+    suspend fun getCompletedShiftStartTimes(userId: String): List<Long>
+
     @Query(
         "SELECT EXISTS(SELECT 1 FROM shifts WHERE userId = :userId AND deletedAt IS NULL LIMIT 1)",
     )

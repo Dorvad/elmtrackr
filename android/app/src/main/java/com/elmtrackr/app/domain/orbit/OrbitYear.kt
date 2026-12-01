@@ -66,13 +66,16 @@ data class OrbitYear(
             add(OrbitCardId.PERSONA)
         }
 
-    /** What the dashboard card needs, without the cards themselves. */
+    /** What the dashboard card and the Reports archive need, without the cards themselves. */
     fun summary(): OrbitSummary = OrbitSummary(
         year = year,
         edition = edition,
         shiftCount = shiftCount,
         eligible = true,
         cardCount = cards.size,
+        cards = cards,
+        persona = persona.persona,
+        workedMinutes = bigNumber.workedMinutes,
     )
 }
 
@@ -102,7 +105,7 @@ enum class OrbitEdition { SO_FAR, FINAL }
  * Eligibility and size, for the entry points that do not draw a card.
  *
  * [cardCount] is zero when the user is not [eligible]: there is no sequence to
- * count.
+ * count, and [cards] is empty and [persona] null for the same reason.
  */
 data class OrbitSummary(
     val year: Int,
@@ -110,10 +113,29 @@ data class OrbitSummary(
     val shiftCount: Int,
     val eligible: Boolean,
     val cardCount: Int,
+    /**
+     * Which cards [cardCount] counts. An entry point promises "11 cards" and the
+     * viewer then has to show eleven, so a surface that announces the number narrows
+     * this to the cards its build draws and counts those ([drawing]).
+     */
+    val cards: List<OrbitCardId> = emptyList(),
+    /** Card 11's persona, which the Reports archive names beside the year. */
+    val persona: OrbitPersona? = null,
+    /** Card 1's total: worked minutes over every year shift. */
+    val workedMinutes: Int = 0,
 ) {
     /** `cards × 8 seconds`, rounded up to a whole minute. */
     val viewingMinutes: Int
         get() = (cardCount * OrbitThresholds.SECONDS_PER_CARD + 59) / 60
+
+    /** Rounded down, as card 1 shows it. */
+    val workedHours: Int get() = workedMinutes / 60
+
+    /** This summary counted over [drawn] only: the cards a viewer will actually show. */
+    fun drawing(drawn: Set<OrbitCardId>): OrbitSummary {
+        val shown = cards.filter { it in drawn }
+        return copy(cards = shown, cardCount = shown.size)
+    }
 }
 
 /**

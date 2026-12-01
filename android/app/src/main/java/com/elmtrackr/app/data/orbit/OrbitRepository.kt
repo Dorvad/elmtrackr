@@ -29,6 +29,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.time.Clock
+import java.time.Instant
 import java.time.LocalDate
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -58,6 +59,27 @@ interface OrbitRepository {
      * "What's new" sequence.
      */
     suspend fun summary(userId: String, year: Int): OrbitSummary
+
+    /**
+     * How many completed shifts started in each calendar year, counted in the work
+     * time zone — the figure eligibility is decided on, for every year at once.
+     *
+     * Cheap on purpose: start times only, nothing priced and no year built. It is how
+     * the Reports archive finds the years worth a [summary] without asking for one per
+     * year the user has ever worked. Years with no shifts are absent; empty when the
+     * user has no settings yet.
+     */
+    suspend fun shiftCountsByYear(userId: String): Map<Int, Int>
+
+    companion object {
+        /**
+         * How many years' results are kept: this season's and a couple from the
+         * archive. A surface that lists more years than this should not ask for all
+         * of their summaries on every visit — each one past the limit is a year
+         * priced again, and it pushes out the season's year the dashboard needs next.
+         */
+        const val CACHED_YEARS = 3
+    }
 }
 
 @Singleton
@@ -127,6 +149,16 @@ class LocalOrbitRepository @Inject constructor(
         }
     }
 
+    override suspend fun shiftCountsByYear(userId: String): Map<Int, Int> {
+        val settings = settingsRepository.getSettings(userId) ?: return emptyMap()
+        val zone = WorkTimezone.zoneFor(settings)
+        // The same rule as OrbitBuilder.yearShiftCount: a completed shift belongs to
+        // the year it started in, on the user's working calendar.
+        return shiftDao.getCompletedShiftStartTimes(userId)
+            .groupingBy { Instant.ofEpochMilli(it).atZone(zone).year }
+            .eachCount()
+    }
+
     private suspend fun load(userId: String, year: Int): CacheKey? {
         val settings = settingsRepository.getSettings(userId) ?: return null
         val zone = WorkTimezone.zoneFor(settings)
@@ -171,8 +203,7 @@ class LocalOrbitRepository @Inject constructor(
     private data class CacheKey(val userId: String, val inputs: OrbitInputs, val today: LocalDate)
 
     private companion object {
-        /** This season's year and a couple from the archive. */
-        const val CACHE_SIZE = 3
+        const val CACHE_SIZE = OrbitRepository.CACHED_YEARS
 
         /** The raise card stays out until it has been checked against real histories (row O7). */
         val OPTIONS = OrbitBuildOptions()

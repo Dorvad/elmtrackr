@@ -96,6 +96,44 @@ val OrbitGlowWarm = OrbitGlow(start = OrbitPlum, end = OrbitEmber, low = OrbitIn
 /** Every glow, for the contrast test. */
 val OrbitGlows: List<OrbitGlow> = listOf(OrbitGlowCool, OrbitGlowCoolAlt, OrbitGlowWarm)
 
+// ── Entry points ──────────────────────────────────────────────────────────────
+
+/**
+ * The sweep behind the dashboard's "your year is ready" card and the Reports
+ * archive's lead card, from the top start corner to the bottom end.
+ *
+ * Both stops hold white text at 4.5:1 or better, and 85 % white too (the cards'
+ * second lines); `OrbitColorsContrastTest` checks it.
+ */
+val OrbitPromoStops: List<Color> = listOf(AuroraVioletInk, AuroraIndigoDeep)
+
+/**
+ * The warm light in those cards' bottom end corner, painted over the sweep's second
+ * stop and never above [OrbitPromoGlowAlpha].
+ *
+ * At full strength peach cannot hold white, and a card's text is not confined to one
+ * corner: at the largest font size, or in a longer language, a line can reach it.
+ * So the light is capped at the strength at which white still clears 4.5:1 over it.
+ */
+val OrbitPromoGlow = AuroraPeach
+const val OrbitPromoGlowAlpha = 0.40f
+
+/** Titles and the play glyph on the promo sweep. */
+val OrbitPromoInk = AuroraWhite
+
+/** Second lines on the promo sweep: white at 85 %. */
+val OrbitPromoInkSoft = Color(0xD9FFFFFF)
+
+/** A chip on the promo sweep — "New", a persona's name — under [OrbitPromoInk]: white at 15 %. */
+val OrbitPromoChip = Color(0x26FFFFFF)
+
+/** The clock drawn faintly into the large card: white at 30 %. Decoration only. */
+val OrbitPromoWatermark = Color(0x4DFFFFFF)
+
+/** The white button on the promo sweep, and the text on it. */
+val OrbitPromoButtonFill = AuroraWhite
+val OrbitPromoButtonInk = AuroraNavy
+
 // ── Share image ───────────────────────────────────────────────────────────────
 
 /** The share card's body, and the text on it. Light, like a printed ticket. */

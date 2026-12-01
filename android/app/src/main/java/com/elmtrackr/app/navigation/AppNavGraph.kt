@@ -108,6 +108,11 @@ fun AppNavGraph() {
                 paidProjectsEnabled = paidProjectsEnabled,
                 pendingDeepLink = pendingDeepLink,
                 onDeepLinkConsumed = shellViewModel::consumeDeepLink,
+                // From the dashboard card and the Reports archive. No card is named,
+                // so the viewer resumes where it was left today, or starts at the top.
+                onOpenOrbit = { year ->
+                    navController.navigate(AppRoute.orbit(year)) { launchSingleTop = true }
+                },
             )
         }
         composable(
