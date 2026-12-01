@@ -10,6 +10,8 @@ import com.elmtrackr.app.domain.orbit.OrbitCardId
 import com.elmtrackr.app.domain.orbit.OrbitFixtures
 import com.elmtrackr.app.domain.orbit.OrbitFixtures.USER
 import com.elmtrackr.app.domain.orbit.OrbitFixtures.at
+import com.elmtrackr.app.domain.orbit.OrbitRaise
+import com.elmtrackr.app.domain.orbit.OrbitRateStep
 import com.elmtrackr.app.domain.orbit.OrbitYear
 import com.elmtrackr.app.fake.FakeCurrentUserProvider
 import com.elmtrackr.app.fake.FakeOrbitPreferences
@@ -41,6 +43,9 @@ class OrbitViewModelTest {
 
     private val year2026: OrbitYear = orbitYear(2026)
     private val year2025: OrbitYear = orbitYear(2025)
+
+    /** Where the share card is in the fixture year's sequence: the last card shown. */
+    private val personaIndex: Int = year2026.cards.filter { it in ORBIT_DRAWN_CARDS }.lastIndex
 
     private val users = FakeCurrentUserProvider(USER)
     private val settings = FakeSettingsRepository().apply { setSettings(OrbitFixtures.settings()) }
@@ -84,13 +89,20 @@ class OrbitViewModelTest {
 
     @Test
     fun `only the cards this build can draw are in the sequence`() {
-        // The fixture year qualifies for more than the four cards of this row.
-        assertTrue(year2026.cards.size > 4)
+        // The fixture year has a raise, the one card this build has no drawing for.
+        assertTrue(OrbitCardId.RAISE in year2026.cards)
 
         val cards = viewModel().ready().cards
 
         assertEquals(
-            listOf(OrbitCardId.BIG_NUMBER, OrbitCardId.WORK_CLOCK, OrbitCardId.STREAKS, OrbitCardId.PERSONA),
+            listOf(
+                OrbitCardId.BIG_NUMBER,
+                OrbitCardId.WORK_CLOCK,
+                OrbitCardId.PAY_LADDER,
+                OrbitCardId.STREAKS,
+                OrbitCardId.FAVOURITE_CLOCK,
+                OrbitCardId.PERSONA,
+            ),
             cards,
         )
         assertTrue(ORBIT_DRAWN_CARDS.containsAll(cards))
@@ -245,12 +257,12 @@ class OrbitViewModelTest {
     @Test
     fun `pay is hidden by default`() {
         assertTrue(viewModel().ready().hidePay)
-        assertTrue(viewModel(start = 3).ready().hidePay)
+        assertTrue(viewModel(start = personaIndex).ready().hidePay)
     }
 
     @Test
     fun `pay is hidden again every time the share card comes up`() {
-        val vm = viewModel(start = 3)
+        val vm = viewModel(start = personaIndex)
         assertEquals(OrbitCardId.PERSONA, vm.ready().card)
 
         vm.setHidePay(false)
@@ -265,15 +277,15 @@ class OrbitViewModelTest {
         // …and round again by Replay.
         vm.setHidePay(false)
         vm.replay()
-        repeat(3) { vm.next() }
+        repeat(personaIndex) { vm.next() }
         assertEquals(OrbitCardId.PERSONA, vm.ready().card)
         assertTrue(vm.ready().hidePay)
     }
 
     @Test
     fun `the choice is not remembered between viewings`() {
-        viewModel(start = 3).setHidePay(false)
-        assertTrue(viewModel(start = 3).ready().hidePay)
+        viewModel(start = personaIndex).setHidePay(false)
+        assertTrue(viewModel(start = personaIndex).ready().hidePay)
     }
 
     // ── Closing ───────────────────────────────────────────────────────────────
@@ -340,12 +352,28 @@ class OrbitViewModelTest {
     private fun orbitYear(year: Int): OrbitYear = OrbitBuilder.build(
         OrbitFixtures.inputs(
             // Long weekday shifts: enough overtime for the pay ladder, so the year
-            // has cards beyond the four this row draws.
+            // has more than the four cards every year has.
             shifts = OrbitFixtures.weekdayShifts(40, firstDate = "$year-03-01", minutes = 600),
             year = year,
         ),
         today = LocalDate.of(2026, 12, 10),
-    )!!
+    )!!.copy(
+        // And a raise, set by hand: the card this build cannot draw, which the viewer
+        // has to leave out of the sequence.
+        raise = OrbitRaise(
+            profileId = "job-il",
+            profileName = "Café",
+            date = LocalDate.of(year, 3, 15),
+            oldRate = 50.0,
+            newRate = 55.0,
+            currencyCode = "ILS",
+            valueSince = 900.0,
+            steps = listOf(
+                OrbitRateStep(LocalDate.of(year, 3, 1), 50.0),
+                OrbitRateStep(LocalDate.of(year, 3, 15), 55.0),
+            ),
+        ),
+    )
 
     private class Flag(override var enabled: Boolean) : OrbitFeatureFlag()
 
