@@ -8,4 +8,5 @@ interface AppLockPreferencesStore {
     val preferences: Flow<AppPreferenceValues>
     suspend fun setAppLockEnabled(enabled: Boolean)
     suspend fun setReduceMotion(enabled: Boolean)
+    suspend fun setSeasonalTouches(enabled: Boolean)
 }

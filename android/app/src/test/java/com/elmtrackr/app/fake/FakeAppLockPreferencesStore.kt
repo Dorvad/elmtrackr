@@ -21,4 +21,8 @@ class FakeAppLockPreferencesStore(
     override suspend fun setReduceMotion(enabled: Boolean) {
         state.value = state.value.copy(reduceMotionEnabled = enabled)
     }
+
+    override suspend fun setSeasonalTouches(enabled: Boolean) {
+        state.value = state.value.copy(seasonalTouchesEnabled = enabled)
+    }
 }

@@ -22,8 +22,10 @@ import androidx.compose.ui.platform.LocalConfiguration
 import com.elmtrackr.app.data.local.preferences.AppPreferenceValues
 import com.elmtrackr.app.data.local.preferences.AppPreferencesRepository
 import com.elmtrackr.app.data.sync.SyncTrigger
+import com.elmtrackr.app.di.CalendarClock
 import com.elmtrackr.app.di.entrypoint.AppEntryPoints
 import com.elmtrackr.app.domain.repository.AuthRepository
+import com.elmtrackr.app.domain.seasonal.SeasonalTheme
 import com.elmtrackr.app.billing.ClockFacePackBillingCoordinator
 import com.elmtrackr.app.navigation.AppNavGraph
 import com.elmtrackr.app.navigation.DeepLinkRouter
@@ -36,6 +38,9 @@ import com.elmtrackr.app.security.AppLockController
 import com.elmtrackr.app.security.BiometricCapability
 import com.elmtrackr.app.ui.security.AppLockGate
 import com.elmtrackr.app.ui.design.LocalReduceMotion
+import com.elmtrackr.app.ui.seasonal.LocalSeason
+import com.elmtrackr.app.ui.seasonal.LocalSeasonInProgress
+import com.elmtrackr.app.ui.seasonal.rememberDeviceToday
 import com.elmtrackr.app.ui.theme.ElmTrackrTheme
 import com.elmtrackr.app.update.InAppUpdateHost
 import com.elmtrackr.app.update.InAppUpdateManager
@@ -45,6 +50,7 @@ import dagger.Lazy
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
+import java.time.Clock
 import javax.inject.Inject
 
 // AppCompatActivity (a FragmentActivity subclass, so BiometricPrompt keeps
@@ -59,6 +65,7 @@ class MainActivity : AppCompatActivity() {
     @Inject lateinit var deepLinkRouter: DeepLinkRouter
     @Inject lateinit var reviewPromptCoordinator: ReviewPromptCoordinator
     @Inject lateinit var packBillingCoordinator: ClockFacePackBillingCoordinator
+    @Inject @CalendarClock lateinit var calendarClock: Clock
 
     val notificationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission(),
@@ -127,8 +134,23 @@ class MainActivity : AppCompatActivity() {
                 )
                 onDispose {}
             }
+            // Re-read on every resume, so the season ends at midnight on its last day
+            // without a restart. The switch is read from the stored value rather than
+            // the defaults standing in for it: "not loaded yet" must not draw a frame
+            // of snow for a user who turned the touches off.
+            val today = rememberDeviceToday(calendarClock)
+            val seasonInProgress = SeasonalTheme.seasonInProgress(today, BuildConfig.SEASONAL_ENABLED)
+            val season = SeasonalTheme.activeSeason(
+                today = today,
+                enabledByUser = storedPreferences?.seasonalTouchesEnabled == true,
+                enabledByBuild = BuildConfig.SEASONAL_ENABLED,
+            )
             ElmTrackrTheme(darkTheme = darkTheme) {
-                CompositionLocalProvider(LocalReduceMotion provides preferences.reduceMotionEnabled) {
+                CompositionLocalProvider(
+                    LocalReduceMotion provides preferences.reduceMotionEnabled,
+                    LocalSeason provides season,
+                    LocalSeasonInProgress provides seasonInProgress,
+                ) {
                     AppLockGate(
                         activity = this,
                         lockEnabled = storedPreferences?.appLockEnabled,
