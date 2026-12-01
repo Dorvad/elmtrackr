@@ -55,6 +55,7 @@ import com.elmtrackr.app.ui.settings.ClockFacePacks
 import com.elmtrackr.app.ui.whatsnew.WhatsNewDetails
 import com.elmtrackr.app.ui.whatsnew.WhatsNewSession
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.onStart
@@ -408,13 +409,15 @@ class DashboardViewModel @Inject constructor(
     // ── "What's new" ──────────────────────────────────────────────────────────
 
     /**
-     * Whether this dashboard was reached by a launch that was for an action.
+     * Whether this visit to the app began with, or was joined by, a launch that was
+     * for an action.
      *
-     * Read from [WhatsNewSession] and kept for as long as this view model lives:
-     * someone who opened the app from a shortcut is still doing what they came to do
-     * well after the dashboard first composed, so the answer must not lapse just
-     * because the hand-over has been cleared. A later launch into a fresh activity
-     * gets a fresh view model and a fresh answer.
+     * Taken over from [WhatsNewSession] and kept until the app next leaves the
+     * foreground. Someone who opened the app from a shortcut is still doing what
+     * they came to do well after the dashboard first composed, so the answer must
+     * not lapse just because the hand-over has been cleared; and it must lapse when
+     * they leave, because coming back from the icon usually resumes this same view
+     * model rather than creating another.
      */
     private val launchedForAction = MutableStateFlow(false)
 
@@ -949,10 +952,17 @@ class DashboardViewModel @Inject constructor(
     init {
         whatsNewSession?.let { session ->
             viewModelScope.launch {
+                // The visit an action began ends when the app leaves the foreground.
+                // drop(1): the count as it stands is not a departure.
+                session.visit.drop(1).collect { launchedForAction.value = false }
+            }
+            viewModelScope.launch {
                 // Taken over from the activity and cleared there: see launchedForAction.
                 // Collected rather than read once, so an action that arrives while
                 // this dashboard is alive — a notification tapped with the app in
-                // the background — counts as well.
+                // the background — counts as well. Launched after the collector
+                // above, so that a departure and a new action are applied in the
+                // order they happened.
                 session.launchedForAction.collect { forAction ->
                     if (forAction) {
                         launchedForAction.value = true

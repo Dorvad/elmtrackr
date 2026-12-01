@@ -322,7 +322,7 @@ class DashboardWhatsNewTest {
     }
 
     @Test
-    fun `it waits when the app was opened for an action, for as long as that dashboard lives`() = runTest {
+    fun `it waits when the app was opened for an action, for the whole of that visit`() = runTest {
         settings.setSettings(existingUser())
         session.onLaunch(forAction = true, fresh = true)
         val vm = buildVm()
@@ -338,8 +338,44 @@ class DashboardWhatsNewTest {
         job.cancel()
     }
 
+    /**
+     * Back on the main screen sends the task to the background without finishing the
+     * activity (Android 12 and later), so the icon resumes the same dashboard.
+     */
     @Test
-    fun `the next ordinary launch shows it`() = runTest {
+    fun `leaving the app ends the visit, and coming back from the icon shows it`() = runTest {
+        settings.setSettings(existingUser())
+        session.onLaunch(forAction = true, fresh = true)
+        val vm = buildVm()
+        val job = open(vm)
+        assertTrue(vm.cards().isEmpty())
+
+        session.onBackgrounded()
+        advanceUntilIdle()
+
+        assertEquals(listOf(SEASONAL_THEME, HOLIDAY_PACK, ORBIT), vm.cards())
+        job.cancel()
+    }
+
+    @Test
+    fun `leaving and coming back through another action keeps it waiting`() = runTest {
+        settings.setSettings(existingUser())
+        session.onLaunch(forAction = true, fresh = true)
+        val vm = buildVm()
+        val job = open(vm)
+
+        // Home, then the widget: onStop, then onNewIntent, in that order.
+        session.onBackgrounded()
+        session.onLaunch(forAction = true, fresh = false)
+        advanceUntilIdle()
+
+        assertTrue(vm.cards().isEmpty())
+        assertNull(discovery.whatsNewSeenRelease)
+        job.cancel()
+    }
+
+    @Test
+    fun `a new activity started from the icon shows it`() = runTest {
         settings.setSettings(existingUser())
         session.onLaunch(forAction = true, fresh = true)
         val first = buildVm()

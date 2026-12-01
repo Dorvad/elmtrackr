@@ -7,8 +7,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The two things the activity and the dashboard tell each other about the "What's
- * new" sequence, and the two small rules for moving between its cards.
+ * What the activity and the dashboard tell each other about the "What's new"
+ * sequence, and the two small rules for moving between its cards.
  */
 class WhatsNewSessionTest {
 
@@ -54,6 +54,20 @@ class WhatsNewSessionTest {
 
         session.onLaunch(forAction = true, fresh = false)
 
+        assertTrue(session.launchedForAction.value)
+    }
+
+    @Test
+    fun `each time the app leaves the foreground is a new visit`() {
+        val before = session.visit.value
+
+        session.onBackgrounded()
+        session.onBackgrounded()
+
+        assertEquals(before + 2, session.visit.value)
+        // Leaving does not touch a hand-over nobody has read yet.
+        session.onLaunch(forAction = true, fresh = false)
+        session.onBackgrounded()
         assertTrue(session.launchedForAction.value)
     }
 

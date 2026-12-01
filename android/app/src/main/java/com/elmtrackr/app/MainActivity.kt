@@ -205,6 +205,9 @@ class MainActivity : AppCompatActivity() {
         super.onStop()
         if (!isChangingConfigurations) {
             AppLockController.lock()
+            // Whatever this visit was opened for is over. Coming back without a new
+            // action is the ordinary launch the "What's new" sequence waits for.
+            whatsNewSession.onBackgrounded()
         }
     }
 
