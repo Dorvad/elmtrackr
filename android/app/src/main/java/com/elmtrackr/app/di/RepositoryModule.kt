@@ -11,6 +11,8 @@ import com.elmtrackr.app.data.repository.LocalReportsRepository
 import com.elmtrackr.app.data.repository.LocalSettingsRepository
 import com.elmtrackr.app.data.clockfaces.ClockFaceUsageRecorder
 import com.elmtrackr.app.data.clockfaces.RoomClockFaceUsageRecorder
+import com.elmtrackr.app.data.orbit.LocalOrbitRepository
+import com.elmtrackr.app.data.orbit.OrbitRepository
 import com.elmtrackr.app.data.repository.LocalShiftsRepository
 import com.elmtrackr.app.data.repository.LocalTasksRepository
 import com.elmtrackr.app.data.auth.CredentialManagerGoogleSignInClient
@@ -57,6 +59,10 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindReportsRepository(impl: LocalReportsRepository): ReportsRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindOrbitRepository(impl: LocalOrbitRepository): OrbitRepository
 
     @Binds
     @Singleton
