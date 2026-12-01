@@ -1,14 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  ElmTrackr Orbit, the year in review (release 1.4.0). English only for now: Hebrew,
-  Arabic and Russian are written per language in the localisation row (O9), which also
-  removes the tools:ignore below. Until then a device in those languages shows these
-  in English.
+  ElmTrackr Orbit, the year in review (release 1.4.0). Hebrew, Arabic and Russian
+  are written per language, not word for word, in the files of the same name.
 
   Every count is a plural: Hebrew has a dual, and Arabic and Russian have several
   plural forms, so a plain "%d hours" would be wrong in three of the four languages.
 -->
-<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+<resources>
 
     <!-- Viewer chrome -->
     <string name="orbit_header">ElmTrackr Orbit · %1$d</string>

@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  December release (1.4.0), in Russian. A first pass, pending native review;
+  conventions as in docs/russian-localization.md.
+
+  The season is named by the month and by winter, never by a holiday: the pack the
+  English calls "Holiday" is the winter pack here. The clock captions the English
+  sets in capitals are in sentence case, like the other captions in this folder.
+-->
+<resources>
+    <!-- Seasonal touches: the switch on Settings › Appearance & clock, shown through December -->
+    <string name="settings_seasonal_touches">Сезонные штрихи</string>
+    <string name="settings_seasonal_touches_desc">Снег, огоньки и зимняя веточка — весь декабрь</string>
+
+    <!-- Holiday clock face pack: the group as the store and the picker name it -->
+    <string name="clock_group_holiday">Зима</string>
+    <string name="clock_group_holiday_desc">Немного декабря на циферблате</string>
+
+    <!-- Holiday faces: the one-line description under each face in the picker -->
+    <string name="settings_face_snowfall">Снег, который ложится в течение дня</string>
+    <string name="settings_face_lights">Гирлянда, которая загорается лампочка за лампочкой</string>
+    <string name="settings_face_evergreen">Дерево, на котором каждый час появляется украшение</string>
+    <string name="settings_face_ribbon">Лента, которая обвивает циферблат</string>
+
+    <!-- Holiday clock card captions: running / clocked out -->
+    <string name="dashboard_clock_snow_falling">Идёт снег</string>
+    <string name="dashboard_clock_still_night">Тихая ночь</string>
+    <string name="dashboard_clock_lights_on">Огни горят</string>
+    <string name="dashboard_clock_lights_off">Огни погашены</string>
+    <string name="dashboard_clock_decorating">Украшаем</string>
+    <string name="dashboard_clock_bare_branches">Голые ветки</string>
+    <!-- Evergreen, clocked out with ornaments already on the tree. -->
+    <string name="dashboard_clock_decorated_so_far">Уже украшено</string>
+    <string name="dashboard_clock_wrapping">Упаковываем</string>
+    <string name="dashboard_clock_ready_to_wrap">Готово к упаковке</string>
+
+    <!-- Holiday pack in the face store: the featured card shown through December -->
+    <string name="settings_pack_free">Бесплатно</string>
+    <string name="settings_pack_featured_note">4 циферблата · бесплатно для всех · ваши навсегда</string>
+    <string name="settings_pack_add_named">Добавить набор «%1$s»</string>
+
+    <!-- Holiday pack nudge on the dashboard -->
+    <string name="dashboard_holiday_pack_title">Зимний набор</string>
+    <string name="dashboard_holiday_pack_body">Четыре декабрьских циферблата — в подарок</string>
+    <string name="dashboard_holiday_pack_add">Добавить</string>
+    <string name="dashboard_holiday_pack_added">Зимний набор добавлен. Выберите циферблат в «Оформлении».</string>
+    <string name="dashboard_holiday_pack_failed">Не удалось добавить набор. Попробуйте ещё раз в «Циферблатах».</string>
+    <string name="dashboard_holiday_pack_dismiss">Скрыть предложение зимнего набора</string>
+
+    <!-- "What's new": the one-time sequence shown to existing users after the update -->
+    <string name="whats_new_skip">Пропустить</string>
+    <string name="whats_new_next">Далее</string>
+    <string name="whats_new_close">Закрыть</string>
+    <!-- Read by screen readers in place of the progress bar. -->
+    <string name="whats_new_step">Шаг %1$d из %2$d</string>
+
+    <!-- Card 1: the December look -->
+    <string name="whats_new_theme_title">Декабрь, ненавязчиво</string>
+    <string name="whats_new_theme_body">Снег, гирлянда и зимняя веточка — на весь месяц. Не ваше? Отключите их в «Оформлении».</string>
+
+    <!-- Card 2: the Holiday pack -->
+    <string name="whats_new_pack_title">Дарим зимний набор</string>
+    <string name="whats_new_pack_body">«Снегопад», «Огоньки», «Хвоя» и «Лента». Четыре новых циферблата — бесплатно для всех, навсегда.</string>
+    <string name="whats_new_pack_add">Добавить зимний набор</string>
+    <string name="whats_new_pack_not_now">Не сейчас</string>
+    <string name="whats_new_pack_added">Добавлено к вашим циферблатам</string>
+    <string name="whats_new_pack_failed">Не удалось добавить набор. Попробуйте ещё раз в «Циферблатах».</string>
+
+    <!-- Card 3: ElmTrackr Orbit. %1$d in the eyebrow is the year. -->
+    <string name="whats_new_orbit_eyebrow">Новинка · ваш %1$d год</string>
+    <string name="whats_new_orbit_title">ElmTrackr Orbit</string>
+    <string name="whats_new_orbit_body">Один оборот вокруг Солнца — в ваших сменах: часы, привычки и яркие моменты. Считается на телефоне, видно только вам.</string>
+    <string name="whats_new_orbit_open">Открыть мой Orbit</string>
+    <string name="whats_new_orbit_later">Позже. Он подождёт на «Главной»</string>
+    <string name="whats_new_orbit_art_desc">Год, нарисованный как один оборот вокруг Солнца</string>
+</resources>

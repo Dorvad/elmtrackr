@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  December release (1.4.0). English only for now: Hebrew, Arabic and Russian are
-  written per language in the localisation row (DEC-6), which also removes the
-  tools:ignore below. Until then a device in those languages shows these in English.
+  December release (1.4.0). Hebrew, Arabic and Russian are written per language, not
+  word for word, in the files of the same name: they name the season by the month
+  and by winter, and the pack this file calls "Holiday" is the winter pack there.
 -->
-<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+<resources>
     <!-- Seasonal touches: the switch on Settings › Appearance & clock, shown through December -->
     <string name="settings_seasonal_touches">Seasonal touches</string>
     <string name="settings_seasonal_touches_desc">Snow, lights and a holly sprig through December</string>
@@ -26,8 +26,7 @@
     <string name="dashboard_clock_lights_off">LIGHTS OFF</string>
     <string name="dashboard_clock_decorating">DECORATING</string>
     <string name="dashboard_clock_bare_branches">BARE BRANCHES</string>
-    <!-- Evergreen, clocked out with ornaments already on the tree. Working wording:
-         to be confirmed with the other captions in the localisation row. -->
+    <!-- Evergreen, clocked out with ornaments already on the tree. -->
     <string name="dashboard_clock_decorated_so_far">DECORATED SO FAR</string>
     <string name="dashboard_clock_wrapping">WRAPPING</string>
     <string name="dashboard_clock_ready_to_wrap">READY TO WRAP</string>

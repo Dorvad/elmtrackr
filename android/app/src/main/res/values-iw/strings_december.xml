@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  December release (1.4.0), in Hebrew. A first pass, pending native review.
+
+  The season is named by the month and by winter, never by a holiday: the pack the
+  English calls "Holiday" is the winter pack here, and the sprig is a winter sprig.
+  The clock captions the English sets in capitals are plain text: Hebrew has no case.
+-->
+<resources>
+    <!-- Seasonal touches: the switch on Settings › Appearance & clock, shown through December -->
+    <string name="settings_seasonal_touches">נגיעות עונתיות</string>
+    <string name="settings_seasonal_touches_desc">שלג, אורות וענף חורפי לאורך דצמבר</string>
+
+    <!-- Holiday clock face pack: the group as the store and the picker name it -->
+    <string name="clock_group_holiday">חורף</string>
+    <string name="clock_group_holiday_desc">קצת דצמבר על השעון</string>
+
+    <!-- Holiday faces: the one-line description under each face in the picker -->
+    <string name="settings_face_snowfall">שלג שנערם ככל שהיום מתקדם</string>
+    <string name="settings_face_lights">שרשרת אורות שנדלקת נורה אחר נורה</string>
+    <string name="settings_face_evergreen">עץ שמקבל קישוט בכל שעה</string>
+    <string name="settings_face_ribbon">סרט שנכרך סביב השעון</string>
+
+    <!-- Holiday clock card captions: running / clocked out -->
+    <string name="dashboard_clock_snow_falling">יורד שלג</string>
+    <string name="dashboard_clock_still_night">לילה שקט</string>
+    <string name="dashboard_clock_lights_on">האורות דולקים</string>
+    <string name="dashboard_clock_lights_off">האורות כבויים</string>
+    <string name="dashboard_clock_decorating">מקשטים</string>
+    <string name="dashboard_clock_bare_branches">ענפים חשופים</string>
+    <!-- Evergreen, clocked out with ornaments already on the tree. -->
+    <string name="dashboard_clock_decorated_so_far">קושט עד כה</string>
+    <string name="dashboard_clock_wrapping">עוטפים</string>
+    <string name="dashboard_clock_ready_to_wrap">מוכן לעטיפה</string>
+
+    <!-- Holiday pack in the face store: the featured card shown through December -->
+    <string name="settings_pack_free">חינם</string>
+    <string name="settings_pack_featured_note">‏4 עיצובים · חינם לכולם · שלך לתמיד</string>
+    <string name="settings_pack_add_named">הוספת חבילת %1$s</string>
+
+    <!-- Holiday pack nudge on the dashboard -->
+    <string name="dashboard_holiday_pack_title">חבילת החורף</string>
+    <string name="dashboard_holiday_pack_body">ארבעה עיצובי דצמבר, עלינו</string>
+    <string name="dashboard_holiday_pack_add">הוספה</string>
+    <string name="dashboard_holiday_pack_added">חבילת החורף נוספה. בוחרים עיצוב במראה ושעון.</string>
+    <string name="dashboard_holiday_pack_failed">לא הצלחנו להוסיף את החבילה. נסו שוב ממסך העיצובים.</string>
+    <string name="dashboard_holiday_pack_dismiss">סגירת ההצעה לחבילת החורף</string>
+
+    <!-- "What's new": the one-time sequence shown to existing users after the update -->
+    <string name="whats_new_skip">דילוג</string>
+    <string name="whats_new_next">הבא</string>
+    <string name="whats_new_close">סגירה</string>
+    <!-- Read by screen readers in place of the progress bar. -->
+    <string name="whats_new_step">שלב %1$d מתוך %2$d</string>
+
+    <!-- Card 1: the December look -->
+    <string name="whats_new_theme_title">דצמבר, בנגיעה קלה</string>
+    <string name="whats_new_theme_body">שלג, שרשרת אורות וענף חורפי, כאן לחודש אחד. לא בשבילך? אפשר לכבות אותם במראה ושעון.</string>
+
+    <!-- Card 2: the Holiday pack -->
+    <string name="whats_new_pack_title">חבילת חורף, עלינו</string>
+    <string name="whats_new_pack_body">שלג, אורות, ירוק־עד וסרט. ארבעה עיצובי שעון חדשים, חינם לכולם ושלך לתמיד.</string>
+    <string name="whats_new_pack_add">הוספת חבילת החורף</string>
+    <string name="whats_new_pack_not_now">לא עכשיו</string>
+    <string name="whats_new_pack_added">נוספה לעיצובים שלך</string>
+    <string name="whats_new_pack_failed">לא הצלחנו להוסיף את החבילה. נסו שוב ממסך העיצובים.</string>
+
+    <!-- Card 3: ElmTrackr Orbit. %1$d in the eyebrow is the year. -->
+    <string name="whats_new_orbit_eyebrow">חדש · שנת %1$d שלך</string>
+    <string name="whats_new_orbit_title">‏ElmTrackr Orbit</string>
+    <string name="whats_new_orbit_body">הקפה אחת סביב השמש, דרך המשמרות שלך: השעות, ההרגלים ורגעי השיא. הכול מחושב בטלפון שלך, לעיניך בלבד.</string>
+    <string name="whats_new_orbit_open">פתיחת ה־Orbit שלי</string>
+    <string name="whats_new_orbit_later">אחר כך. הוא מחכה במסך הבית</string>
+    <string name="whats_new_orbit_art_desc">שנה שמצוירת כהקפה אחת סביב השמש</string>
+</resources>

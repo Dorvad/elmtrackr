@@ -104,6 +104,12 @@
     <string name="clock_style_ember">Уголёк</string>
     <string name="clock_style_droplet">Капелька</string>
     <string name="clock_style_spark">Искорка</string>
+
+    <!-- Holiday pack face names -->
+    <string name="clock_style_snowfall">Снегопад</string>
+    <string name="clock_style_lights">Огоньки</string>
+    <string name="clock_style_evergreen">Хвоя</string>
+    <string name="clock_style_ribbon">Лента</string>
     <string name="refund_provider_taxi">Такси</string>
     <string name="refund_provider_other">Другое</string>
     <string name="a11y_colour_swatch">Цвет %1$d из %2$d</string>

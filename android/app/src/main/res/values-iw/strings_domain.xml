@@ -104,6 +104,12 @@
     <string name="clock_style_ember">גחל</string>
     <string name="clock_style_droplet">טיפה</string>
     <string name="clock_style_spark">ניצוץ</string>
+
+    <!-- Holiday pack face names -->
+    <string name="clock_style_snowfall">שלג</string>
+    <string name="clock_style_lights">אורות</string>
+    <string name="clock_style_evergreen">ירוק־עד</string>
+    <string name="clock_style_ribbon">סרט</string>
     <string name="refund_provider_taxi">מונית</string>
     <string name="refund_provider_other">אחר</string>
     <string name="a11y_colour_swatch">צבע %1$d מתוך %2$d</string>

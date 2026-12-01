@@ -1,0 +1,478 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ElmTrackr Orbit, the year in review (release 1.4.0), in Arabic. A first pass,
+  pending native review; conventions as in docs/arabic-localization.md.
+
+  Written for Arabic, not word for word. "ElmTrackr Orbit" and "Orbit" stay in
+  Latin letters, as the app's own name does, behind a RIGHT-TO-LEFT MARK.
+
+  Every count is a plural with all six categories: zero is phrased as a sentence
+  of its own, one and two spell the number out, few takes the plural and many
+  and other the singular.
+-->
+<resources>
+
+    <!-- Viewer chrome -->
+    <string name="orbit_header">‏ElmTrackr Orbit · %1$d</string>
+    <!-- Until 31 December the year is still being written, and the header says so. -->
+    <string name="orbit_header_so_far">‏ElmTrackr Orbit · %1$d · حتى الآن</string>
+    <string name="orbit_close">إغلاق</string>
+    <string name="orbit_previous">البطاقة السابقة</string>
+    <string name="orbit_next">البطاقة التالية</string>
+    <!-- Read by screen readers in place of the progress bar. -->
+    <string name="orbit_progress">البطاقة %1$d من %2$d</string>
+    <string name="orbit_loading">جارٍ حساب عامك…</string>
+    <!-- Ends every card that shows money. -->
+    <string name="orbit_money_disclaimer">تقدير مبني على قواعد أجرك. ليس قسيمة راتب.</string>
+
+    <!-- Card 1: the big number -->
+    <string name="orbit_big_number_eyebrow">عامك في العمل</string>
+    <!-- Under the big figure, which is the count: "1,348 / hours on the clock". -->
+    <plurals name="orbit_big_number_unit">
+        <item quantity="zero">ساعة عمل</item>
+        <item quantity="one">ساعة عمل</item>
+        <item quantity="two">ساعتا عمل</item>
+        <item quantity="few">ساعات عمل</item>
+        <item quantity="many">ساعة عمل</item>
+        <item quantity="other">ساعة عمل</item>
+    </plurals>
+    <plurals name="orbit_big_number_shifts">
+        <item quantity="zero">دون أي مناوبة</item>
+        <item quantity="one">على مدى مناوبة واحدة</item>
+        <item quantity="two">على مدى مناوبتين</item>
+        <item quantity="few">على مدى %1$d مناوبات</item>
+        <item quantity="many">على مدى %1$d مناوبة</item>
+        <item quantity="other">على مدى %1$d مناوبة</item>
+    </plurals>
+    <!-- "About": 12 hours is a round figure for the flight, not a timetable. -->
+    <plurals name="orbit_comparison_flights">
+        <item quantity="zero">هذا أقل من رحلة جوية واحدة من تل أبيب إلى نيويورك.</item>
+        <item quantity="one">هذا يعادل تقريبًا رحلة جوية واحدة من تل أبيب إلى نيويورك.</item>
+        <item quantity="two">هذا يعادل تقريبًا رحلتين جويتين من تل أبيب إلى نيويورك.</item>
+        <item quantity="few">هذا يعادل تقريبًا %1$d رحلات جوية من تل أبيب إلى نيويورك.</item>
+        <item quantity="many">هذا يعادل تقريبًا %1$d رحلة جوية من تل أبيب إلى نيويورك.</item>
+        <item quantity="other">هذا يعادل تقريبًا %1$d رحلة جوية من تل أبيب إلى نيويورك.</item>
+    </plurals>
+    <plurals name="orbit_comparison_tv">
+        <item quantity="zero">هذا أقل من موسم كامل واحد من مسلسل درامي.</item>
+        <item quantity="one">هذا يعادل تقريبًا موسمًا كاملًا واحدًا من مسلسل درامي.</item>
+        <item quantity="two">هذا يعادل تقريبًا موسمين كاملين من مسلسل درامي.</item>
+        <item quantity="few">هذا يعادل تقريبًا %1$d مواسم كاملة من مسلسل درامي.</item>
+        <item quantity="many">هذا يعادل تقريبًا %1$d موسمًا كاملًا من مسلسل درامي.</item>
+        <item quantity="other">هذا يعادل تقريبًا %1$d موسم كامل من مسلسل درامي.</item>
+    </plurals>
+    <plurals name="orbit_comparison_films">
+        <item quantity="zero">هذا أقل من فيلم روائي طويل واحد.</item>
+        <item quantity="one">هذا يعادل تقريبًا فيلمًا روائيًا طويلًا واحدًا.</item>
+        <item quantity="two">هذا يعادل تقريبًا فيلمين روائيين طويلين.</item>
+        <item quantity="few">هذا يعادل تقريبًا %1$d أفلام روائية طويلة.</item>
+        <item quantity="many">هذا يعادل تقريبًا %1$d فيلمًا روائيًا طويلًا.</item>
+        <item quantity="other">هذا يعادل تقريبًا %1$d فيلم روائي طويل.</item>
+    </plurals>
+
+    <!-- Card 2: the work clock -->
+    <string name="orbit_work_clock_eyebrow">ساعة دوامك</string>
+    <string name="orbit_work_clock_headline">موعد حضورك المعتاد: %1$s.</string>
+    <string name="orbit_work_clock_sub">النقطة الوسطى لكل تسجيلات حضورك هذا العام.</string>
+    <string name="orbit_work_clock_footer">معظم مناوباتك بدأت بين %1$s و%2$s.</string>
+    <!-- The heatmap's text alternative: the weekday and the hour it is busiest at. -->
+    <string name="orbit_heatmap_description">أسبوعك ساعةً بساعة. الأكثر ازدحامًا: %1$s قرابة %2$s.</string>
+
+    <!-- Card 7: streaks and breaks -->
+    <string name="orbit_streaks_eyebrow">أيام متتالية وانقطاعات</string>
+    <plurals name="orbit_streaks_headline">
+        <item quantity="zero">لا أيام متتالية.</item>
+        <item quantity="one">يوم واحد على التوالي.</item>
+        <item quantity="two">يومان على التوالي.</item>
+        <item quantity="few">%1$d أيام على التوالي.</item>
+        <item quantity="many">%1$d يومًا على التوالي.</item>
+        <item quantity="other">%1$d يوم على التوالي.</item>
+    </plurals>
+    <string name="orbit_streaks_sub">أطول سلسلة لك، من %1$s إلى %2$s.</string>
+    <!-- The headline when the longest run is a single day. -->
+    <string name="orbit_streaks_headline_month">أكثر شهورك ازدحامًا كان %1$s.</string>
+    <string name="orbit_streaks_busiest">%1$s كان أكثر شهورك ازدحامًا.</string>
+    <!-- A run longer than the card has room to show day by day: "+9". -->
+    <string name="orbit_streaks_more_days">+%1$d</string>
+    <plurals name="orbit_streaks_break">
+        <item quantity="zero">لا انقطاع يُذكر في %2$s.</item>
+        <item quantity="one">أطول انقطاع: يوم واحد في %2$s.</item>
+        <item quantity="two">أطول انقطاع: يومان في %2$s.</item>
+        <item quantity="few">أطول انقطاع: %1$d أيام في %2$s.</item>
+        <item quantity="many">أطول انقطاع: %1$d يومًا في %2$s.</item>
+        <item quantity="other">أطول انقطاع: %1$d يوم في %2$s.</item>
+    </plurals>
+    <!-- One month of the chart's text alternative: "August: 142 hours". -->
+    <plurals name="orbit_month_hours">
+        <item quantity="zero">%2$s: لا ساعات</item>
+        <item quantity="one">%2$s: ساعة واحدة</item>
+        <item quantity="two">%2$s: ساعتان</item>
+        <item quantity="few">%2$s: %1$d ساعات</item>
+        <item quantity="many">%2$s: %1$d ساعة</item>
+        <item quantity="other">%2$s: %1$d ساعة</item>
+    </plurals>
+
+    <!-- Card 11: persona and share -->
+    <string name="orbit_persona_eyebrow">شخصيتك لعام %1$d</string>
+    <string name="orbit_persona_juggler">متعدّد الأعمال</string>
+    <string name="orbit_persona_night_owl">طائر الليل</string>
+    <string name="orbit_persona_weekend_warrior">فارس نهاية الأسبوع</string>
+    <string name="orbit_persona_overtime_climber">صاعد السلّم</string>
+    <string name="orbit_persona_early_bird">طائر الصباح</string>
+    <string name="orbit_persona_metronome">ضابط الإيقاع</string>
+    <string name="orbit_persona_steady_hand">يد ثابتة</string>
+    <plurals name="orbit_persona_juggler_desc">
+        <item quantity="zero">لا أعمال، عام واحد.</item>
+        <item quantity="one">عمل واحد، عام واحد.</item>
+        <item quantity="two">عملان، عام واحد.</item>
+        <item quantity="few">%1$d أعمال، عام واحد.</item>
+        <item quantity="many">%1$d عملًا، عام واحد.</item>
+        <item quantity="other">%1$d عمل، عام واحد.</item>
+    </plurals>
+    <string name="orbit_persona_night_owl_desc">جزء كبير من وقتك جاء من مناوبات بدأت بعد %1$s.</string>
+    <string name="orbit_persona_weekend_warrior_desc">‏%1$d%% من ساعاتك كانت في أيام الراحة.</string>
+    <plurals name="orbit_persona_overtime_climber_desc">
+        <item quantity="zero">لا ساعات فوق معدل 100%%.</item>
+        <item quantity="one">ساعة واحدة فوق معدل 100%%.</item>
+        <item quantity="two">ساعتان فوق معدل 100%%.</item>
+        <item quantity="few">‏%1$d ساعات فوق معدل 100%%.</item>
+        <item quantity="many">‏%1$d ساعة فوق معدل 100%%.</item>
+        <item quantity="other">‏%1$d ساعة فوق معدل 100%%.</item>
+    </plurals>
+    <string name="orbit_persona_early_bird_desc">معظم مناوباتك بدأت قبل %1$s.</string>
+    <plurals name="orbit_persona_metronome_desc">
+        <item quantity="zero">سجّلت حضورك في الموعد نفسه، في كل مرة.</item>
+        <item quantity="one">سجّلت حضورك في حدود دقيقة واحدة من الموعد نفسه، في كل مرة.</item>
+        <item quantity="two">سجّلت حضورك في حدود دقيقتين من الموعد نفسه، في كل مرة.</item>
+        <item quantity="few">سجّلت حضورك في حدود %1$d دقائق من الموعد نفسه، في كل مرة.</item>
+        <item quantity="many">سجّلت حضورك في حدود %1$d دقيقة من الموعد نفسه، في كل مرة.</item>
+        <item quantity="other">سجّلت حضورك في حدود %1$d دقيقة من الموعد نفسه، في كل مرة.</item>
+    </plurals>
+    <!-- The Metronome when the spread is zero: most clock-ins fell on the same minute. -->
+    <string name="orbit_persona_metronome_desc_exact">سجّلت حضورك في الموعد نفسه، في كل مرة.</string>
+    <plurals name="orbit_persona_steady_hand_desc">
+        <item quantity="zero">لا مناوبات، عام واحد مستقر.</item>
+        <item quantity="one">مناوبة واحدة، عام واحد مستقر.</item>
+        <item quantity="two">مناوبتان، عام واحد مستقر.</item>
+        <item quantity="few">%1$d مناوبات، عام واحد مستقر.</item>
+        <item quantity="many">%1$d مناوبة، عام واحد مستقر.</item>
+        <item quantity="other">%1$d مناوبة، عام واحد مستقر.</item>
+    </plurals>
+
+    <!-- The share card, as previewed on card 11 and as the image that is shared -->
+    <string name="orbit_share_title">عامي %1$d في العمل</string>
+    <string name="orbit_share_hours">ساعات العمل</string>
+    <!-- A figure and the hour unit, for a narrow column: "1,348 h". -->
+    <string name="orbit_share_hours_value">%1$s س</string>
+    <string name="orbit_share_shifts">المناوبات</string>
+    <string name="orbit_share_top_task">أبرز مهمة</string>
+    <string name="orbit_share_favourite_clock">الواجهة المفضّلة</string>
+    <string name="orbit_share_estimated_gross">الإجمالي التقديري</string>
+    <string name="orbit_share_preview_description">معاينة للصورة التي يمكنك مشاركتها</string>
+
+    <string name="orbit_hide_pay">إخفاء مبالغ الأجر</string>
+    <string name="orbit_share">مشاركة</string>
+    <string name="orbit_replay">إعادة العرض</string>
+    <string name="orbit_see_reports">عامك كاملًا في التقارير</string>
+    <!-- Title of the system share sheet. -->
+    <string name="orbit_share_chooser">مشاركة ‏Orbit لعام %1$d</string>
+    <string name="orbit_share_failed">تعذّر إنشاء الصورة. حاول مرة أخرى.</string>
+
+    <!-- Dashboard: the card that announces the year, until Orbit has been opened once -->
+    <string name="orbit_dashboard_eyebrow_so_far">‏ElmTrackr Orbit · حتى الآن</string>
+    <string name="orbit_dashboard_eyebrow_final">‏ElmTrackr Orbit · نهائي</string>
+    <string name="orbit_dashboard_new">جديد</string>
+    <string name="orbit_dashboard_ready">عامك %1$d جاهز</string>
+    <plurals name="orbit_dashboard_cards">
+        <item quantity="zero">لا بطاقات</item>
+        <item quantity="one">بطاقة واحدة</item>
+        <item quantity="two">بطاقتان</item>
+        <item quantity="few">%1$d بطاقات</item>
+        <item quantity="many">%1$d بطاقة</item>
+        <item quantity="other">%1$d بطاقة</item>
+    </plurals>
+    <!-- "About": eight seconds a card, rounded up to a whole minute. -->
+    <plurals name="orbit_dashboard_minutes">
+        <item quantity="zero">أقل من دقيقة</item>
+        <item quantity="one">نحو دقيقة واحدة</item>
+        <item quantity="two">نحو دقيقتين</item>
+        <item quantity="few">نحو %1$d دقائق</item>
+        <item quantity="many">نحو %1$d دقيقة</item>
+        <item quantity="other">نحو %1$d دقيقة</item>
+    </plurals>
+    <!-- Two short facts on one line: "11 cards · about 2 minutes", "Final · 11 cards". -->
+    <string name="orbit_dashboard_meta">%1$s · %2$s</string>
+    <string name="orbit_dashboard_play">بدء العرض</string>
+
+    <!-- Dashboard: the one-line card for the rest of the season -->
+    <string name="orbit_dashboard_replay">إعادة عرض ‏Orbit لعام %1$d</string>
+    <string name="orbit_edition_so_far">حتى الآن</string>
+    <string name="orbit_edition_final">نهائي</string>
+    <string name="orbit_dashboard_dismiss">إخفاء</string>
+
+    <!-- Reports: the archive of Orbit years, above the month selector -->
+    <string name="orbit_archive_title">‏ElmTrackr Orbit</string>
+    <!-- Under the year on the large card, while the year is still being written. -->
+    <string name="orbit_archive_so_far">حتى الآن · النسخة النهائية في 1 يناير</string>
+    <plurals name="orbit_archive_shifts">
+        <item quantity="zero">لا مناوبات</item>
+        <item quantity="one">مناوبة واحدة</item>
+        <item quantity="two">مناوبتان</item>
+        <item quantity="few">%1$s مناوبات</item>
+        <item quantity="many">%1$s مناوبة</item>
+        <item quantity="other">%1$s مناوبة</item>
+    </plurals>
+    <!-- What the round play button on an earlier year's row does. -->
+    <string name="orbit_archive_replay_year">إعادة عرض عام %1$d</string>
+
+    <!-- The one notification of the year, and the channel it is sent on -->
+    <string name="notif_channel_highlights">أبرز اللحظات</string>
+    <string name="notif_channel_highlights_desc">إشعارات تصل مرة في السنة، مثل جاهزية ‏ElmTrackr Orbit الخاص بك</string>
+    <string name="orbit_notification_title">‏Orbit الخاص بك لعام %1$d جاهز</string>
+    <string name="orbit_notification_text">عامك في العمل، في بضع بطاقات. اضغط لبدء العرض.</string>
+
+    <!-- Launcher shortcut, shown in December and January -->
+    <string name="orbit_shortcut_short">إعادة عرض عامك</string>
+    <string name="orbit_shortcut_long">إعادة عرض عامك في ‏Orbit</string>
+
+    <!--
+      Cards 3, 4, 5, 8, 9 and 10. Wherever a sentence quotes a number, the number
+      arrives already formatted (%s, not %d), so 1,034 keeps its separator and takes
+      the locale's digits; the plural is still chosen from the number itself.
+    -->
+    <!-- A figure and the hour unit beside a bar: "37 h". -->
+    <string name="orbit_hours_short">%1$s س</string>
+
+    <!-- Card 3: the pay ladder. %2$s is a rate, already written as "150%". -->
+    <string name="orbit_pay_ladder_eyebrow">سلّم الأجر</string>
+    <plurals name="orbit_pay_ladder_headline">
+        <item quantity="zero">لم تقضِ أي ساعة في نادي الـ%2$s.</item>
+        <item quantity="one">قضيت ساعة واحدة في نادي الـ%2$s.</item>
+        <item quantity="two">قضيت ساعتين في نادي الـ%2$s.</item>
+        <item quantity="few">قضيت %1$s ساعات في نادي الـ%2$s.</item>
+        <item quantity="many">قضيت %1$s ساعة في نادي الـ%2$s.</item>
+        <item quantity="other">قضيت %1$s ساعة في نادي الـ%2$s.</item>
+    </plurals>
+    <!-- The same headline when the most-used rate above 100% holds less than an hour. -->
+    <plurals name="orbit_pay_ladder_headline_minutes">
+        <item quantity="zero">لم تقضِ أي دقيقة في نادي الـ%2$s.</item>
+        <item quantity="one">قضيت دقيقة واحدة في نادي الـ%2$s.</item>
+        <item quantity="two">قضيت دقيقتين في نادي الـ%2$s.</item>
+        <item quantity="few">قضيت %1$s دقائق في نادي الـ%2$s.</item>
+        <item quantity="many">قضيت %1$s دقيقة في نادي الـ%2$s.</item>
+        <item quantity="other">قضيت %1$s دقيقة في نادي الـ%2$s.</item>
+    </plurals>
+    <string name="orbit_pay_ladder_sub">عامك، بحسب المعدل الذي كسبته كل ساعة.</string>
+    <!-- The rung that gathers the least-used rates when there are more rates than rungs. -->
+    <string name="orbit_pay_ladder_other">أخرى</string>
+    <!-- A rung's text alternative: "Hours at 150%: 37". -->
+    <plurals name="orbit_pay_ladder_row_description">
+        <item quantity="zero">الساعات بمعدل %2$s: %1$s</item>
+        <item quantity="one">الساعات بمعدل %2$s: %1$s</item>
+        <item quantity="two">الساعات بمعدل %2$s: %1$s</item>
+        <item quantity="few">الساعات بمعدل %2$s: %1$s</item>
+        <item quantity="many">الساعات بمعدل %2$s: %1$s</item>
+        <item quantity="other">الساعات بمعدل %2$s: %1$s</item>
+    </plurals>
+    <plurals name="orbit_pay_ladder_other_description">
+        <item quantity="zero">الساعات بمعدلات أخرى: %1$s</item>
+        <item quantity="one">الساعات بمعدلات أخرى: %1$s</item>
+        <item quantity="two">الساعات بمعدلات أخرى: %1$s</item>
+        <item quantity="few">الساعات بمعدلات أخرى: %1$s</item>
+        <item quantity="many">الساعات بمعدلات أخرى: %1$s</item>
+        <item quantity="other">الساعات بمعدلات أخرى: %1$s</item>
+    </plurals>
+    <string name="orbit_pay_ladder_explain">ماذا تعني هذه المعدلات؟</string>
+    <string name="orbit_rates_title">معنى المعدلات</string>
+    <string name="orbit_rates_base">‏100% هو معدل أجرك الأساسي بالساعة.</string>
+    <string name="orbit_rates_premium">المعدل الأعلى هو الأساس مضافًا إليه علاوة: للساعات الإضافية، أو يوم الراحة، أو العطلة الرسمية، أو أي شيء آخر تحدّده قواعد أجرك. والساعة بمعدل 150% كسبت مرة ونصف المرة من الأساس.</string>
+    <string name="orbit_rates_source">يحسب السلّم الساعات التي سعّرتها قواعد أجرك بكل معدل هذا العام. أما القواعد نفسها ففي الإعدادات.</string>
+    <string name="orbit_rates_other">«أخرى» تجمع المعدلات الأقل استخدامًا لديك.</string>
+    <string name="orbit_rates_close">فهمت</string>
+
+    <!-- Card 4: while everyone else was off -->
+    <string name="orbit_off_hours_eyebrow">بينما كان الجميع في راحة</string>
+    <string name="orbit_off_hours_headline">حضرت حين هدأت المدينة.</string>
+    <string name="orbit_off_hours_rest">السبت وأيام الراحة</string>
+    <string name="orbit_off_hours_holidays">العطل الرسمية</string>
+    <string name="orbit_off_hours_nights">المناوبات الليلية</string>
+    <plurals name="orbit_off_hours_shifts">
+        <item quantity="zero">لا مناوبات</item>
+        <item quantity="one">مناوبة واحدة</item>
+        <item quantity="two">مناوبتان</item>
+        <item quantity="few">%1$s مناوبات</item>
+        <item quantity="many">%1$s مناوبة</item>
+        <item quantity="other">%1$s مناوبة</item>
+    </plurals>
+    <!-- What those shifts earned above the base rate: "+₪2,140". -->
+    <string name="orbit_off_hours_premium">+%1$s</string>
+    <!-- Under the amount, so the figure is never read as a payslip line. -->
+    <string name="orbit_off_hours_premium_label">علاوة تقديرية</string>
+
+    <!-- Card 5: top tasks, or jobs for someone with more than one -->
+    <string name="orbit_top_tasks_eyebrow">أبرز مهامك</string>
+    <string name="orbit_top_jobs_eyebrow">أعمالك</string>
+    <string name="orbit_top_tasks_headline">‏%1$s في وضع التكرار طوال العام.</string>
+    <string name="orbit_top_jobs_headline">معظم عامك كان في %1$s.</string>
+    <plurals name="orbit_top_tasks_sub">
+        <item quantity="zero">لا مهام بعد.</item>
+        <item quantity="one">أبرز مهمة لديك، بحسب الساعات.</item>
+        <item quantity="two">أبرز مهمتين لديك، بحسب الساعات.</item>
+        <item quantity="few">أبرز %1$s مهام لديك، بحسب الساعات.</item>
+        <item quantity="many">أبرز %1$s مهمة لديك، بحسب الساعات.</item>
+        <item quantity="other">أبرز %1$s مهمة لديك، بحسب الساعات.</item>
+    </plurals>
+    <plurals name="orbit_top_jobs_sub">
+        <item quantity="zero">لا أعمال بعد.</item>
+        <item quantity="one">عملك، بحسب الساعات.</item>
+        <item quantity="two">عملاك، بحسب الساعات.</item>
+        <item quantity="few">أعمالك الـ%1$s، بحسب الساعات.</item>
+        <item quantity="many">أعمالك الـ%1$s، بحسب الساعات.</item>
+        <item quantity="other">أعمالك الـ%1$s، بحسب الساعات.</item>
+    </plurals>
+    <!-- A job that was never given a name: the single-job set-up from before work profiles. -->
+    <string name="orbit_top_unnamed_job">عملك</string>
+    <!-- One ranked row's text alternative: "1. Kitchen: 612 hours". -->
+    <plurals name="orbit_top_entry_description">
+        <item quantity="zero">‏%1$s. %2$s: لا ساعات</item>
+        <item quantity="one">‏%1$s. %2$s: ساعة واحدة</item>
+        <item quantity="two">‏%1$s. %2$s: ساعتان</item>
+        <item quantity="few">‏%1$s. %2$s: %3$s ساعات</item>
+        <item quantity="many">‏%1$s. %2$s: %3$s ساعة</item>
+        <item quantity="other">‏%1$s. %2$s: %3$s ساعة</item>
+    </plurals>
+
+    <!--
+      Card 6: the raise. Only in builds with orbit.raise.card on. %1$s in the headline
+      is a date ("3 March"); the rates and the value are amounts of money.
+    -->
+    <string name="orbit_raise_eyebrow">الزيادة</string>
+    <string name="orbit_raise_headline">في %1$s ارتفع معدل أجرك.</string>
+    <string name="orbit_raise_sub">من %1$s إلى %2$s في الساعة.</string>
+    <!-- The same, naming the job (%3$s) the rate belongs to. -->
+    <string name="orbit_raise_sub_job">من %1$s إلى %2$s في الساعة، في %3$s.</string>
+    <!-- Above the amount. "About": it is an estimate from the pay rules. -->
+    <string name="orbit_raise_value_label">منذ ذلك الحين، بلغت قيمة هذه الزيادة نحو</string>
+    <!-- The chart's text alternative: %1$s is a list of "rate from date" parts. -->
+    <string name="orbit_raise_chart_description">معدل أجرك بالساعة على مدار العام: %1$s.</string>
+    <string name="orbit_raise_step_description">‏%1$s اعتبارًا من %2$s</string>
+
+    <!-- Card 8: time for you. Sick days are stated plainly, never as a loss. -->
+    <string name="orbit_time_off_eyebrow">وقت لك</string>
+    <plurals name="orbit_time_off_headline">
+        <item quantity="zero">لم تأخذ أي يوم لنفسك.</item>
+        <item quantity="one">أخذت يومًا واحدًا لنفسك.</item>
+        <item quantity="two">أخذت يومين لنفسك.</item>
+        <item quantity="few">أخذت %1$s أيام لنفسك.</item>
+        <item quantity="many">أخذت %1$s يومًا لنفسك.</item>
+        <item quantity="other">أخذت %1$s يوم لنفسك.</item>
+    </plurals>
+    <string name="orbit_time_off_sub">أيام الراحة جزء من عام جيد أيضًا.</string>
+    <string name="orbit_time_off_vacation">إجازة</string>
+    <string name="orbit_time_off_sick">مرضية</string>
+    <plurals name="orbit_time_off_days">
+        <item quantity="zero">لا أيام</item>
+        <item quantity="one">يوم واحد</item>
+        <item quantity="two">يومان</item>
+        <item quantity="few">%1$s أيام</item>
+        <item quantity="many">%1$s يومًا</item>
+        <item quantity="other">%1$s يوم</item>
+    </plurals>
+    <plurals name="orbit_time_off_getaway">
+        <item quantity="zero">لا إجازة متصلة في %2$s.</item>
+        <item quantity="one">أطول إجازة متصلة: يوم واحد في %2$s.</item>
+        <item quantity="two">أطول إجازة متصلة: يومان في %2$s.</item>
+        <item quantity="few">أطول إجازة متصلة: %1$s أيام في %2$s.</item>
+        <item quantity="many">أطول إجازة متصلة: %1$s يومًا في %2$s.</item>
+        <item quantity="other">أطول إجازة متصلة: %1$s يوم في %2$s.</item>
+    </plurals>
+    <!-- The dots' text alternative, one part per kind of day. -->
+    <plurals name="orbit_time_off_vacation_description">
+        <item quantity="zero">لا أيام إجازة</item>
+        <item quantity="one">يوم إجازة واحد</item>
+        <item quantity="two">يوما إجازة</item>
+        <item quantity="few">%1$s أيام إجازة</item>
+        <item quantity="many">%1$s يوم إجازة</item>
+        <item quantity="other">%1$s يوم إجازة</item>
+    </plurals>
+    <plurals name="orbit_time_off_sick_description">
+        <item quantity="zero">لا أيام مرضية</item>
+        <item quantity="one">يوم مرضي واحد</item>
+        <item quantity="two">يومان مرضيان</item>
+        <item quantity="few">%1$s أيام مرضية</item>
+        <item quantity="many">%1$s يومًا مرضيًا</item>
+        <item quantity="other">%1$s يوم مرضي</item>
+    </plurals>
+    <!-- More days than the card has dots for: "+9". -->
+    <string name="orbit_time_off_more">+%1$s</string>
+
+    <!-- Card 9: the commute. %1$s in the headline is an amount of money. -->
+    <string name="orbit_commute_eyebrow">طريق العمل</string>
+    <string name="orbit_commute_headline">‏%1$s لم تذهب سدى.</string>
+    <plurals name="orbit_commute_sub">
+        <item quantity="zero">لا رحلات طالبت باسترداد تكلفتها هذا العام.</item>
+        <item quantity="one">رحلة واحدة طالبت باسترداد تكلفتها هذا العام.</item>
+        <item quantity="two">رحلتان طالبت باسترداد تكلفتهما هذا العام.</item>
+        <item quantity="few">‏%1$s رحلات طالبت باسترداد تكلفتها هذا العام.</item>
+        <item quantity="many">‏%1$s رحلة طالبت باسترداد تكلفتها هذا العام.</item>
+        <item quantity="other">‏%1$s رحلة طالبت باسترداد تكلفتها هذا العام.</item>
+    </plurals>
+    <plurals name="orbit_commute_rides">
+        <item quantity="zero">لا رحلات</item>
+        <item quantity="one">رحلة واحدة</item>
+        <item quantity="two">رحلتان</item>
+        <item quantity="few">%1$s رحلات</item>
+        <item quantity="many">%1$s رحلة</item>
+        <item quantity="other">%1$s رحلة</item>
+    </plurals>
+    <!-- One provider's text alternative: "Lime: 38 rides". -->
+    <plurals name="orbit_commute_provider_description">
+        <item quantity="zero">‏%2$s: لا رحلات</item>
+        <item quantity="one">‏%2$s: رحلة واحدة</item>
+        <item quantity="two">‏%2$s: رحلتان</item>
+        <item quantity="few">‏%2$s: %1$s رحلات</item>
+        <item quantity="many">‏%2$s: %1$s رحلة</item>
+        <item quantity="other">‏%2$s: %1$s رحلة</item>
+    </plurals>
+    <string name="orbit_commute_to_work">إلى العمل</string>
+    <string name="orbit_commute_from_work">العودة إلى البيت</string>
+    <!-- This total is not an estimate from pay rules, so it says what it is instead. -->
+    <string name="orbit_commute_source">مجموع مطالبات الرحلات التي سجّلتها.</string>
+
+    <!-- Card 10: the favourite clock. %2$s is the face's name. -->
+    <string name="orbit_clock_eyebrow">واجهتك المفضّلة</string>
+    <plurals name="orbit_clock_headline">
+        <item quantity="zero">لم تعمل أي ساعة مع %2$s.</item>
+        <item quantity="one">عملت ساعة واحدة مع %2$s.</item>
+        <item quantity="two">عملت ساعتين مع %2$s.</item>
+        <item quantity="few">عملت %1$s ساعات مع %2$s.</item>
+        <item quantity="many">عملت %1$s ساعة مع %2$s.</item>
+        <item quantity="other">عملت %1$s ساعة مع %2$s.</item>
+    </plurals>
+    <!-- When the log covers too little of the year to quote hours. Claims no figure. -->
+    <string name="orbit_clock_headline_approx">واجهتك المعتادة هذا العام: %1$s.</string>
+    <plurals name="orbit_clock_grew">
+        <item quantity="zero">مرات نموّ %2$s هذا العام: %1$s</item>
+        <item quantity="one">مرات نموّ %2$s هذا العام: %1$s</item>
+        <item quantity="two">مرات نموّ %2$s هذا العام: %1$s</item>
+        <item quantity="few">مرات نموّ %2$s هذا العام: %1$s</item>
+        <item quantity="many">مرات نموّ %2$s هذا العام: %1$s</item>
+        <item quantity="other">مرات نموّ %2$s هذا العام: %1$s</item>
+    </plurals>
+    <!-- The same, from an inferred favourite: a rounded figure and "about". -->
+    <plurals name="orbit_clock_grew_about">
+        <item quantity="zero">مرات نموّ %2$s هذا العام: نحو %1$s</item>
+        <item quantity="one">مرات نموّ %2$s هذا العام: نحو %1$s</item>
+        <item quantity="two">مرات نموّ %2$s هذا العام: نحو %1$s</item>
+        <item quantity="few">مرات نموّ %2$s هذا العام: نحو %1$s</item>
+        <item quantity="many">مرات نموّ %2$s هذا العام: نحو %1$s</item>
+        <item quantity="other">مرات نموّ %2$s هذا العام: نحو %1$s</item>
+    </plurals>
+    <!-- The pack a face comes from: "Evolution pack". -->
+    <string name="orbit_clock_pack">حزمة %1$s</string>
+    <string name="orbit_clock_also">ظهرت أيضًا</string>
+    <!-- The drawing's text alternative. -->
+    <string name="orbit_clock_face_description">واجهة الساعة %1$s</string>
+    <!-- Under the picture of a face: its reading is a sample, not one of the user's figures. -->
+    <string name="orbit_clock_sample">معروضة في منتصف مناوبة، بأرقام نموذجية.</string>
+</resources>
