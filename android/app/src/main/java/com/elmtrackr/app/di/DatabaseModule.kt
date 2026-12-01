@@ -2,6 +2,7 @@ package com.elmtrackr.app.di
 
 import android.content.Context
 import com.elmtrackr.app.data.local.ElmTrackrDatabase
+import com.elmtrackr.app.data.local.dao.ClockFaceUsageDao
 import com.elmtrackr.app.data.local.dao.CompensationProfileDao
 import com.elmtrackr.app.data.local.dao.ProfileDao
 import com.elmtrackr.app.data.local.dao.ProjectBillingRecordDao
@@ -36,6 +37,10 @@ object DatabaseModule {
 
     @Provides
     fun provideShiftDao(database: ElmTrackrDatabase): ShiftDao = database.shiftDao()
+
+    @Provides
+    fun provideClockFaceUsageDao(database: ElmTrackrDatabase): ClockFaceUsageDao =
+        database.clockFaceUsageDao()
 
     @Provides
     fun provideSettingsDao(database: ElmTrackrDatabase): SettingsDao = database.settingsDao()

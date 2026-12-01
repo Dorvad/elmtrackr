@@ -43,8 +43,8 @@ class LatestMigrationJvmTest {
     private val context get() = RuntimeEnvironment.getApplication()
 
     @Test
-    fun `19 to 20 keeps existing rows and produces the schema Room expects`() {
-        createFromExportedSchema(DB_NAME, version = 19) { db ->
+    fun `20 to 21 keeps existing rows and produces the schema Room expects`() {
+        createFromExportedSchema(DB_NAME, version = 20) { db ->
             db.execSQL(
                 """
                 INSERT INTO tasks (
@@ -56,22 +56,44 @@ class LatestMigrationJvmTest {
         }
 
         val room = Room.databaseBuilder(context, ElmTrackrDatabase::class.java, DB_NAME)
-            .addMigrations(ElmTrackrDatabase.MIGRATION_19_20)
+            .addMigrations(ElmTrackrDatabase.MIGRATION_20_21)
             .allowMainThreadQueries()
             .build()
         try {
-            // Opening is what runs the migration and Room's schema validation.
+            // Opening is what runs the migration and Room's schema validation: a
+            // column, type or index on clock_face_usage that differs from the entity
+            // throws here.
             val db = room.openHelper.writableDatabase
-            assertEquals(20, db.version)
+            assertEquals(21, db.version)
 
-            db.query("SELECT name, hourlyRate, compensationProfileId FROM tasks WHERE localId = 't1'")
-                .use { cursor ->
-                    assertTrue(cursor.moveToFirst())
-                    assertEquals("Driving", cursor.getString(0))
-                    assertEquals(62.5, cursor.getDouble(1), 0.0)
-                    // Not assigned to a profile by the upgrade: see MIGRATION_19_20.
-                    assertTrue(cursor.isNull(2))
-                }
+            // The upgrade adds a table and touches nothing that was there.
+            db.query("SELECT name, hourlyRate FROM tasks WHERE localId = 't1'").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals("Driving", cursor.getString(0))
+                assertEquals(62.5, cursor.getDouble(1), 0.0)
+            }
+
+            // No history is invented: the log starts empty and fills from the next punch.
+            db.query("SELECT COUNT(*) FROM clock_face_usage").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals(0, cursor.getInt(0))
+            }
+
+            // One row per shift: a second write for the same shift replaces the first.
+            db.execSQL(
+                "INSERT INTO clock_face_usage (shiftId, userId, clockStyle, recordedAt) " +
+                    "VALUES ('s1', 'user', 'CLASSIC', 1)",
+            )
+            db.execSQL(
+                "INSERT OR REPLACE INTO clock_face_usage (shiftId, userId, clockStyle, recordedAt) " +
+                    "VALUES ('s1', 'user', 'FERN', 2)",
+            )
+            db.query("SELECT clockStyle, recordedAt FROM clock_face_usage WHERE userId = 'user'").use { cursor ->
+                assertEquals(1, cursor.count)
+                assertTrue(cursor.moveToFirst())
+                assertEquals("FERN", cursor.getString(0))
+                assertEquals(2L, cursor.getLong(1))
+            }
         } finally {
             room.close()
         }
