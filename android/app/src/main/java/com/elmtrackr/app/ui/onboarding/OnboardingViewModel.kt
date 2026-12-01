@@ -13,6 +13,7 @@ import com.elmtrackr.app.domain.model.UiText
 import com.elmtrackr.app.domain.repository.AuthRepository
 import com.elmtrackr.app.domain.repository.SettingsRepository
 import com.elmtrackr.app.domain.setup.SetupStep
+import com.elmtrackr.app.domain.whatsnew.WHATS_NEW_RELEASE
 import com.elmtrackr.app.security.AppLockController
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -209,6 +210,12 @@ class OnboardingViewModel @Inject constructor(
                 if (input.hourlyRate != null) {
                     setupChecklistPreferences.markSetupStepVisited(SetupStep.COMPENSATION.key)
                 }
+                // Someone finishing onboarding is meeting this release for the first
+                // time: there is nothing in it that is new to them, and three more
+                // cards on top of the tour they just took would be too much
+                // (decision D6). Recorded with the rest of the completion, so a new
+                // install never sees the "What's new" sequence.
+                featureDiscoveryPreferences.setWhatsNewSeenRelease(WHATS_NEW_RELEASE)
                 appPreferences.setOnboardingCompleted(true)
                 _uiState.value = OnboardingUiState.Completed
             } catch (e: Exception) {

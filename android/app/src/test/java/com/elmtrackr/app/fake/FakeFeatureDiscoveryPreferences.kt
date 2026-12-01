@@ -48,4 +48,16 @@ class FakeFeatureDiscoveryPreferences(
     override suspend fun setHolidayPackPromoDismissedYear(year: String) {
         state.value = state.value.copy(holidayPackPromoDismissedYear = year)
     }
+
+    val whatsNewSeenRelease: String?
+        get() = state.value.whatsNewSeenRelease
+
+    /** How often the release was recorded: once is the contract, and a loop would show here. */
+    var whatsNewSeenWrites = 0
+        private set
+
+    override suspend fun setWhatsNewSeenRelease(release: String) {
+        whatsNewSeenWrites++
+        state.value = state.value.copy(whatsNewSeenRelease = release)
+    }
 }

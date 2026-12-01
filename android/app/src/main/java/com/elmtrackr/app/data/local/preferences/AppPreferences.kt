@@ -130,6 +130,18 @@ object AppPreferenceKeys {
         stringPreferencesKey("holiday_pack_promo_dismissed_year")
 
     /**
+     * The last release whose "What's new" sequence this device has seen, as the
+     * release's id — `WHATS_NEW_RELEASE` in `domain/whatsnew`.
+     *
+     * Which release, rather than a flag, so the next sequence needs no new key: it
+     * is due whenever this is not the current id. That comparison is also the whole
+     * of the parsing. A value nothing recognises is "not this release", and the
+     * sequence is shown once more, which is the direction in which being wrong is
+     * cheap.
+     */
+    val WHATS_NEW_SEEN_RELEASE = stringPreferencesKey("whats_new_seen_release")
+
+    /**
      * Newest-first clock face names, newline-separated.
      *
      * A string rather than a string set because the order *is* the data — a set
@@ -224,6 +236,8 @@ data class AppPreferenceValues(
     val refundReminderDismissedMonth: String? = null,
     /** Raw year, or null if the Holiday-pack nudge was never dismissed. Parsed by the domain layer. */
     val holidayPackPromoDismissedYear: String? = null,
+    /** Raw release id, or null if no "What's new" sequence was ever seen here. Compared by the domain layer. */
+    val whatsNewSeenRelease: String? = null,
     /** Raw face names, newest first. Resolved to the enum by the UI layer. */
     val recentClockFaces: List<String> = emptyList(),
     /** Raw pack names. Resolved, and widened to include the defaults, by the UI layer. */
@@ -338,6 +352,7 @@ class AppPreferencesRepository(private val context: Context) :
                     prefs[AppPreferenceKeys.REFUND_REMINDER_DISMISSED_MONTH],
                 holidayPackPromoDismissedYear =
                     prefs[AppPreferenceKeys.HOLIDAY_PACK_PROMO_DISMISSED_YEAR],
+                whatsNewSeenRelease = prefs[AppPreferenceKeys.WHATS_NEW_SEEN_RELEASE],
                 recentClockFaces =
                     prefs[AppPreferenceKeys.RECENT_CLOCK_FACES].orEmpty()
                         .lineSequence()
@@ -478,6 +493,12 @@ class AppPreferencesRepository(private val context: Context) :
     override suspend fun setHolidayPackPromoDismissedYear(year: String) {
         context.appPreferencesDataStore.edit {
             it[AppPreferenceKeys.HOLIDAY_PACK_PROMO_DISMISSED_YEAR] = year
+        }
+    }
+
+    override suspend fun setWhatsNewSeenRelease(release: String) {
+        context.appPreferencesDataStore.edit {
+            it[AppPreferenceKeys.WHATS_NEW_SEEN_RELEASE] = release
         }
     }
 

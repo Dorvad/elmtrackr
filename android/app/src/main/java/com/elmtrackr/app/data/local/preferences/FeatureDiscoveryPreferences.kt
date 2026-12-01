@@ -44,4 +44,16 @@ interface FeatureDiscoveryPreferences {
      * @param year the calendar year, as printed by [java.time.Year.toString].
      */
     suspend fun setHolidayPackPromoDismissedYear(year: String)
+
+    /**
+     * Records that this device has seen — or has no need to see — a release's
+     * "What's new" sequence.
+     *
+     * Unlike the dismissals above this one is not cleared on sign-out. The sequence
+     * introduces the app's new release to someone who knew the old one, and that is
+     * a fact about this install, not about whoever is signed in to it.
+     *
+     * @param release the release's id, `WHATS_NEW_RELEASE`.
+     */
+    suspend fun setWhatsNewSeenRelease(release: String)
 }
