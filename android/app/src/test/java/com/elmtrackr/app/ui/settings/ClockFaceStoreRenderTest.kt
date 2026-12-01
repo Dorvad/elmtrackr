@@ -12,6 +12,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.elmtrackr.app.ScreenshotTestApplication
 import com.elmtrackr.app.billing.BillingAvailability
+import com.elmtrackr.app.billing.ClockFacePackProducts
 import com.elmtrackr.app.billing.ClockFacePackStorefront
 import com.elmtrackr.app.domain.model.ClockStyle
 import com.elmtrackr.app.ui.theme.ElmTrackrTheme
@@ -51,6 +52,7 @@ class ClockFaceStoreRenderTest {
         justUnlocked: Set<ClockFaceGroup> = emptySet(),
         startInShop: Boolean = false,
         onBuyPack: (ClockFaceGroup) -> Unit = {},
+        onInstallPack: (ClockFaceGroup) -> Unit = {},
     ) {
         ClockFaceStoreScreen(
             selected = ClockStyle.CLASSIC,
@@ -59,7 +61,7 @@ class ClockFaceStoreRenderTest {
             justUnlocked = justUnlocked,
             appVersion = "1.2.4",
             onSelect = {},
-            onInstallPack = {},
+            onInstallPack = onInstallPack,
             onBuyPack = onBuyPack,
             onBuyAllPacks = {},
             onRemovePack = {},
@@ -71,7 +73,8 @@ class ClockFaceStoreRenderTest {
     }
 
     private fun freshInstallStorefront() = ClockFacePackStorefront(
-        prices = ClockFaceGroup.packs.associateWith { "₪5.00" },
+        // Play prices what it sells, so a free pack has no entry here.
+        prices = ClockFacePackProducts.purchasablePacks.associateWith { "₪5.00" },
         availability = BillingAvailability.AVAILABLE,
     )
 
@@ -98,10 +101,11 @@ class ClockFaceStoreRenderTest {
         composeRule.onNodeWithText("₪5.00").assertDoesNotExist()
 
         composeRule.onNodeWithText("Shop").performClick()
-        // Five packs on the shelf, each with its price in its button.
+        // Every pack that is sold is on the shelf with its price in its button. The
+        // free Holiday pack is on the shelf too and carries none.
         composeRule
             .onAllNodes(hasText("₪5.00", substring = true))
-            .assertCountEquals(ClockFaceGroup.packs.size)
+            .assertCountEquals(ClockFacePackProducts.purchasablePacks.size)
         composeRule
             .onAllNodes(hasContentDescription("Payday", substring = true))
             .onFirst()
@@ -158,7 +162,7 @@ class ClockFaceStoreRenderTest {
                     availablePacks = setOf(ClockFaceGroup.ESSENTIALS, ClockFaceGroup.PROGRESS),
                     storefront = ClockFacePackStorefront(
                         owned = setOf(ClockFaceGroup.PROGRESS),
-                        prices = ClockFaceGroup.packs.associateWith { "₪5.00" },
+                        prices = ClockFacePackProducts.purchasablePacks.associateWith { "₪5.00" },
                         availability = BillingAvailability.AVAILABLE,
                     ),
                     justUnlocked = setOf(ClockFaceGroup.PROGRESS),
@@ -174,6 +178,38 @@ class ClockFaceStoreRenderTest {
             .onAllNodes(hasContentDescription("Gradient ring", substring = true))
             .onFirst()
             .assertIsDisplayed()
+    }
+
+    /**
+     * The Holiday pack with paid packs on and nothing bought: the one card on the
+     * shelf says Add, shows no price, and adding it never goes near a purchase.
+     *
+     * Every other pack is already installed here so the shelf holds exactly one
+     * card, which is what lets "Add" be found without knowing where in the list
+     * it is.
+     */
+    @Test
+    fun `the free holiday pack is added from the shelf and never bought`() {
+        var added: ClockFaceGroup? = null
+        var bought: ClockFaceGroup? = null
+        composeRule.setContent {
+            ElmTrackrTheme(darkTheme = false) {
+                Store(
+                    availablePacks = ClockFaceGroup.entries.toSet() - ClockFaceGroup.HOLIDAY,
+                    storefront = freshInstallStorefront(),
+                    startInShop = true,
+                    onBuyPack = { bought = it },
+                    onInstallPack = { added = it },
+                )
+            }
+        }
+
+        composeRule.onAllNodes(hasText("Holiday", substring = true)).onFirst().assertIsDisplayed()
+        composeRule.onAllNodes(hasText("₪5.00", substring = true)).assertCountEquals(0)
+
+        composeRule.onAllNodes(hasText("Add")).onFirst().performClick()
+        assertEquals(ClockFaceGroup.HOLIDAY, added)
+        assertEquals(null, bought)
     }
 
     /** Billing down means an explanation, never a button that can only fail. */

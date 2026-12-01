@@ -48,9 +48,10 @@ import com.elmtrackr.app.ui.dashboard.FlipSeam
 import com.elmtrackr.app.ui.dashboard.SupportedClockStyle
 import com.elmtrackr.app.ui.dashboard.auroraFacePlate
 import com.elmtrackr.app.ui.dashboard.clockFaceAccent
+import com.elmtrackr.app.ui.dashboard.clockFaceForeground
 import com.elmtrackr.app.ui.dashboard.clockFacePlate
+import com.elmtrackr.app.ui.dashboard.clockFacePlateBrush
 import com.elmtrackr.app.ui.dashboard.drawClockFace
-import com.elmtrackr.app.ui.dashboard.hasDarkPlate
 import com.elmtrackr.app.ui.dashboard.toSupportedOrDefault
 import com.elmtrackr.app.ui.design.auroraMotionEnabled
 import com.elmtrackr.app.ui.theme.CornerRadius
@@ -115,7 +116,7 @@ internal fun WatchFacePreview(
     // Declared before the palette, which now carries it: the Stats-for-nerds faces draw
     // their own text and need a measurer at draw time.
     val textMeasurer = rememberTextMeasurer()
-    val foreground = if (face.hasDarkPlate()) Color.White else scheme.onSurface
+    val foreground = clockFaceForeground(face, scheme.onSurface)
     // A lifted plate takes the next tone up for its track, so a ring or a rail
     // stays visible on it.
     val palette = ClockFacePalette(
@@ -130,9 +131,11 @@ internal fun WatchFacePreview(
     val previewTelemetry = rememberPreviewTelemetry()
     val drawScope = remember { CanvasDrawScope() }
 
+    val plateBrush = clockFacePlateBrush(face)
     val plateModifier = when {
         !showBackground -> Modifier
         face == SupportedClockStyle.AURORA -> Modifier.background(auroraFacePlate())
+        plateBrush != null -> Modifier.background(plateBrush)
         else -> Modifier.background(palette.plate)
     }
     BoxWithConstraints(
@@ -214,6 +217,8 @@ private fun previewReadingStyle(face: SupportedClockStyle, ratio: Float): TextSt
         SupportedClockStyle.BOLD, SupportedClockStyle.MINIMAL -> type.displayLarge
         SupportedClockStyle.FOCUS -> type.displayMedium
         SupportedClockStyle.CLASSIC -> type.titleLarge
+        // As on the dashboard: one size down, inside the ribbon.
+        SupportedClockStyle.RIBBON -> type.headlineMedium
         else -> type.displaySmall
     }
     val weight = when (face) {

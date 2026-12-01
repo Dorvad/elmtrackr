@@ -39,18 +39,28 @@ object ClockFacePackProducts {
      */
     private const val PACK_PREFIX = "clock_faces_"
 
-    /** The packs that are sold. Never includes the bundled one. */
-    val purchasablePacks: List<ClockFaceGroup> get() = ClockFaceGroup.packs
+    /**
+     * The packs that are sold. Never includes the bundled one, nor a pack that is
+     * free ([ClockFaceGroup.isFree]).
+     *
+     * Everything else in this object is derived from this list — the ids asked of
+     * Play, what the everything-at-once product grants, what counts as "all owned" —
+     * so leaving a free pack out here is what keeps it out of all of them. A free
+     * pack therefore has no product id, is not part of [ALL_PACKS], and never makes
+     * the store think something is left to buy.
+     */
+    val purchasablePacks: List<ClockFaceGroup> get() = ClockFaceGroup.packs.filterNot { it.isFree }
 
     /**
-     * The product [pack] is sold as, or null when it is bundled with the app.
+     * The product [pack] is sold as, or null when it is bundled with the app or
+     * free.
      *
      * Null rather than a throw: "this pack is free" is an ordinary answer that
      * callers have to handle either way, and an exception would only move the
      * check to every call site.
      */
     fun productId(pack: ClockFaceGroup): String? =
-        if (pack.isBundled) null else PACK_PREFIX + pack.name.lowercase()
+        if (pack.isBundled || pack.isFree) null else PACK_PREFIX + pack.name.lowercase()
 
     /** The pack sold as [id], or null for the bundle and unknown ids. */
     fun packOf(id: String): ClockFaceGroup? =
