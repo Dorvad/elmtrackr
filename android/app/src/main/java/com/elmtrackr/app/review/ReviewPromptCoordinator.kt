@@ -74,6 +74,19 @@ class ReviewPromptCoordinator @Inject constructor(
         scope.launch { store.recordDiscouragingEvent(System.currentTimeMillis()) }
     }
 
+    /**
+     * Held in memory, which is what makes it a session: this object lives as long
+     * as the process, and a new process is a new session with nothing to hold back.
+     * Deliberately not stored — the cooldown that is stored is for attempts, and
+     * showing the sequence is not one.
+     */
+    @Volatile
+    private var whatsNewShownThisSession = false
+
+    override fun noteWhatsNewShown() {
+        whatsNewShownThisSession = true
+    }
+
     private suspend fun maybeRequestReview() {
         val inputs = buildInputs()
         val verdict = ReviewPromptPolicy.evaluate(inputs)
@@ -105,6 +118,7 @@ class ReviewPromptCoordinator @Inject constructor(
             lastAttemptAt = stored.lastAttemptAt,
             onboardingActive = onboardingActive,
             shiftActive = shiftActive,
+            whatsNewShownThisSession = whatsNewShownThisSession,
         )
     }
 

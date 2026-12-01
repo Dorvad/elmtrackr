@@ -32,12 +32,15 @@ data class ReviewPromptInputs(
     val onboardingActive: Boolean = false,
     /** True while a shift is currently clocked in. */
     val shiftActive: Boolean = false,
+    /** True when the "What's new" sequence has been on screen in this session. */
+    val whatsNewShownThisSession: Boolean = false,
 )
 
 /** Why a review request is currently not allowed. Empty list = eligible. */
 enum class ReviewPromptBlocker {
     ONBOARDING_ACTIVE,
     SHIFT_ACTIVE,
+    WHATS_NEW_THIS_SESSION,
     APP_TOO_NEW,
     TOO_SOON_AFTER_CLOCK_IN,
     RECENT_DISCOURAGING_EVENT,
@@ -59,8 +62,9 @@ data class ReviewPromptVerdict(
  * of the app — a strong milestone (five valid shifts, a completed monthly
  * report viewed, or a report exported) plus continued usage across several
  * days — and only at a calm moment: never during onboarding, right after
- * install or clock-in, close to an error, while a shift is running, or inside
- * the long cooldown after a previous attempt.
+ * install or clock-in, close to an error, while a shift is running, in a
+ * session that has already shown the "What's new" sequence, or inside the
+ * long cooldown after a previous attempt.
  *
  * The policy never knows whether Play actually displayed the review UI (the
  * API gives no signal, by design), so "attempted" means we asked Play, not
@@ -95,6 +99,9 @@ object ReviewPromptPolicy {
 
         if (inputs.onboardingActive) blockers += ReviewPromptBlocker.ONBOARDING_ACTIVE
         if (inputs.shiftActive) blockers += ReviewPromptBlocker.SHIFT_ACTIVE
+        // The app has just walked the user through up to three cards. A request
+        // for a review straight after reads as the reason for them.
+        if (inputs.whatsNewShownThisSession) blockers += ReviewPromptBlocker.WHATS_NEW_THIS_SESSION
 
         // No recorded first usage counts as "brand new install": stay silent.
         val appAge = inputs.firstUsedAt?.let { now - it }

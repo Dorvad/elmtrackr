@@ -43,7 +43,22 @@ import com.elmtrackr.app.domain.tasks.TaskSorting
 import com.elmtrackr.app.domain.time.WorkTimezone
 import com.elmtrackr.app.data.clockfaces.ClockFacePackInstallResult
 import com.elmtrackr.app.data.clockfaces.ClockFacePackInstaller
+import com.elmtrackr.app.data.orbit.OrbitEntryPointState
 import com.elmtrackr.app.data.orbit.OrbitEntryPoints
+import com.elmtrackr.app.data.seasonal.SeasonalFeatureFlag
+import com.elmtrackr.app.domain.seasonal.SeasonalTheme
+import com.elmtrackr.app.domain.whatsnew.WHATS_NEW_RELEASE
+import com.elmtrackr.app.domain.whatsnew.WhatsNewInputs
+import com.elmtrackr.app.domain.whatsnew.resolveWhatsNew
+import com.elmtrackr.app.domain.whatsnew.shouldRetireSilently
+import com.elmtrackr.app.ui.settings.ClockFacePacks
+import com.elmtrackr.app.ui.whatsnew.WhatsNewDetails
+import com.elmtrackr.app.ui.whatsnew.WhatsNewSession
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.receiveAsFlow
 import com.elmtrackr.app.ui.orbit.OrbitDashboardCardUi
 import com.elmtrackr.app.ui.orbit.orbitDashboardCard
 import com.elmtrackr.app.di.CalendarClock
@@ -111,6 +126,10 @@ class DashboardViewModel @Inject constructor(
     // Nullable with a default like the installer above. Without it the dashboard
     // never offers Orbit.
     private val orbitEntryPoints: OrbitEntryPoints? = null,
+    // Nullable with a default for the tests that are not about "What's new". Without
+    // it no launch is ever "for an action" and nothing is told to the activity.
+    private val whatsNewSession: WhatsNewSession? = null,
+    private val seasonalFlag: SeasonalFeatureFlag = SeasonalFeatureFlag(),
 ) : ViewModel() {
 
     /**
@@ -386,6 +405,188 @@ class DashboardViewModel @Inject constructor(
         viewModelScope.launch { entryPoints.dismissDashboardCard(year) }
     }
 
+    // ── "What's new" ──────────────────────────────────────────────────────────
+
+    /**
+     * Whether this dashboard was reached by a launch that was for an action.
+     *
+     * Read from [WhatsNewSession] and kept for as long as this view model lives:
+     * someone who opened the app from a shortcut is still doing what they came to do
+     * well after the dashboard first composed, so the answer must not lapse just
+     * because the hand-over has been cleared. A later launch into a fresh activity
+     * gets a fresh view model and a fresh answer.
+     */
+    private val launchedForAction = MutableStateFlow(false)
+
+    /** The sequence was closed in this showing; the stored value follows a moment later. */
+    private val whatsNewClosed = MutableStateFlow(false)
+    private val whatsNewPackAdding = MutableStateFlow(false)
+    private val whatsNewPackAdded = MutableStateFlow(false)
+    private val whatsNewPackFailed = Channel<Unit>(Channel.CONFLATED)
+
+    /** Emits each time adding the Holiday pack from card 2 did not work. */
+    val whatsNewPackFailures: Flow<Unit> = whatsNewPackFailed.receiveAsFlow()
+
+    /**
+     * Set once the Paid Projects wizard has been up in this view model's life. If
+     * both are due the wizard goes first and "What's new" follows on the next
+     * launch — not the moment the wizard is dismissed.
+     */
+    private var paidProjectsWizardShown = false
+
+    /** Whether Orbit can be introduced, once that has been worked out. */
+    private class OrbitAnswer(val state: OrbitEntryPointState?)
+
+    /**
+     * Asked only while the sequence is still due. Finding out prices the year, and
+     * there is no reason to do that on every dashboard for the rest of time for a
+     * card that will never be shown again.
+     */
+    private val whatsNewOrbit: StateFlow<OrbitAnswer?> = featureDiscoveryPreferences.preferences
+        .map { it.whatsNewSeenRelease != WHATS_NEW_RELEASE }
+        .distinctUntilChanged()
+        .mapLatest { due ->
+            val state = if (due) {
+                // A year that cannot be read is a year that cannot be introduced.
+                runCatching { orbitEntryPoints?.current(always = true) }.getOrNull()
+            } else {
+                null
+            }
+            OrbitAnswer(state)
+        }
+        .flowOn(computationDispatcher)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** What the sequence depends on that the dashboard's own state does not carry. */
+    private data class WhatsNewFacts(
+        val seenRelease: String?,
+        val seasonalTouchesEnabled: Boolean,
+        /** Null when there is no installer, and so no pack to offer. */
+        val storedPacks: Set<ClockFaceGroup>?,
+        val orbitIntroducible: Boolean,
+        val launchedForAction: Boolean,
+        val closed: Boolean,
+        /** Card 2's Add was tapped in this showing; the card stays while it is answered. */
+        val packPinned: Boolean,
+    )
+
+    /**
+     * Null until everything is known, and null again if any of it cannot be read.
+     * Deciding on half an answer would either flash the sequence at someone who has
+     * the pack already or, worse, retire it for good without having shown it.
+     */
+    private val whatsNewFacts: Flow<WhatsNewFacts?> = combine(
+        featureDiscoveryPreferences.preferences
+            .map { it.whatsNewSeenRelease to it.seasonalTouchesEnabled }
+            .distinctUntilChanged(),
+        clockFacePackInstaller?.storedPacks ?: flowOf(null),
+        whatsNewOrbit.filterNotNull(),
+        launchedForAction,
+        combine(whatsNewClosed, whatsNewPackAdding, whatsNewPackAdded) { closed, adding, added ->
+            closed to (adding || added)
+        },
+    ) { (seenRelease, seasonalTouches), storedPacks, orbit, forAction, (closed, packPinned) ->
+        WhatsNewFacts(
+            seenRelease = seenRelease,
+            seasonalTouchesEnabled = seasonalTouches,
+            storedPacks = storedPacks,
+            orbitIntroducible = orbit.state?.introducible == true,
+            launchedForAction = forAction,
+            closed = closed,
+            packPinned = packPinned,
+        ) as WhatsNewFacts?
+    }
+        // The dashboard does not wait for this: it is Ready with no sequence until
+        // the facts are in.
+        .onStart { emit(null) }
+        .catch { emit(null) }
+
+    /** What the dialog shows beyond which cards: see [WhatsNewDetails]. */
+    val whatsNewDetails: StateFlow<WhatsNewDetails> = combine(
+        whatsNewOrbit,
+        whatsNewPackAdded,
+        whatsNewPackAdding,
+        flow { emit(clockFacePackInstaller?.sellsPacks() == true) }.catch { emit(false) },
+    ) { orbit, added, adding, sellsPacks ->
+        WhatsNewDetails(
+            orbitYear = orbit?.state?.seasonYear,
+            packAdded = added,
+            packAdding = adding,
+            showFreeBadge = sellsPacks,
+        )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), WhatsNewDetails())
+
+    private fun withWhatsNew(state: DashboardUiState, facts: WhatsNewFacts?): DashboardUiState {
+        if (state !is DashboardUiState.Ready) return state
+        if (state.showPaidProjectsWizard) paidProjectsWizardShown = true
+        if (facts == null) return state
+
+        val installed = facts.storedPacks == null ||
+            ClockFaceGroup.HOLIDAY in ClockFacePacks.available(facts.storedPacks, state.settings.clockStyle)
+        val inputs = WhatsNewInputs(
+            // Closing takes effect at once; the stored value catches up.
+            seenRelease = if (facts.closed) WHATS_NEW_RELEASE else facts.seenRelease,
+            onboardingCompleted = state.settings.onboardingCompleted,
+            shiftRunning = state.activeShift != null,
+            launchedForAction = facts.launchedForAction,
+            otherDialogVisible = paidProjectsWizardShown,
+            // The device's date and the build's switch, as the decor itself reads them.
+            seasonInProgress = SeasonalTheme.seasonInProgress(deviceToday(calendarClock), seasonalFlag.enabled) != null,
+            seasonalTouchesEnabled = facts.seasonalTouchesEnabled,
+            // A pack added from card 2 is installed by the time the card says so.
+            // That must not take the card away from under "Added to your faces".
+            holidayPackInstalled = installed && !facts.packPinned,
+            orbitAvailable = facts.orbitIntroducible,
+        )
+        // Nothing in this release applies to this user: there is nothing to show
+        // them, now or later.
+        if (shouldRetireSilently(inputs)) markWhatsNewSeen()
+        return state.copy(whatsNewCards = resolveWhatsNew(inputs))
+    }
+
+    /**
+     * Records the release as seen on this device. Every way out of the sequence
+     * ends here — Skip, Close, Later, Open my Orbit, the last card's button, Back on
+     * the first card — and so does having nothing to show.
+     */
+    fun markWhatsNewSeen() {
+        whatsNewClosed.value = true
+        viewModelScope.launch {
+            // A write that fails leaves the release unrecorded, and the sequence
+            // comes back on a later launch: once too often, never lost.
+            runCatching { featureDiscoveryPreferences.setWhatsNewSeenRelease(WHATS_NEW_RELEASE) }
+        }
+    }
+
+    /**
+     * Card 2's "Add Holiday pack": the same installer the store and the dashboard
+     * nudge use, which never changes the selected face.
+     */
+    fun addWhatsNewPack() {
+        val installer = clockFacePackInstaller ?: return
+        if (whatsNewPackAdding.value || whatsNewPackAdded.value) return
+        whatsNewPackAdding.value = true
+        viewModelScope.launch {
+            when (installer.install(ClockFaceGroup.HOLIDAY)) {
+                ClockFacePackInstallResult.INSTALLED -> whatsNewPackAdded.value = true
+                // A free pack is always entitled; if it ever is not, the honest
+                // outcome is the same as a write that failed.
+                ClockFacePackInstallResult.NOT_ENTITLED,
+                ClockFacePackInstallResult.FAILED -> whatsNewPackFailed.trySend(Unit)
+            }
+            whatsNewPackAdding.value = false
+        }
+    }
+
+    /**
+     * The sequence came up, or went away. The activity holds its update prompt back
+     * while it is up, and no review is asked for in a session that showed it.
+     */
+    fun onWhatsNewVisibilityChanged(visible: Boolean) {
+        whatsNewSession?.setDialogVisible(visible)
+        if (visible) reviewPromptRecorder.noteWhatsNewShown()
+    }
+
     private data class RawData(
         val activeShift: Shift?,
         val report: MonthlyReport?,
@@ -649,6 +850,9 @@ class DashboardViewModel @Inject constructor(
                 else -> state
             }
         }
+        // After the wizard's own flag, which this reads: the two must never be up
+        // together.
+        .combine(whatsNewFacts) { state, facts -> withWhatsNew(state, facts) }
         .catch { e ->
         emit(DashboardUiState.Error(UserFacingError.message(e, R.string.error_generic)))
     }.stateIn(
@@ -743,6 +947,20 @@ class DashboardViewModel @Inject constructor(
     }
 
     init {
+        whatsNewSession?.let { session ->
+            viewModelScope.launch {
+                // Taken over from the activity and cleared there: see launchedForAction.
+                // Collected rather than read once, so an action that arrives while
+                // this dashboard is alive — a notification tapped with the app in
+                // the background — counts as well.
+                session.launchedForAction.collect { forAction ->
+                    if (forAction) {
+                        launchedForAction.value = true
+                        session.consumeLaunchedForAction()
+                    }
+                }
+            }
+        }
         viewModelScope.launch {
             val userId = authRepository.getCurrentProfile()?.id ?: return@launch
             val settings = settingsRepository.getSettings(userId) ?: return@launch
@@ -1222,5 +1440,11 @@ class DashboardViewModel @Inject constructor(
 
     fun setProjectClockInNote(note: String) {
         _projectClockInNote.value = note
+    }
+
+    override fun onCleared() {
+        // The dialog went with the screen; the activity must not go on waiting for it.
+        whatsNewSession?.setDialogVisible(false)
+        super.onCleared()
     }
 }

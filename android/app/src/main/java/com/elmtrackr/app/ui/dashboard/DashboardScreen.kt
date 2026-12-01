@@ -112,6 +112,10 @@ import com.elmtrackr.app.domain.dashboard.activeDashboardPromo
 import com.elmtrackr.app.domain.orbit.OrbitDashboardState
 import com.elmtrackr.app.ui.orbit.OrbitDashboardCard
 import com.elmtrackr.app.ui.orbit.OrbitDashboardCardUi
+import com.elmtrackr.app.ui.whatsnew.WhatsNewDetails
+import com.elmtrackr.app.ui.whatsnew.WhatsNewDialog
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import com.elmtrackr.app.domain.dashboard.LongShiftNotice
 import androidx.compose.foundation.clickable
 import com.elmtrackr.app.ui.common.appLocale
@@ -199,6 +203,9 @@ private val headerGradient = Brush.linearGradient(
     colorStops = arrayOf(0f to AuroraIndigo, 0.5f to AuroraPlum, 1f to AuroraAqua),
 )
 
+/** "Open my Orbit" starts the year from its first card, wherever it was last left. */
+private const val WHATS_NEW_ORBIT_START_CARD = 0
+
 @Composable
 fun DashboardScreen(
     viewModel: DashboardViewModel = hiltViewModel(),
@@ -211,8 +218,11 @@ fun DashboardScreen(
     onNavigateToProjects: () -> Unit = {},
     /** Opens one shift's form in the Shifts tab — the recap's "Review or edit". */
     onOpenShift: (String) -> Unit = {},
-    /** Opens ElmTrackr Orbit for a year, from the Orbit card. */
-    onOpenOrbit: (year: Int) -> Unit = {},
+    /**
+     * Opens ElmTrackr Orbit for a year: from the Orbit card, which leaves the card
+     * to the viewer, and from the "What's new" sequence, which asks for the first.
+     */
+    onOpenOrbit: (year: Int, startCard: Int?) -> Unit = { _, _ -> },
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val shiftRecap by viewModel.shiftRecap.collectAsStateWithLifecycle()
@@ -223,6 +233,7 @@ fun DashboardScreen(
     val todayEarnings by viewModel.todayEarnings.collectAsStateWithLifecycle()
     val holidayPack by viewModel.holidayPackPromo.collectAsStateWithLifecycle()
     val orbitCard by viewModel.orbitCard.collectAsStateWithLifecycle()
+    val whatsNewDetails by viewModel.whatsNewDetails.collectAsStateWithLifecycle()
     // The device's calendar date, re-read on resume as the season is.
     val calendarToday = rememberDeviceToday(viewModel.calendarClock)
     // Plain remember: restoring the overlay after a tab switch stranded users
@@ -320,8 +331,19 @@ fun DashboardScreen(
                             onAddHolidayPack = viewModel::addHolidayPack,
                             onDismissHolidayPackPromo = viewModel::dismissHolidayPackPromo,
                             orbitCard = orbitCard,
-                            onPlayOrbit = onOpenOrbit,
+                            onPlayOrbit = { year -> onOpenOrbit(year, null) },
                             onDismissOrbitCard = viewModel::dismissOrbitCard,
+                            whatsNewDetails = whatsNewDetails,
+                            whatsNewPackFailures = viewModel.whatsNewPackFailures,
+                            onAddWhatsNewPack = viewModel::addWhatsNewPack,
+                            onWhatsNewFinished = viewModel::markWhatsNewSeen,
+                            onOpenOrbitFromWhatsNew = { year ->
+                                // Recorded and closed first: the viewer opens over a
+                                // dashboard that is already done with the sequence.
+                                viewModel.markWhatsNewSeen()
+                                onOpenOrbit(year, WHATS_NEW_ORBIT_START_CARD)
+                            },
+                            onWhatsNewVisibilityChanged = viewModel::onWhatsNewVisibilityChanged,
                             setupChecklist = setupChecklist,
                             onSetupNavigate = { step ->
                                 viewModel.markSetupStepVisited(step)
@@ -397,6 +419,13 @@ private fun DashboardReady(
     orbitCard: OrbitDashboardCardUi? = null,
     onPlayOrbit: (year: Int) -> Unit = {},
     onDismissOrbitCard: () -> Unit = {},
+    /** What the "What's new" sequence shows beyond `state.whatsNewCards`. */
+    whatsNewDetails: WhatsNewDetails = WhatsNewDetails(),
+    whatsNewPackFailures: Flow<Unit> = emptyFlow(),
+    onAddWhatsNewPack: () -> Unit = {},
+    onWhatsNewFinished: () -> Unit = {},
+    onOpenOrbitFromWhatsNew: (year: Int) -> Unit = {},
+    onWhatsNewVisibilityChanged: (Boolean) -> Unit = {},
     setupChecklist: SetupChecklistUiState? = null,
     onSetupNavigate: (SetupStep) -> Unit = {},
     onRequestPinWidget: () -> Unit = {},
@@ -505,6 +534,25 @@ private fun DashboardReady(
             onEnable = onEnablePaidProjects,
             onDismiss = onDismissPaidProjectsWizard,
         )
+    } else if (state.whatsNewCards.isNotEmpty()) {
+        // The December sequence, in the wizard's place and never beside it: the
+        // `else` is the guarantee, whatever the state says. If both are due the
+        // wizard goes first and this waits for the next launch.
+        DisposableEffect(Unit) {
+            onWhatsNewVisibilityChanged(true)
+            onDispose { onWhatsNewVisibilityChanged(false) }
+        }
+        WhatsNewDialog(
+            cards = state.whatsNewCards,
+            details = whatsNewDetails,
+            onAddPack = onAddWhatsNewPack,
+            onOpenOrbit = {
+                val year = whatsNewDetails.orbitYear
+                if (year != null) onOpenOrbitFromWhatsNew(year) else onWhatsNewFinished()
+            },
+            onFinished = onWhatsNewFinished,
+            packFailures = whatsNewPackFailures,
+        )
     }
 
     // "Clock faces" is a feature toggle. When it is off, the home-screen clock
@@ -553,6 +601,7 @@ private fun DashboardReady(
                     setupChecklistAvailable = setupChecklist != null,
                     projectSummaryAvailable = projectShiftSummary != null,
                     updateWizardVisible = state.showPaidProjectsWizard,
+                    whatsNewVisible = state.whatsNewCards.isNotEmpty(),
                     shiftRecapAvailable = shiftRecap != null,
                     // Already null while a shift runs (see resolveHolidayPackPromo);
                     // checked again here so no caller can put an offer beside a

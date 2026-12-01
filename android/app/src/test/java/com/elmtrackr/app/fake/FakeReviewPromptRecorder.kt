@@ -9,6 +9,7 @@ class FakeReviewPromptRecorder : ReviewPromptRecorder {
     var monthlyReportsViewed = 0
     var reportsExported = 0
     var discouragingEvents = 0
+    var whatsNewShown = 0
 
     override fun noteAppForegrounded() { foregrounds++ }
     override fun noteClockIn() { clockIns++ }
@@ -16,4 +17,5 @@ class FakeReviewPromptRecorder : ReviewPromptRecorder {
     override fun noteMonthlyReportViewed() { monthlyReportsViewed++ }
     override fun noteReportExported() { reportsExported++ }
     override fun noteDiscouragingEvent() { discouragingEvents++ }
+    override fun noteWhatsNewShown() { whatsNewShown++ }
 }

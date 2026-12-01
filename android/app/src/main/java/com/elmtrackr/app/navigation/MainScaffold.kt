@@ -118,10 +118,11 @@ fun MainScaffold(
     pendingDeepLink: String? = null,
     onDeepLinkConsumed: (String) -> Unit = {},
     /**
-     * Opens ElmTrackr Orbit for a year. The viewer is a destination of the outer
+     * Opens ElmTrackr Orbit for a year, on a named card or — with none named —
+     * wherever the viewer would resume. The viewer is a destination of the outer
      * graph — it covers this scaffold's navigation — so opening it is the caller's.
      */
-    onOpenOrbit: (year: Int) -> Unit = {},
+    onOpenOrbit: (year: Int, startCard: Int?) -> Unit = { _, _ -> },
 ) {
     var replayOnboarding by rememberSaveable { mutableStateOf(false) }
     var pendingShiftEditId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -371,7 +372,7 @@ private fun NavGraphBuilder.mainNavGraph(
     pendingReportsLaunch: String?,
     onPendingReportsLaunchConsumed: () -> Unit,
     onOpenReportsTab: (ReportsLaunchRequest) -> Unit,
-    onOpenOrbit: (year: Int) -> Unit,
+    onOpenOrbit: (year: Int, startCard: Int?) -> Unit,
 ) {
     composable(BottomNavItem.DASHBOARD.route) {
         DashboardScreen(
@@ -428,7 +429,7 @@ private fun NavGraphBuilder.mainNavGraph(
                 ReportsLaunchRequest.entries.firstOrNull { it.name == name }
             },
             onPendingLaunchConsumed = onPendingReportsLaunchConsumed,
-            orbitArchive = { OrbitReportsArchive(onOpenYear = onOpenOrbit) },
+            orbitArchive = { OrbitReportsArchive(onOpenYear = { year -> onOpenOrbit(year, null) }) },
         )
     }
     // Registered unconditionally, and gated by PaidProjectsNavGuard rather

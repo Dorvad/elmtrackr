@@ -48,6 +48,8 @@ data class DashboardPromoInputs(
     val projectSummaryAvailable: Boolean,
     /** The update wizard is a full-screen dialog; nothing should stack under it. */
     val updateWizardVisible: Boolean = false,
+    /** The "What's new" sequence is a dialog over the dashboard; the same rule applies. */
+    val whatsNewVisible: Boolean = false,
     val shiftRecapAvailable: Boolean = false,
     /**
      * Whether the Holiday-pack nudge has anything to say: see
@@ -99,7 +101,7 @@ data class DashboardPromoInputs(
  * "show the top one" while tests can assert the whole ranking.
  */
 fun resolveDashboardPromos(inputs: DashboardPromoInputs): List<DashboardPromo> {
-    if (inputs.updateWizardVisible) return emptyList()
+    if (inputs.updateWizardVisible || inputs.whatsNewVisible) return emptyList()
 
     return buildList {
         if (inputs.shiftRecapAvailable) add(DashboardPromo.SHIFT_RECAP)

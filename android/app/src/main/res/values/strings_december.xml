@@ -41,4 +41,31 @@
     <string name="dashboard_holiday_pack_added">Holiday pack added. Pick a face in Appearance.</string>
     <string name="dashboard_holiday_pack_failed">Couldn\'t add the pack. Try again from Faces.</string>
     <string name="dashboard_holiday_pack_dismiss">Dismiss the Holiday pack offer</string>
+
+    <!-- "What's new": the one-time sequence shown to existing users after the update -->
+    <string name="whats_new_skip">Skip</string>
+    <string name="whats_new_next">Next</string>
+    <string name="whats_new_close">Close</string>
+    <!-- Read by screen readers in place of the progress bar. -->
+    <string name="whats_new_step">Step %1$d of %2$d</string>
+
+    <!-- Card 1: the December look -->
+    <string name="whats_new_theme_title">December, lightly</string>
+    <string name="whats_new_theme_body">Snow, a string of lights and a sprig of holly, here for the month. Not your thing? Turn them off in Appearance.</string>
+
+    <!-- Card 2: the Holiday pack -->
+    <string name="whats_new_pack_title">A holiday pack, on us</string>
+    <string name="whats_new_pack_body">Snowfall, Lights, Evergreen and Ribbon. Four new clock faces, free for everyone and yours to keep.</string>
+    <string name="whats_new_pack_add">Add Holiday pack</string>
+    <string name="whats_new_pack_not_now">Not now</string>
+    <string name="whats_new_pack_added">Added to your faces</string>
+    <string name="whats_new_pack_failed">Couldn\'t add the pack. Try again from Faces.</string>
+
+    <!-- Card 3: ElmTrackr Orbit. %1$d in the eyebrow is the year. -->
+    <string name="whats_new_orbit_eyebrow">NEW · YOUR %1$d</string>
+    <string name="whats_new_orbit_title">ElmTrackr Orbit</string>
+    <string name="whats_new_orbit_body">One lap around the sun, told in your shifts: the hours, the habits and the highlights. Worked out on your phone, for your eyes only.</string>
+    <string name="whats_new_orbit_open">Open my Orbit</string>
+    <string name="whats_new_orbit_later">Later. It waits on Home</string>
+    <string name="whats_new_orbit_art_desc">A year drawn as one orbit around the sun</string>
 </resources>
