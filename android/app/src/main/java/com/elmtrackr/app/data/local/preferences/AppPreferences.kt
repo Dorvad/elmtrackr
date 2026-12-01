@@ -79,6 +79,12 @@ object AppPreferenceKeys {
      * never by locale.
      */
     val SEASONAL_TOUCHES = booleanPreferencesKey("seasonal_touches")
+
+    /**
+     * Whether the Appearance screen has been opened since the "Seasonal touches"
+     * row arrived on it. Retires the row's "New" badge, and nothing else.
+     */
+    val SEASONAL_ROW_SEEN = booleanPreferencesKey("seasonal_row_seen")
     val SETUP_CHECKLIST_DISMISSED = booleanPreferencesKey("setup_checklist_dismissed")
     val SETUP_CHECKLIST_VISITED_STEPS = stringSetPreferencesKey("setup_checklist_visited_steps")
     val SETUP_CHECKLIST_CELEBRATED = booleanPreferencesKey("setup_checklist_celebrated")
@@ -206,6 +212,8 @@ data class AppPreferenceValues(
     val reduceMotionEnabled: Boolean = false,
     /** On by default. Only has an effect while a season is in progress. */
     val seasonalTouchesEnabled: Boolean = true,
+    /** Whether the "Seasonal touches" row has lost its "New" badge. */
+    val seasonalRowSeen: Boolean = false,
     val setupChecklistDismissed: Boolean = false,
     val setupChecklistVisitedSteps: Set<String> = emptySet(),
     val setupChecklistCelebrated: Boolean = false,
@@ -318,6 +326,7 @@ class AppPreferencesRepository(private val context: Context) :
                 appLockEnabled = prefs[AppPreferenceKeys.APP_LOCK_ENABLED] ?: false,
                 reduceMotionEnabled = prefs[AppPreferenceKeys.REDUCE_MOTION] ?: false,
                 seasonalTouchesEnabled = prefs[AppPreferenceKeys.SEASONAL_TOUCHES] ?: true,
+                seasonalRowSeen = prefs[AppPreferenceKeys.SEASONAL_ROW_SEEN] ?: false,
                 setupChecklistDismissed = prefs[AppPreferenceKeys.SETUP_CHECKLIST_DISMISSED] ?: false,
                 setupChecklistVisitedSteps = prefs[AppPreferenceKeys.SETUP_CHECKLIST_VISITED_STEPS] ?: emptySet(),
                 setupChecklistCelebrated = prefs[AppPreferenceKeys.SETUP_CHECKLIST_CELEBRATED] ?: false,
@@ -425,6 +434,10 @@ class AppPreferencesRepository(private val context: Context) :
 
     override suspend fun setSeasonalTouches(enabled: Boolean) {
         context.appPreferencesDataStore.edit { it[AppPreferenceKeys.SEASONAL_TOUCHES] = enabled }
+    }
+
+    override suspend fun setSeasonalRowSeen(seen: Boolean) {
+        context.appPreferencesDataStore.edit { it[AppPreferenceKeys.SEASONAL_ROW_SEEN] = seen }
     }
 
     override suspend fun setSetupChecklistDismissed(dismissed: Boolean) {

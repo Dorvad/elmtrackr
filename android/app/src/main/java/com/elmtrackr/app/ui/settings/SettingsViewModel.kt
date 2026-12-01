@@ -177,6 +177,7 @@ class SettingsViewModel @Inject constructor(
         val reduceMotionEnabled: Boolean,
         val recentClockFaces: List<ClockStyle>,
         val storedClockFacePacks: Set<ClockFaceGroup>,
+        val seasonalTouchesEnabled: Boolean,
     )
 
     private val syncHealthFlow = authRepository.observeCurrentProfile().flatMapLatest { profile ->
@@ -234,6 +235,7 @@ class SettingsViewModel @Inject constructor(
                 theme = profileMeta.second,
                 appLockEnabled = profileMeta.third.appLockEnabled,
                 reduceMotionEnabled = profileMeta.third.reduceMotionEnabled,
+                seasonalTouchesEnabled = profileMeta.third.seasonalTouchesEnabled,
                 recentClockFaces = resolveClockFaceRecents(profileMeta.third.recentClockFaces),
                 storedClockFacePacks = ClockFacePacks.resolve(profileMeta.third.installedClockFacePacks),
                 isSaving = syncMeta.first,
@@ -279,6 +281,7 @@ class SettingsViewModel @Inject constructor(
             syncExtras.reduceMotionEnabled,
             syncExtras.recentClockFaces,
             syncExtras.storedClockFacePacks,
+            syncExtras.seasonalTouchesEnabled,
         )
     }
 
@@ -287,6 +290,7 @@ class SettingsViewModel @Inject constructor(
         val theme: String,
         val appLockEnabled: Boolean,
         val reduceMotionEnabled: Boolean,
+        val seasonalTouchesEnabled: Boolean,
         val recentClockFaces: List<ClockStyle>,
         val storedClockFacePacks: Set<ClockFaceGroup>,
         val isSaving: Boolean,
@@ -315,6 +319,7 @@ class SettingsViewModel @Inject constructor(
             accountActionFeedback = extras.accountActionFeedback,
             appLockEnabled = extras.appLockEnabled,
             reduceMotionEnabled = extras.reduceMotionEnabled,
+            seasonalTouchesEnabled = extras.seasonalTouchesEnabled,
             recentClockFaces = extras.recentClockFaces,
             storedClockFacePacks = extras.storedClockFacePacks,
             compensationProfileCount = core.compensationProfiles.size,
@@ -620,6 +625,16 @@ class SettingsViewModel @Inject constructor(
     fun setReduceMotion(enabled: Boolean) {
         viewModelScope.launch {
             appPreferences.setReduceMotion(enabled)
+        }
+    }
+
+    /**
+     * Device-local, like reduce motion, and written straight through for the same
+     * reason: it is not part of the settings form and has nothing to save or discard.
+     */
+    fun setSeasonalTouches(enabled: Boolean) {
+        viewModelScope.launch {
+            appPreferences.setSeasonalTouches(enabled)
         }
     }
 

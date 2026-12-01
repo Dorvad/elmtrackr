@@ -28,6 +28,13 @@ interface FeatureDiscoveryPreferences {
      */
     suspend fun setProjectsGuideSeen(seen: Boolean)
 
+    /**
+     * Records that the Appearance screen has been opened with the "Seasonal
+     * touches" row on it, which retires the row's "New" badge. One-time, like the
+     * two above; the toggle itself is a setting and lives with reduce motion.
+     */
+    suspend fun setSeasonalRowSeen(seen: Boolean)
+
     /** @param month `YYYY-MM`, as printed by [java.time.YearMonth.toString]. */
     suspend fun setRefundReminderDismissedMonth(month: String)
 

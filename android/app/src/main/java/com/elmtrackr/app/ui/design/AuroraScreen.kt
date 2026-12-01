@@ -35,6 +35,12 @@ fun AuroraScreen(
     scrollable: Boolean = true,
     horizontalPadding: Boolean = true,
     showMeshBackground: Boolean = true,
+    /**
+     * Drawn over the background and under the content, filling the screen and not
+     * scrolling with it. Empty by default. The dashboard puts its seasonal snow
+     * here: it has to sit behind the cards, and the cards live inside this shell.
+     */
+    backdrop: @Composable BoxScope.() -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val isTablet = isTabletLayout()
@@ -43,6 +49,7 @@ fun AuroraScreen(
         if (showMeshBackground) {
             AuroraMeshBackground(modifier = Modifier.fillMaxSize())
         }
+        backdrop()
         Surface(
             modifier = Modifier.fillMaxSize(),
             color = if (showMeshBackground) Color.Transparent else MaterialTheme.colorScheme.background,

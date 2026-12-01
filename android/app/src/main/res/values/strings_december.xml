@@ -5,6 +5,10 @@
   tools:ignore below. Until then a device in those languages shows these in English.
 -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <!-- Seasonal touches: the switch on Settings › Appearance & clock, shown through December -->
+    <string name="settings_seasonal_touches">Seasonal touches</string>
+    <string name="settings_seasonal_touches_desc">Snow, lights and a holly sprig through December</string>
+
     <!-- Holiday clock face pack: the group as the store and the picker name it -->
     <string name="clock_group_holiday">Holiday</string>
     <string name="clock_group_holiday_desc">A little December on the clock</string>

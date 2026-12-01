@@ -28,6 +28,13 @@ class FakeFeatureDiscoveryPreferences(
         state.value = state.value.copy(projectsGuideSeen = seen)
     }
 
+    val seasonalRowSeen: Boolean
+        get() = state.value.seasonalRowSeen
+
+    override suspend fun setSeasonalRowSeen(seen: Boolean) {
+        state.value = state.value.copy(seasonalRowSeen = seen)
+    }
+
     val refundReminderDismissedMonth: String?
         get() = state.value.refundReminderDismissedMonth
 

@@ -128,6 +128,7 @@ internal fun SettingsDestination.motionOrder(): Int = when (this) {
 @Composable
 fun SettingsScreen(
     viewModel: SettingsViewModel = hiltViewModel(),
+    seasonalRowDiscovery: SeasonalRowDiscoveryViewModel = hiltViewModel(),
     authState: AuthUiState? = null,
     onSignOut: () -> Unit = {},
     onReplayOnboarding: () -> Unit = {},
@@ -199,6 +200,7 @@ fun SettingsScreen(
     }
 
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val seasonalRowSeen by seasonalRowDiscovery.rowSeen.collectAsStateWithLifecycle()
     // Collected here rather than inside the store so a price arriving from Play
     // recomposes only the settings subtree, not the whole activity.
     val packStorefront by viewModel.packStorefront.collectAsStateWithLifecycle()
@@ -286,6 +288,9 @@ fun SettingsScreen(
                             onDeleteAccount = viewModel::deleteAccount,
                             onDismissAccountFeedback = viewModel::clearAccountActionFeedback,
                             onSyncNow = viewModel::syncNow,
+                            onSeasonalTouchesChange = viewModel::setSeasonalTouches,
+                            seasonalRowSeen = seasonalRowSeen,
+                            onSeasonalRowShown = seasonalRowDiscovery::markRowSeen,
                             onSetAppLockEnabled = viewModel::setAppLockEnabled,
                             onReduceMotionChange = viewModel::setReduceMotion,
                             onInstallClockFacePack = viewModel::installClockFacePack,
@@ -349,6 +354,9 @@ private fun SettingsFormHost(
     onDeleteAccount: () -> Unit,
     onDismissAccountFeedback: () -> Unit,
     onSyncNow: () -> Unit,
+    onSeasonalTouchesChange: (Boolean) -> Unit = {},
+    seasonalRowSeen: Boolean? = true,
+    onSeasonalRowShown: () -> Unit = {},
     onSetAppLockEnabled: (Boolean) -> Unit,
     onReduceMotionChange: (Boolean) -> Unit,
     onInstallClockFacePack: (ClockFaceGroup) -> Unit,
@@ -569,6 +577,9 @@ private fun SettingsFormHost(
                 onBack = onNavigateBack,
                 onTheme = onTheme,
                 onBrowseAllFaces = { onNavigate(SettingsDestination.CLOCK_FACES) },
+                onSeasonalTouchesChange = onSeasonalTouchesChange,
+                seasonalRowSeen = seasonalRowSeen,
+                onSeasonalRowShown = onSeasonalRowShown,
             )
             SettingsDestination.LANGUAGE -> LanguageDetailScreen(onBack = onNavigateBack)
             SettingsDestination.CLOCK_FACES -> ClockFaceStoreScreen(

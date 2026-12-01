@@ -69,6 +69,7 @@ import com.elmtrackr.app.ui.theme.CornerRadius
 import androidx.compose.ui.text.style.TextAlign
 import com.elmtrackr.app.ui.theme.Layout
 import com.elmtrackr.app.ui.theme.Spacing
+import com.elmtrackr.app.ui.theme.auroraSemantics
 import com.elmtrackr.app.ui.theme.auroraSurfaceSub
 
 internal val SettingsAvatarGradient = Brush.linearGradient(
@@ -428,6 +429,11 @@ internal fun SettingsToggleRow(
     enabled: Boolean = true,
     icon: ImageVector? = null,
     iconTint: Color = AuroraIndigo,
+    /**
+     * A short label shown after the title — "New" on a row that has just arrived.
+     * Read out with the title, since the row is one merged node.
+     */
+    badge: String? = null,
 ) {
     val haptic = LocalHapticFeedback.current
     // The whole row is the switch, as one node.
@@ -470,13 +476,33 @@ internal fun SettingsToggleRow(
             Spacer(Modifier.width(Spacing.md))
         }
         Column(modifier = Modifier.weight(1f).padding(end = Spacing.sm)) {
-            Text(
-                title,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Medium,
-                color = if (enabled) MaterialTheme.colorScheme.onSurface
-                else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
-            )
+            val titleColor = if (enabled) MaterialTheme.colorScheme.onSurface
+            else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+            if (badge == null) {
+                Text(
+                    title,
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.Medium,
+                    color = titleColor,
+                )
+            } else {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    // Not weighted: the badge sits against the title, and a long
+                    // title gives way before the badge is pushed off the row.
+                    Text(
+                        title,
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = FontWeight.Medium,
+                        color = titleColor,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    PackBadge(
+                        text = badge,
+                        container = auroraSemantics.infoContainer,
+                        contentColor = auroraSemantics.infoInk,
+                    )
+                }
+            }
             Text(
                 description,
                 style = MaterialTheme.typography.bodySmall,
