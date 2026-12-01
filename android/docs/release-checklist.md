@@ -347,6 +347,100 @@ Android Studio's App Inspection → Background Task Inspector.
 
 ---
 
+## 5c. December look, Holiday pack and "What's new" (1.4.0) **[manual]**
+
+The same release also ships the seasonal look, the free Holiday clock face pack and
+a one-time "What's new" sequence that introduces both, and Orbit, to people who
+already use the app. The rules for who sees the sequence and which cards they get
+are unit-tested; this block is for what only a device shows — an upgrade, a
+launcher, a dialog in a real window.
+
+**Set-up.** The sequence is shown once per install to an account that has finished
+onboarding. To see it again, clear the app's data and sign back in to an existing
+account (which is itself one of the cases below), or install 1.3.4 and upgrade. The
+date is moved with the debug override described in §5b.
+
+### The sequence
+
+- [ ] **Upgrade install.** Install 1.3.4, sign in and complete onboarding, then
+      install the release build over it. Open the app from its icon: the sequence
+      comes up over the dashboard, once the dashboard has loaded. Close it, kill the
+      app and open it again: it does not come back.
+- [ ] **Fresh install.** Install the release build on a clean device, create an
+      account and go through onboarding: the sequence never appears, on that launch
+      or any later one.
+- [ ] **Existing account, new install.** Sign in on a clean install to an account
+      that has already finished onboarding: the sequence appears once. This is by
+      design — the install is new, the user is not.
+- [ ] **Opened for an action.** With the sequence still due, open the app from the
+      "New Shift" launcher shortcut, from a home-screen widget, from the active-shift
+      notification and from `adb shell am start -a android.intent.action.VIEW -d
+      "elmtrackr://orbit"`: it does not appear. Leave the app (Back out of it), then
+      open it from its icon: it appears. Note that `adb shell am start -n …/.MainActivity`
+      is not the launcher's intent and counts as an action; use the icon.
+- [ ] **A running shift.** With a shift running, open the app from its icon: no
+      sequence. Clock out: it appears.
+- [ ] **Paid Projects wizard.** On an account that is also due the Paid Projects
+      wizard, the wizard comes first and the sequence waits for the next launch. The
+      two are never on screen together.
+- [ ] **Every way out.** Skip on card 1; Close (×) on the last card; "Later. It
+      waits on Home"; "Open my Orbit"; the last card's button when the last card is
+      not Orbit; system Back on card 1. Each closes the sequence for good — check
+      each with a fresh set-up. A tap on the dimmed dashboard does nothing.
+- [ ] **Back on each card.** On cards 2 and 3 system Back steps back one card and
+      the progress bar follows. Rotate on card 2: still card 2.
+- [ ] **The variants.** Seasonal touches switched off in Appearance, or the date in
+      January: two cards, the pack first. An account with fewer than 10 shifts in
+      the year, or with Insights off: no Orbit card. The Holiday pack already added:
+      no pack card. All three at once: nothing is shown, and nothing is shown later.
+- [ ] **Add Holiday pack.** On card 2 the button becomes "Added to your faces" with
+      Next under it. The pack is then in Appearance & clock → faces, the face on
+      the dashboard has not changed, and the dashboard's Holiday pack card is gone.
+- [ ] **Open my Orbit.** Opens Orbit on its first card, also when Orbit was left
+      halfway earlier that day. Closing Orbit returns to the dashboard with no
+      sequence on it.
+- [ ] **TalkBack through all three cards.** Focus lands on each card's title as it
+      arrives. The progress bar reads "Step 2 of 3". The illustrations are skipped,
+      except Orbit's, which is described. Skip and Close are announced by name.
+- [ ] **Reduce motion.** With Reduce motion on, cards cross-fade instead of sliding
+      and the snow behind the dialog stands still.
+- [ ] **Hebrew walkthrough.** In-app language עברית: no leftover English, the
+      progress bar fills from the right, Skip and Close are on the left, forward
+      slides the other way, and the illustrations are not mirrored.
+- [ ] **Largest font size and a small screen.** System font at its largest, and
+      separately a small phone: the text scrolls inside the card and the buttons stay
+      at the bottom. Nothing is clipped.
+- [ ] **Dark theme.** Cards 1 and 2 follow the theme; the Orbit card is dark in
+      both.
+
+### What stays out of its way
+
+- [ ] **Dashboard nudges.** While the sequence is up, no card is promoted behind it
+      (the Orbit card, the Holiday pack card, the refund reminder). They are there
+      when it closes.
+- [ ] **Review prompt.** In the session that showed the sequence, export a report or
+      complete a shift on an account that is otherwise due the Play review prompt:
+      it is not requested. (Use the internal test track's review flow; Play shows
+      nothing for a sideloaded build.)
+- [ ] **In-app update.** With a newer build available on the track, open the app
+      while the sequence is due: Play's update sheet does not appear over it, and is
+      offered after the sequence has been closed.
+
+### The season and the pack
+
+- [ ] **Midnight on 31 December.** With the debug date override, leave the
+      dashboard open on 31 December, move the date to 1 January and return to the
+      app: the snow, the lights and the sprig are gone, and so is the Seasonal
+      touches row in Appearance. On 1 December they are back.
+- [ ] **Paid packs on and off.** Build with `paid.clock.face.packs=true` and with
+      `false`. On: the store's featured card and card 2's badge say "Free", and the
+      Holiday pack is added without a purchase. Off: both say "New".
+- [ ] **Kill switches.** `seasonal.enabled=false`: no decor, no Appearance row, and
+      no card 1. `orbit.enabled=false`: no card 3 (and nothing else of Orbit, §5b).
+      With both off and the pack installed, the sequence never appears.
+
+---
+
 ## 6. Play Console — first-time publisher path **[manual]**
 
 1. **Create a developer account** at play.google.com/console ($25 one-time,
@@ -402,3 +496,4 @@ must be unique across all form factors, so `:wear` uses its own range,
 | Sign in with Google | Client shipped and tested; Google Cloud + Supabase config pending (§4b) |
 | Device matrix | Pending (§5) |
 | ElmTrackr Orbit manual QA | Pending (§5b) |
+| December look, Holiday pack and "What's new" manual QA | Pending (§5c) |
