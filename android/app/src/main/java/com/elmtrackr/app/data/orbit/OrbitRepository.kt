@@ -96,9 +96,20 @@ class LocalOrbitRepository @Inject constructor(
     private val refundsRepository: RefundsRepository,
     private val clockFaceUsageDao: ClockFaceUsageDao,
     private val clockFacePreferences: ClockFacePreferences,
+    private val featureFlag: OrbitFeatureFlag,
     @CalendarClock private val calendarClock: Clock,
     @ComputationDispatcher private val computation: CoroutineDispatcher,
 ) : OrbitRepository {
+
+    /**
+     * What the builder is allowed to put in a year. The raise card is in only when
+     * the build's flag says so; it is off by default, and a year built without it is
+     * a complete sequence.
+     *
+     * Read once: the flag is a build constant, and the cache below holds answers
+     * that depend on it.
+     */
+    private val options = OrbitBuildOptions(includeRaise = featureFlag.raiseCard)
 
     /**
      * The last few results, keyed by exactly what they were calculated from.
@@ -143,7 +154,7 @@ class LocalOrbitRepository @Inject constructor(
         val key = load(userId, year) ?: return null
         return mutex.withLock {
             if (cache.containsKey(key)) return@withLock key to cache[key]
-            val built = withContext(computation) { OrbitBuilder.build(key.inputs, key.today, OPTIONS) }
+            val built = withContext(computation) { OrbitBuilder.build(key.inputs, key.today, options) }
             cache[key] = built
             key to built
         }
@@ -203,9 +214,7 @@ class LocalOrbitRepository @Inject constructor(
     private data class CacheKey(val userId: String, val inputs: OrbitInputs, val today: LocalDate)
 
     private companion object {
+        /** This season's year and a couple from the archive. */
         const val CACHE_SIZE = OrbitRepository.CACHED_YEARS
-
-        /** The raise card stays out until it has been checked against real histories (row O7). */
-        val OPTIONS = OrbitBuildOptions()
     }
 }

@@ -7,6 +7,7 @@ import com.elmtrackr.app.domain.model.RefundDirection
 import com.elmtrackr.app.domain.model.RefundProvider
 import com.elmtrackr.app.domain.model.Shift
 import com.elmtrackr.app.domain.orbit.OrbitBuilder
+import com.elmtrackr.app.domain.orbit.OrbitCardId
 import com.elmtrackr.app.domain.orbit.OrbitEdition
 import com.elmtrackr.app.domain.orbit.OrbitFixtures
 import com.elmtrackr.app.domain.orbit.OrbitFixtures.YEAR
@@ -69,10 +70,15 @@ class OrbitRepositoryTest {
     private val usageDao = FakeClockFaceUsageDao()
     private val clockFacePreferences = FakeClockFacePreferences(initial = listOf("FERN", "no-such-face", " vinyl "))
 
-    private val repository = LocalOrbitRepository(
+    private val repository = repository(raiseCard = false)
+
+    /** A repository over the same stores, in a build with the raise card's flag set to [raiseCard]. */
+    private fun repository(raiseCard: Boolean) = LocalOrbitRepository(
         shiftDao, settings, profiles, premiumProfiles, tasks, leave, refunds,
-        usageDao, clockFacePreferences, clock, computation,
+        usageDao, clockFacePreferences, RaiseFlag(raiseCard), clock, computation,
     )
+
+    private class RaiseFlag(override val raiseCard: Boolean) : OrbitFeatureFlag()
 
     private suspend fun seed(shifts: List<Shift>, rate: Double = 50.0) {
         settings.setSettings(OrbitFixtures.settings(refunds = true))
@@ -127,6 +133,53 @@ class OrbitRepositoryTest {
         val summary = repository.summary(USER, YEAR)
         assertTrue(summary.eligible)
         assertEquals(year.cards.size, summary.cardCount)
+    }
+
+    // ── The raise card's flag ─────────────────────────────────────────────────
+
+    /** Six weekdays clocked out at 50 an hour, then six from 1 March at 55. */
+    private fun shiftsAcrossARaise(): List<Shift> {
+        val job = israeliProfile()
+        return weekdayShifts(6, "2026-01-04").map {
+            it.copy(compensationSnapshot = OrbitFixtures.snapshot(job, 50.0))
+        } + weekdayShifts(6, "2026-03-01", prefix = "r").map {
+            it.copy(compensationSnapshot = OrbitFixtures.snapshot(job, 55.0))
+        }
+    }
+
+    @Test
+    fun `with the raise flag off a year that had a raise has no raise card`() = scope.runTest {
+        seed(shiftsAcrossARaise(), rate = 55.0)
+
+        val year = repository(raiseCard = false).year(USER, YEAR)!!
+
+        assertNull(year.raise)
+        assertFalse(OrbitCardId.RAISE in year.cards)
+    }
+
+    @Test
+    fun `with the raise flag on the same year has the card, in its place`() = scope.runTest {
+        seed(shiftsAcrossARaise(), rate = 55.0)
+
+        val withRaise = repository(raiseCard = true).year(USER, YEAR)!!
+        val without = repository(raiseCard = false).year(USER, YEAR)!!
+
+        assertEquals(LocalDate.of(2026, 3, 1), withRaise.raise!!.date)
+        assertEquals(50.0, withRaise.raise!!.oldRate, 0.0)
+        assertEquals(55.0, withRaise.raise!!.newRate, 0.0)
+        assertTrue(OrbitCardId.RAISE in withRaise.cards)
+        assertEquals("the flag adds that one card and changes nothing else", without.cards, withRaise.cards - OrbitCardId.RAISE)
+        assertEquals(without.cards.size + 1, repository(raiseCard = true).summary(USER, YEAR).cardCount)
+    }
+
+    @Test
+    fun `the flag alone does not invent a raise`() = scope.runTest {
+        seed(weekdayShifts(40))
+
+        val year = repository(raiseCard = true).year(USER, YEAR)!!
+
+        assertNull(year.raise)
+        assertFalse(OrbitCardId.RAISE in year.cards)
     }
 
     @Test

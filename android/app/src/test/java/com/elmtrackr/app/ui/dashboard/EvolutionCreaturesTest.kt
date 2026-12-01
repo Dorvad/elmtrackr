@@ -171,15 +171,17 @@ class EvolutionCreaturesTest {
     }
 
     @Test
-    fun `only the Evolution faces and Evergreen move their reading off centre`() {
+    fun `only the Evolution faces, Evergreen and Snowfall move their reading off centre`() {
         // The creature stands where a centred reading would print the elapsed time across
         // its face. Stated over the whole enum so a face added to this pack later without
         // the alignment fails here rather than on someone's dashboard.
         //
-        // Evergreen is the one face outside the pack that does the same, for the same
-        // reason: its tree fills the upper part of the box, so its reading hangs below.
+        // Two Holiday faces do the same, each for its drawing's sake: Evergreen's tree
+        // fills the upper part of the box, so its reading hangs below it; Snowfall's
+        // drift climbs from the bottom, so its reading stands high and leaves the snow
+        // most of the box to rise through.
         val offCentre = ClockFaceGroup.EVOLUTION.faces.map { it.toSupportedOrDefault() }.toSet() +
-            SupportedClockStyle.EVERGREEN
+            SupportedClockStyle.EVERGREEN + SupportedClockStyle.SNOWFALL
         SupportedClockStyle.entries.forEach { style ->
             val centred = style.readingAlignment() == Alignment.Center
             assertEquals("$style: readingAlignment", style !in offCentre, centred)

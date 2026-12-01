@@ -21,7 +21,10 @@ class OrbitColorsContrastTest {
 
     private val allGlowColors = OrbitGlows.flatMap { it.colors }.distinct()
     private val coolColors = (OrbitGlowCool.colors + OrbitGlowCoolAlt.colors).distinct()
-    private val warmColors = OrbitGlowWarm.colors
+    private val warmColors = (OrbitGlowWarm.colors + OrbitGlowWarmAlt.colors).distinct()
+
+    /** A glow as the page paints it at its strongest: [OrbitGlow.MAX_ALPHA] over the base. */
+    private fun painted(glow: Color): Color = glow.copy(alpha = OrbitGlow.MAX_ALPHA).compositeOver(OrbitBackground)
 
     @Test
     fun `headlines and sub-lines hold AA on every glow and on the base`() {
@@ -68,6 +71,59 @@ class OrbitColorsContrastTest {
             val painted = glow.copy(alpha = OrbitGlow.MAX_ALPHA).compositeOver(OrbitBackground)
             assertContrast("OrbitInkSoft on a panel", OrbitInkSoft, OrbitPanel.compositeOver(painted))
         }
+    }
+
+    @Test
+    fun `labels and accents inside the panels of cards 3 to 10 hold AA on the page as painted`() {
+        // Tile labels ("Vacation", "To work", a task's rank) are soft ink in a panel on
+        // every kind of card.
+        for (glow in allGlowColors) {
+            assertContrast("OrbitInkSoft on a panel", OrbitInkSoft, OrbitPanel.compositeOver(painted(glow)))
+        }
+        // The pay ladder's highlighted rung: peach ink on a panel, on a warm card.
+        for (glow in warmColors) {
+            assertContrast("OrbitPeachInk on a panel", OrbitPeachInk, OrbitPanel.compositeOver(painted(glow)))
+        }
+        // Card 4's premium, and card 10's pack badge, which is a panel inside a panel.
+        for (glow in coolColors) {
+            val panel = OrbitPanel.compositeOver(painted(glow))
+            assertContrast("OrbitAquaInk on a panel", OrbitAquaInk, panel)
+            assertContrast("OrbitAquaInk on a panel in a panel", OrbitAquaInk, OrbitPanel.compositeOver(panel))
+        }
+    }
+
+    @Test
+    fun `the bars and dots of cards 3 to 10 stand out from what is behind them`() {
+        // Graphics, so the 3:1 floor, each against the surface it is drawn on at that
+        // surface's lightest.
+        for (glow in warmColors) {
+            val track = OrbitHeatEmpty.compositeOver(glow)
+            assertContrast("a pay-ladder rung on its track", OrbitRung, track, minimum = 3.0)
+            // The highlighted rung's track sits on a panel as well, two lifts above the
+            // page. Over the plum glow at full strength that pair is just under 3:1, so
+            // like soft text in a panel it is held to what the page actually paints.
+            val highlightedTrack = OrbitHeatEmpty.compositeOver(OrbitPanel.compositeOver(painted(glow)))
+            assertContrast("the headline rung on its track", OrbitHighlight, highlightedTrack, minimum = 3.0)
+            assertContrast("a vacation dot", OrbitHighlight, glow, minimum = 3.0)
+            assertContrast("a sick-day ring", OrbitAquaInk, glow, minimum = 3.0)
+        }
+        for (glow in coolColors) {
+            val track = OrbitHeatEmpty.compositeOver(glow)
+            assertContrast("a provider's bar on its track", OrbitHeat, track, minimum = 3.0)
+        }
+    }
+
+    @Test
+    fun `the raise chart's line and labels hold on a cool card`() {
+        for (glow in coolColors + OrbitBackground) {
+            assertContrast("the rate line", OrbitHeat, glow, minimum = 3.0)
+            assertContrast("the raise's ring", OrbitInk, glow, minimum = 3.0)
+            // The old rate's label: main ink on a panel. The quiet bar colour would be
+            // easier to see as a shape, but over the teal glow it leaves the text short of AA.
+            assertContrast("the old rate's label", OrbitInk, OrbitPanel.compositeOver(glow))
+        }
+        // The new rate's label is the dark base on white, like the Share button.
+        assertContrast("the new rate's label", OrbitBackground, OrbitProgress)
     }
 
     @Test
