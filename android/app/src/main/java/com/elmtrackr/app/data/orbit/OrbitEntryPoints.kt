@@ -39,6 +39,15 @@ data class OrbitEntryPointState(
     val notificationApplies: Boolean,
     /** Whether the "Replay your year" launcher shortcut should exist. */
     val shortcutApplies: Boolean,
+    /**
+     * Whether Orbit can be put in front of this user at all: the year has enough
+     * shifts and Insights is on. The season is not part of it — that is what the
+     * three fields above add — so this is the question the "What's new" card asks,
+     * which introduces Orbit whenever the update happens to be installed.
+     *
+     * Only as good as [summary]: false when the year was not priced.
+     */
+    val introducible: Boolean,
     val summary: OrbitSummary?,
 )
 
@@ -79,9 +88,9 @@ class OrbitEntryPoints @Inject constructor(
      * Null when there is nothing to decide — nobody is signed in, the user has no
      * settings yet, or Orbit is switched off in the build.
      *
-     * @param always price the year even when no seasonal surface could show it.
-     *   "What's new" asks this way: its card opens the viewer, which is available
-     *   whenever the year is eligible, in season or not.
+     * @param always price the year outside December and January too. "What's new"
+     *   asks this way: its card opens the viewer, which does not wait for the season.
+     *   With Insights off the year is still not priced — that card is hidden as well.
      */
     suspend fun current(always: Boolean = false): OrbitEntryPointState? {
         val userId = currentUserProvider.currentUserId() ?: return null
@@ -137,7 +146,7 @@ class OrbitEntryPoints @Inject constructor(
         // Decision D7: someone who switched insights off does not want this kind of
         // content put in front of them.
         val hidden = !settings.featuresInsights
-        val wanted = always || (!hidden && OrbitAvailability.inSeason(today))
+        val wanted = !hidden && (always || OrbitAvailability.inSeason(today))
         val summary = if (wanted) orbitRepository.summary(userId, OrbitAvailability.seasonYear(today)) else null
         return Season(today, hidden, summary)
     }
@@ -160,6 +169,8 @@ class OrbitEntryPoints @Inject constructor(
             dashboardState = availability.dashboardState,
             notificationApplies = availability.notificationApplies,
             shortcutApplies = availability.shortcutApplies,
+            // What `resolve` calls "promoted", without the season.
+            introducible = availability.viewerAvailable && availability.archiveVisible,
             summary = season.summary,
         )
     }

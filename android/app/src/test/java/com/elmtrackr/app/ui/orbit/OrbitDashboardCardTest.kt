@@ -75,6 +75,7 @@ class OrbitDashboardCardTest {
         dashboardState = dashboard,
         notificationApplies = false,
         shortcutApplies = true,
+        introducible = true,
         summary = summary,
     )
 

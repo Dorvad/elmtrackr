@@ -64,6 +64,7 @@ class OrbitEntryPointsTest {
         assertEquals(OrbitDashboardState.FIRST_APPEARANCE, state.dashboardState)
         assertTrue(state.notificationApplies)
         assertTrue(state.shortcutApplies)
+        assertTrue(state.introducible)
         assertEquals(orbitYear(2026).summary(), state.summary)
     }
 
@@ -150,6 +151,7 @@ class OrbitEntryPointsTest {
         assertEquals(OrbitDashboardState.NONE, state.dashboardState)
         assertFalse(state.notificationApplies)
         assertFalse(state.shortcutApplies)
+        assertFalse(state.introducible)
         assertEquals(false, state.summary?.eligible)
     }
 
@@ -188,20 +190,28 @@ class OrbitEntryPointsTest {
 
     /** "What's new" opens the viewer, which does not wait for December. */
     @Test
-    fun `asked to, it prices the year outside the season and with Insights off`() = runTest {
+    fun `asked to, it prices the year outside the season`() = runTest {
         clock.now = at("2027-03-10", "12:00")
-        val outOfSeason = entryPoints.current(always = true)!!
-        assertEquals(2026, outOfSeason.seasonYear)
-        assertEquals(true, outOfSeason.summary?.eligible)
-        // Knowing the year is eligible does not put a card on a March dashboard.
-        assertEquals(OrbitDashboardState.NONE, outOfSeason.dashboardState)
 
-        clock.now = at("2026-12-10", "12:00")
+        assertFalse("not unless asked", entryPoints.current()!!.introducible)
+        val state = entryPoints.current(always = true)!!
+
+        assertEquals(2026, state.seasonYear)
+        assertEquals(true, state.summary?.eligible)
+        assertTrue(state.introducible)
+        // Knowing the year is eligible does not put a card on a March dashboard.
+        assertEquals(OrbitDashboardState.NONE, state.dashboardState)
+        assertFalse(state.shortcutApplies)
+    }
+
+    @Test
+    fun `Orbit cannot be introduced to someone with Insights off, and is not priced to try`() = runTest {
         settings.setSettings(OrbitFixtures.settings().copy(featuresInsights = false))
-        val hidden = entryPoints.current(always = true)!!
-        assertEquals(true, hidden.summary?.eligible)
-        assertEquals(OrbitDashboardState.NONE, hidden.dashboardState)
-        assertFalse(hidden.shortcutApplies)
+
+        val state = entryPoints.current(always = true)!!
+
+        assertFalse(state.introducible)
+        assertTrue(repository.summaryRequests.isEmpty())
     }
 
     @Test
