@@ -11,6 +11,7 @@ import com.elmtrackr.app.billing.ClockFacePackStore
 import com.elmtrackr.app.billing.ClockFacePackStorefront
 import com.elmtrackr.app.billing.PackPurchaseEvent
 import com.elmtrackr.app.billing.PackRestoreResult
+import com.elmtrackr.app.data.clockfaces.ClockFacePackInstaller
 import com.elmtrackr.app.data.local.preferences.ClockFacePreferences
 import com.elmtrackr.app.data.repository.CompensationProfilesRepository
 import com.elmtrackr.app.domain.compensation.CompensationResolver
@@ -64,8 +65,13 @@ class SettingsViewModel @Inject constructor(
     private val syncTrigger: SyncTrigger,
     private val appPreferences: AppLockPreferencesStore,
     private val clockFacePreferences: ClockFacePreferences,
-    private val clockFacePackEntitlements: ClockFacePackEntitlements,
+    clockFacePackEntitlements: ClockFacePackEntitlements,
     private val clockFacePackStore: ClockFacePackStore,
+    // The one path that adds or removes a pack, shared with the dashboard. Defaulted
+    // from the two collaborators above so the tests that predate it build the same
+    // installer the app's graph supplies as a singleton.
+    private val clockFacePackInstaller: ClockFacePackInstaller =
+        ClockFacePackInstaller(clockFacePackEntitlements, clockFacePreferences),
 ) : ViewModel() {
 
     private val _isSaving = MutableStateFlow(false)
@@ -445,29 +451,11 @@ class SettingsViewModel @Inject constructor(
     /**
      * Adds a face pack, if the user is entitled to it.
      *
-     * The entitlement check is here rather than in the screen so a future paid pack
-     * cannot be added by a caller that forgot to ask. Today
-     * [com.elmtrackr.app.billing.FreeClockFacePackEntitlements] says yes to
-     * everything, so this is a no-op gate — which is the point of adding it before
-     * there is any billing rather than after.
+     * The work, and the entitlement check that guards it, live in
+     * [ClockFacePackInstaller] so the dashboard adds a pack the same way.
      */
     fun installClockFacePack(pack: ClockFaceGroup) {
-        viewModelScope.launch {
-            if (!clockFacePackEntitlements.isEntitled(pack)) return@launch
-            val prefs = clockFacePreferences.preferences.first()
-            val stored = ClockFacePacks.resolve(prefs.installedClockFacePacks)
-            clockFacePreferences.setInstalledClockFacePacks((stored + pack).map { it.name }.toSet())
-            // Adding a pack retracts the decision to remove it. Leaving the record
-            // behind would be harmless today and wrong the moment the user removes
-            // it again from a different screen: the record has to describe the last
-            // thing they did, not every thing they have ever done.
-            val removed = ClockFacePacks.resolve(prefs.removedClockFacePacks)
-            if (pack in removed) {
-                clockFacePreferences.setRemovedClockFacePacks(
-                    (removed - pack).mapTo(mutableSetOf()) { it.name },
-                )
-            }
-        }
+        viewModelScope.launch { clockFacePackInstaller.install(pack) }
     }
 
     /**
@@ -485,17 +473,7 @@ class SettingsViewModel @Inject constructor(
     ) {
         if (pack.isBundled) return
         viewModelScope.launch {
-            val prefs = clockFacePreferences.preferences.first()
-            val stored = ClockFacePacks.resolve(prefs.installedClockFacePacks)
-            clockFacePreferences.setInstalledClockFacePacks((stored - pack).map { it.name }.toSet())
-            // Recorded, because a pack the user owns is otherwise put back the next
-            // time ownership and installation are reconciled. Absence alone cannot
-            // say whether they removed it or never had it.
-            val removed = ClockFacePacks.resolve(prefs.removedClockFacePacks)
-            clockFacePreferences.setRemovedClockFacePacks(
-                (removed + pack).mapTo(mutableSetOf()) { it.name },
-            )
-            ClockFacePacks.fallbackAfterRemoving(pack, selected)?.let(onSelectionReset)
+            clockFacePackInstaller.remove(pack, selected)?.let(onSelectionReset)
         }
     }
 
