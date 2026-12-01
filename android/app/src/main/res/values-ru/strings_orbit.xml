@@ -252,8 +252,8 @@
     <string name="orbit_pay_ladder_explain">Что означают эти ставки?</string>
     <string name="orbit_rates_title">Что означают ставки</string>
     <!-- Percentages take a no-break space, as the number formatter writes the rates on the card. -->
-    <string name="orbit_rates_base">100\u00A0% — это ваша базовая почасовая ставка.</string>
-    <string name="orbit_rates_premium">Более высокая ставка — это базовая плюс надбавка: за сверхурочные, день отдыха, праздник или что-то ещё, что задано вашими правилами оплаты. Час по ставке 150\u00A0% приносит в полтора раза больше базовой.</string>
+    <string name="orbit_rates_base" formatted="false">100\u00A0% — это ваша базовая почасовая ставка.</string>
+    <string name="orbit_rates_premium" formatted="false">Более высокая ставка — это базовая плюс надбавка: за сверхурочные, день отдыха, праздник или что-то ещё, что задано вашими правилами оплаты. Час по ставке 150\u00A0% приносит в полтора раза больше базовой.</string>
     <string name="orbit_rates_source">Лестница показывает, сколько часов ваши правила оплаты оценили по каждой ставке в этом году. Сами правила — в настройках.</string>
     <string name="orbit_rates_other">В «Другие» собраны ставки, которые встречались реже всего.</string>
     <string name="orbit_rates_close">Понятно</string>

@@ -284,8 +284,8 @@
     </plurals>
     <string name="orbit_pay_ladder_explain">ماذا تعني هذه المعدلات؟</string>
     <string name="orbit_rates_title">معنى المعدلات</string>
-    <string name="orbit_rates_base">‏100% هو معدل أجرك الأساسي بالساعة.</string>
-    <string name="orbit_rates_premium">المعدل الأعلى هو الأساس مضافًا إليه علاوة: للساعات الإضافية، أو يوم الراحة، أو العطلة الرسمية، أو أي شيء آخر تحدّده قواعد أجرك. والساعة بمعدل 150% كسبت مرة ونصف المرة من الأساس.</string>
+    <string name="orbit_rates_base" formatted="false">‏100% هو معدل أجرك الأساسي بالساعة.</string>
+    <string name="orbit_rates_premium" formatted="false">المعدل الأعلى هو الأساس مضافًا إليه علاوة: للساعات الإضافية، أو يوم الراحة، أو العطلة الرسمية، أو أي شيء آخر تحدّده قواعد أجرك. والساعة بمعدل 150% كسبت مرة ونصف المرة من الأساس.</string>
     <string name="orbit_rates_source">يحسب السلّم الساعات التي سعّرتها قواعد أجرك بكل معدل هذا العام. أما القواعد نفسها ففي الإعدادات.</string>
     <string name="orbit_rates_other">«أخرى» تجمع المعدلات الأقل استخدامًا لديك.</string>
     <string name="orbit_rates_close">فهمت</string>
