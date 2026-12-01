@@ -431,11 +431,12 @@ class DashboardViewModel @Inject constructor(
     val whatsNewPackFailures: Flow<Unit> = whatsNewPackFailed.receiveAsFlow()
 
     /**
-     * Set once the Paid Projects wizard has been up in this view model's life. If
-     * both are due the wizard goes first and "What's new" follows on the next
-     * launch — not the moment the wizard is dismissed.
+     * Set once the Paid Projects wizard has been up in this visit. If both are due
+     * the wizard goes first and "What's new" follows on the next launch — not the
+     * moment the wizard is dismissed. Like [launchedForAction], it is let go when the
+     * app leaves the foreground: the next launch usually resumes this view model.
      */
-    private var paidProjectsWizardShown = false
+    private val paidProjectsWizardShown = MutableStateFlow(false)
 
     /** Whether Orbit can be introduced, once that has been worked out. */
     private class OrbitAnswer(val state: OrbitEntryPointState?)
@@ -468,6 +469,7 @@ class DashboardViewModel @Inject constructor(
         val storedPacks: Set<ClockFaceGroup>?,
         val orbitIntroducible: Boolean,
         val launchedForAction: Boolean,
+        val wizardShown: Boolean,
         val closed: Boolean,
         /** Card 2's Add was tapped in this showing; the card stays while it is answered. */
         val packPinned: Boolean,
@@ -484,17 +486,18 @@ class DashboardViewModel @Inject constructor(
             .distinctUntilChanged(),
         clockFacePackInstaller?.storedPacks ?: flowOf(null),
         whatsNewOrbit.filterNotNull(),
-        launchedForAction,
+        combine(launchedForAction, paidProjectsWizardShown) { forAction, wizardShown -> forAction to wizardShown },
         combine(whatsNewClosed, whatsNewPackAdding, whatsNewPackAdded) { closed, adding, added ->
             closed to (adding || added)
         },
-    ) { (seenRelease, seasonalTouches), storedPacks, orbit, forAction, (closed, packPinned) ->
+    ) { (seenRelease, seasonalTouches), storedPacks, orbit, (forAction, wizardShown), (closed, packPinned) ->
         WhatsNewFacts(
             seenRelease = seenRelease,
             seasonalTouchesEnabled = seasonalTouches,
             storedPacks = storedPacks,
             orbitIntroducible = orbit.state?.introducible == true,
             launchedForAction = forAction,
+            wizardShown = wizardShown,
             closed = closed,
             packPinned = packPinned,
         ) as WhatsNewFacts?
@@ -521,7 +524,9 @@ class DashboardViewModel @Inject constructor(
 
     private fun withWhatsNew(state: DashboardUiState, facts: WhatsNewFacts?): DashboardUiState {
         if (state !is DashboardUiState.Ready) return state
-        if (state.showPaidProjectsWizard) paidProjectsWizardShown = true
+        // Remembered from the moment the wizard is up, whether or not the facts are
+        // in yet. Setting it re-runs this with the value set, which is the point.
+        if (state.showPaidProjectsWizard) paidProjectsWizardShown.value = true
         if (facts == null) return state
 
         val installed = facts.storedPacks == null ||
@@ -532,7 +537,7 @@ class DashboardViewModel @Inject constructor(
             onboardingCompleted = state.settings.onboardingCompleted,
             shiftRunning = state.activeShift != null,
             launchedForAction = facts.launchedForAction,
-            otherDialogVisible = paidProjectsWizardShown,
+            otherDialogVisible = state.showPaidProjectsWizard || facts.wizardShown,
             // The device's date and the build's switch, as the decor itself reads them.
             seasonInProgress = SeasonalTheme.seasonInProgress(deviceToday(calendarClock), seasonalFlag.enabled) != null,
             seasonalTouchesEnabled = facts.seasonalTouchesEnabled,
@@ -952,9 +957,13 @@ class DashboardViewModel @Inject constructor(
     init {
         whatsNewSession?.let { session ->
             viewModelScope.launch {
-                // The visit an action began ends when the app leaves the foreground.
+                // The visit ends when the app leaves the foreground, and with it what
+                // was holding the sequence back for the visit's sake.
                 // drop(1): the count as it stands is not a departure.
-                session.visit.drop(1).collect { launchedForAction.value = false }
+                session.visit.drop(1).collect {
+                    launchedForAction.value = false
+                    paidProjectsWizardShown.value = false
+                }
             }
             viewModelScope.launch {
                 // Taken over from the activity and cleared there: see launchedForAction.

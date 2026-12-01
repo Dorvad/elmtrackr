@@ -427,14 +427,37 @@ class DashboardWhatsNewTest {
             assertFalse(after.showPaidProjectsWizard)
             assertTrue("one announcement a visit", after.whatsNewCards.isEmpty())
             assertNull(discovery.whatsNewSeenRelease)
+
+            // The user leaves and comes back from the icon, to the same dashboard:
+            // the wizard is answered, and it is this one's turn.
+            session.onBackgrounded()
+            advanceUntilIdle()
+            assertEquals(listOf(SEASONAL_THEME, HOLIDAY_PACK, ORBIT), vm.cards())
             job.cancel()
 
-            // The next launch: the wizard is answered, and it is this one's turn.
+            // And so it is for a dashboard started afresh.
             val next = buildVm()
             val nextJob = open(next)
             assertEquals(listOf(SEASONAL_THEME, HOLIDAY_PACK, ORBIT), next.cards())
             nextJob.cancel()
         }
+
+    /** Leaving while the wizard is still up must not let the sequence in beside it. */
+    @Test
+    fun `a wizard that is still up keeps the sequence away across a departure`() = runTest {
+        settings.setSettings(existingUser().copy(featuresPaidProjects = false))
+        discovery.setPaidProjectsDiscoveryDismissed(false)
+        val vm = buildVm()
+        val job = open(vm)
+
+        session.onBackgrounded()
+        advanceUntilIdle()
+
+        val ready = vm.uiState.value as DashboardUiState.Ready
+        assertTrue(ready.showPaidProjectsWizard)
+        assertTrue(ready.whatsNewCards.isEmpty())
+        job.cancel()
+    }
 
     // ── Every way out records it ──────────────────────────────────────────────
 
