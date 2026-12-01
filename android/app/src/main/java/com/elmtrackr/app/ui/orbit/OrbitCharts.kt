@@ -62,7 +62,6 @@ import com.elmtrackr.app.ui.theme.OrbitPanel
 import com.elmtrackr.app.ui.theme.OrbitPeachInk
 import com.elmtrackr.app.ui.theme.OrbitProgress
 import com.elmtrackr.app.ui.theme.OrbitRung
-import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.max
 
@@ -501,13 +500,16 @@ internal fun OrbitCreaturePortrait(species: EvolutionSpecies, description: Strin
 
 // ── The raise ────────────────────────────────────────────────────────────────
 
-private val RateChartHeight = 168.dp
+private val RateChartHeight = 184.dp
 
 /** Room kept above the highest level for the label that names it. */
 private val RateLabelRoom = 52.dp
 
-/** How far the lowest level sits above the chart's floor, so it reads as a line and not as the axis. */
-private val RateFloorGap = 30.dp
+/**
+ * How far the lowest level sits above the chart's floor: enough to read as a line and
+ * not as the axis, and to carry the old rate's label under it.
+ */
+private val RateFloorGap = 46.dp
 
 /**
  * The hourly rate through the year as a step line, the raise marked.
@@ -576,18 +578,26 @@ internal fun OrbitRateSteps(
                 val newLeft = if (rtl) corner.x - gap - newWidth else corner.x + gap
                 drawPill(newText, OrbitProgress, newLeft.coerceIn(0f, max(size.width - newWidth, 0f)), corner.y - gap)
 
-                // The old rate, above the stretch before the raise — when that stretch
-                // is long enough to carry it. A raise in the first days of January
-                // leaves no room, and the sentence above the chart has both rates.
+                // The old rate, under the stretch it names and starting where that
+                // stretch does. Under, because the stretch before a raise is often
+                // shorter than its own label — a raise in March leaves two months of
+                // line — and the space below the lower level is the one place the line
+                // never goes. It is left out only if a still lower rate later in the
+                // year runs through that space; the sentence above has both rates.
                 val before = segments.lastOrNull { it.start < raiseAt }
                 if (before != null) {
                     val oldText = measurer.measure(oldLabel, labelStyle.copy(color = OrbitInk), maxLines = 1)
                     val oldWidth = pillWidth(oldText)
-                    val from = minOf(x(before.start), x(raiseAt))
-                    val room = abs(x(raiseAt) - x(before.start)) - gap
-                    if (room >= oldWidth) {
-                        val left = from + (if (rtl) gap else 0f) + (room - oldWidth) / 2f
-                        drawPill(oldText, OrbitBarQuiet, left, y(oldLevel) - gap)
+                    val wanted = if (rtl) x(before.start) - oldWidth else x(before.start)
+                    val left = wanted.coerceIn(0f, max(size.width - oldWidth, 0f))
+                    val crossed = segments.any { other ->
+                        other.level < before.level &&
+                            max(x(other.start), x(other.end)) > left &&
+                            minOf(x(other.start), x(other.end)) < left + oldWidth
+                    }
+                    if (!crossed) {
+                        val top = y(oldLevel) + 8.dp.toPx()
+                        drawPill(oldText, OrbitPanel, left, top + pillHeight(oldText))
                     }
                 }
             }
@@ -614,9 +624,11 @@ private val PillPaddingV = 5.dp
 
 private fun DrawScope.pillWidth(text: TextLayoutResult): Float = text.size.width + PillPaddingH.toPx() * 2f
 
+private fun DrawScope.pillHeight(text: TextLayoutResult): Float = text.size.height + PillPaddingV.toPx() * 2f
+
 /** A rounded label whose bottom edge is at [bottom] and whose left edge is at [left]. */
 private fun DrawScope.drawPill(text: TextLayoutResult, fill: Color, left: Float, bottom: Float) {
-    val height = text.size.height + PillPaddingV.toPx() * 2f
+    val height = pillHeight(text)
     val top = (bottom - height).coerceAtLeast(0f)
     drawRoundRect(
         fill,

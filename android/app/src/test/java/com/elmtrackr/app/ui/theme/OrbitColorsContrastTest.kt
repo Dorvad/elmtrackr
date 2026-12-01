@@ -114,6 +114,19 @@ class OrbitColorsContrastTest {
     }
 
     @Test
+    fun `the raise chart's line and labels hold on a cool card`() {
+        for (glow in coolColors + OrbitBackground) {
+            assertContrast("the rate line", OrbitHeat, glow, minimum = 3.0)
+            assertContrast("the raise's ring", OrbitInk, glow, minimum = 3.0)
+            // The old rate's label: main ink on a panel. The quiet bar colour would be
+            // easier to see as a shape, but over the teal glow it leaves the text short of AA.
+            assertContrast("the old rate's label", OrbitInk, OrbitPanel.compositeOver(glow))
+        }
+        // The new rate's label is the dark base on white, like the Share button.
+        assertContrast("the new rate's label", OrbitBackground, OrbitProgress)
+    }
+
+    @Test
     fun `filled shapes carry their labels`() {
         assertContrast("day chip label", OrbitOnHighlight, OrbitHighlight)
         assertContrast("Share button label", OrbitBackground, OrbitProgress)
