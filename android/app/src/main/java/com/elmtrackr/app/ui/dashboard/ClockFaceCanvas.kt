@@ -173,6 +173,8 @@ internal fun clockFaceForeground(style: SupportedClockStyle, onSurface: Color): 
 internal fun SupportedClockStyle.readingAlignment(): Alignment = when (this) {
     SupportedClockStyle.FERN, SupportedClockStyle.EMBER,
     SupportedClockStyle.DROPLET, SupportedClockStyle.SPARK -> EvolutionReadingAlignment
+    // High in the box, leaving the sky below it for the drift to climb.
+    SupportedClockStyle.SNOWFALL -> SnowfallReadingAlignment
     // The tree stands in the upper part of the box for the same reason the creatures
     // stand in the lower: a centred reading would be printed across it.
     SupportedClockStyle.EVERGREEN -> EvergreenReadingAlignment
@@ -181,6 +183,10 @@ internal fun SupportedClockStyle.readingAlignment(): Alignment = when (this) {
 
 /** High in the box, but not against its edge. See [readingAlignment]. */
 private val EvolutionReadingAlignment = BiasAlignment(horizontalBias = 0f, verticalBias = -0.74f)
+
+/** High in the box, above the drift. The drawing reads the same bias to stop the snow under it. */
+private val SnowfallReadingAlignment =
+    BiasAlignment(horizontalBias = 0f, verticalBias = SNOWFALL_READING_BIAS)
 
 /** Low in the box, under the tree. The drawing reads the same bias to size the tree. */
 private val EvergreenReadingAlignment =

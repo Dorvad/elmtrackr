@@ -22,6 +22,9 @@
     <string name="dashboard_clock_lights_off">LIGHTS OFF</string>
     <string name="dashboard_clock_decorating">DECORATING</string>
     <string name="dashboard_clock_bare_branches">BARE BRANCHES</string>
+    <!-- Evergreen, clocked out with ornaments already on the tree. Working wording:
+         to be confirmed with the other captions in the localisation row. -->
+    <string name="dashboard_clock_decorated_so_far">DECORATED SO FAR</string>
     <string name="dashboard_clock_wrapping">WRAPPING</string>
     <string name="dashboard_clock_ready_to_wrap">READY TO WRAP</string>
 
