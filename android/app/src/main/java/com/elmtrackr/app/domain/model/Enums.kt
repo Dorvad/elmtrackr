@@ -46,6 +46,7 @@ enum class ClockStyle {
     METER, STACKS, JAR, TICKER,
     READOUT, SPARKLINE, GAUGE, MATRIX,
     FERN, EMBER, DROPLET, SPARK,
+    SNOWFALL, LIGHTS, EVERGREEN, RIBBON,
     ;
 
     companion object {

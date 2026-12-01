@@ -97,6 +97,10 @@ internal fun clockStyleDisplayName(style: ClockStyle): String = stringResource(
         ClockStyle.EMBER -> R.string.clock_style_ember
         ClockStyle.DROPLET -> R.string.clock_style_droplet
         ClockStyle.SPARK -> R.string.clock_style_spark
+        ClockStyle.SNOWFALL -> R.string.clock_style_snowfall
+        ClockStyle.LIGHTS -> R.string.clock_style_lights
+        ClockStyle.EVERGREEN -> R.string.clock_style_evergreen
+        ClockStyle.RIBBON -> R.string.clock_style_ribbon
     },
 )
 
@@ -369,6 +373,10 @@ internal fun watchFaceDescription(style: ClockStyle): String = stringResource(
         ClockStyle.EMBER -> R.string.settings_face_ember
         ClockStyle.DROPLET -> R.string.settings_face_droplet
         ClockStyle.SPARK -> R.string.settings_face_spark
+        ClockStyle.SNOWFALL -> R.string.settings_face_snowfall
+        ClockStyle.LIGHTS -> R.string.settings_face_lights
+        ClockStyle.EVERGREEN -> R.string.settings_face_evergreen
+        ClockStyle.RIBBON -> R.string.settings_face_ribbon
     },
 )
 

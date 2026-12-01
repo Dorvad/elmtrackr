@@ -35,6 +35,19 @@ object ClockFacePackOwnership {
             grandfathered.filterNot { it.isBundled }
 
     /**
+     * Whether [pack] may be added by someone who owns [owned].
+     *
+     * Three ways to a yes, and only the last is a record: the pack is bundled, the
+     * pack is free ([ClockFaceGroup.isFree]), or it was bought or grandfathered.
+     * A free pack is never in [owned] — nothing was bought and there is no product
+     * to buy — so it has to be allowed by what it is. Stated once, here, because
+     * the entitlement check and the gallery's Add-or-Buy decision are the same
+     * question and must not be answered separately.
+     */
+    fun mayAdd(pack: ClockFaceGroup, owned: Set<ClockFaceGroup>): Boolean =
+        pack.isBundled || pack.isFree || pack in owned
+
+    /**
      * The packs a refresh recovered: what Play reports, minus what this device
      * already knew it owned.
      *

@@ -242,6 +242,54 @@ class ClockFacePackRestoreTest {
         assertEquals(setOf("NATURE"), facePreferences.installedClockFacePacks)
     }
 
+    /**
+     * The Holiday pack is free, so Play has never heard of it and no restore will
+     * ever report it. That must not read as "not owned, take it away": a restore
+     * only ever adds, and reconciling only ever adds what was acquired.
+     */
+    @Test
+    fun `a restore never removes a free pack`() = runTest {
+        val facePreferences = FakeClockFacePreferences(initialPacks = setOf("HOLIDAY"))
+        val purchases = FakePurchasePreferences(
+            ownedProductIds = setOf(productOf(ClockFaceGroup.PAYDAY)),
+        )
+        val store = FakeClockFacePackStore(owned = setOf(ClockFaceGroup.PAYDAY))
+        val coordinator = coordinator(coordinatorScope(), store, facePreferences, purchases)
+        advanceUntilIdle()
+
+        store.emit(PackPurchaseEvent.Restored(setOf(ClockFaceGroup.PAYDAY)))
+        coordinator.onAppForegrounded()
+        advanceUntilIdle()
+
+        assertEquals(setOf("HOLIDAY", "PAYDAY"), facePreferences.installedClockFacePacks)
+    }
+
+    /**
+     * And the other direction: a free pack the user removed stays removed, and one
+     * they never added is not installed for them. Nothing acquired it, so the
+     * reconcile has no reason to put it back — adding it is the user's choice.
+     */
+    @Test
+    fun `a free pack is never installed by a restore`() = runTest {
+        val facePreferences = FakeClockFacePreferences(initialRemovedPacks = setOf("HOLIDAY"))
+        val purchases = FakePurchasePreferences(
+            ownedProductIds = setOf(ClockFacePackProducts.ALL_PACKS),
+        )
+        val store = FakeClockFacePackStore()
+        val coordinator = coordinator(coordinatorScope(), store, facePreferences, purchases)
+        advanceUntilIdle()
+
+        coordinator.onAppForegrounded()
+        advanceUntilIdle()
+
+        assertFalse("HOLIDAY" in facePreferences.installedClockFacePacks)
+        assertEquals(setOf("HOLIDAY"), facePreferences.removedClockFacePacks)
+        assertEquals(
+            ClockFacePackProducts.purchasablePacks.mapTo(mutableSetOf()) { it.name },
+            facePreferences.installedClockFacePacks,
+        )
+    }
+
     /** Buying a pack retracts an earlier removal of it; so does restoring one. */
     @Test
     fun `acquiring a pack again clears the removal that was on file`() = runTest {

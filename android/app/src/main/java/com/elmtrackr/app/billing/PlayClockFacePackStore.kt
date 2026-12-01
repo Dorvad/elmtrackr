@@ -111,7 +111,7 @@ class PlayClockFacePackStore @Inject constructor(
     }
 
     override suspend fun isEntitled(pack: ClockFaceGroup): Boolean =
-        pack.isBundled || pack in currentOwned()
+        ClockFacePackOwnership.mayAdd(pack, currentOwned())
 
     override suspend fun anyPackRequiresPurchase(): Boolean =
         !currentOwned().containsAll(ClockFacePackProducts.purchasablePacks)
