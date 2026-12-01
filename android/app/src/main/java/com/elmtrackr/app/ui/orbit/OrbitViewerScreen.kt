@@ -245,18 +245,22 @@ private fun OrbitReady(
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val motion = auroraMotionEnabled()
     var paused by remember { mutableStateOf(false) }
+    // A card with something open over itself holds the sequence still. Kept per
+    // card, so nothing a card left behind can hold the one after it.
+    var held by remember(state.index) { mutableStateOf(false) }
+    val waiting = paused || held
     val currentOnNext by rememberUpdatedState(onNext)
 
     // How far through its eight seconds the card on screen is. Kept per card, so a
     // pause resumes where it stopped and a new card starts from nothing.
     val elapsed = remember(state.index) { Animatable(0f) }
-    LaunchedEffect(state.index, paused, autoAdvance, state.isLast) {
+    LaunchedEffect(state.index, waiting, autoAdvance, state.isLast) {
         if (!autoAdvance || state.isLast) {
             // Nothing is counting down, so the segment is simply the current one.
             elapsed.snapTo(1f)
             return@LaunchedEffect
         }
-        if (paused) return@LaunchedEffect
+        if (waiting) return@LaunchedEffect
         val remaining = ((1f - elapsed.value) * CARD_MILLIS).toInt().coerceAtLeast(0)
         elapsed.animateTo(1f, tween(remaining, easing = LinearEasing))
         currentOnNext()
@@ -324,6 +328,7 @@ private fun OrbitReady(
                 year = state.year,
                 hidePay = state.hidePay,
                 personaActions = personaActions,
+                onHold = { held = it },
             )
         }
         if (explicitControls) {

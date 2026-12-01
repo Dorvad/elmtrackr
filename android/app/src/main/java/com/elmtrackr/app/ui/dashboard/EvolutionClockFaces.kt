@@ -267,6 +267,38 @@ private fun DrawScope.drawCreature(
 }
 
 /**
+ * The creature alone at [stage], awake and still: no hour track, no motes, no reading.
+ *
+ * For a place that shows who the creature is rather than how the day is going —
+ * Orbit's favourite-clock card draws the final form this way. The sprite stands on
+ * the bottom edge of the scope, centred, at the largest whole pixel size that fits:
+ * a fractional pixel would blur the edges the art is made of.
+ *
+ * The same [drawCreature] the dashboard uses, so the portrait cannot drift from the
+ * face: an edited sprite or ramp changes both.
+ */
+internal fun DrawScope.drawEvolutionPortrait(
+    species: EvolutionSpecies,
+    stage: Int = EVOLUTION_FINAL_STAGE,
+) {
+    val form = species.forms[stage.coerceIn(0, species.forms.lastIndex)]
+    val columns = form.maxOf { it.length }
+    val px = floor(minOf(size.width / columns, size.height / form.size))
+    if (px < 1f) return
+    drawCreature(
+        form = form,
+        ramp = species.ramp,
+        originX = floor((size.width - columns * px) / 2f),
+        originY = size.height - form.size * px,
+        px = px,
+        // Awake, at the start of the phase: eyes open, looking ahead, nothing moving.
+        running = true,
+        pulse = 0f,
+        flutter = 0,
+    )
+}
+
+/**
  * The eight hours as pips, filling one an hour.
  *
  * The continuous half of the reading. The pip for the hour being worked fills from the

@@ -60,6 +60,15 @@ val OrbitHighlight = AuroraPeach
 /** Text on [OrbitHighlight]. */
 val OrbitOnHighlight = AuroraNavy
 
+/**
+ * A rung of the pay ladder above the base rate that is not the one being pointed at.
+ *
+ * A colour of its own, so those rungs are told from the base rate's quiet bar below
+ * them as well as from the highlighted one. Light, like every mark on these pages: a
+ * mid violet nearer the brand's would sink into the plum glow behind it.
+ */
+val OrbitRung = AuroraDarkWeekendInk
+
 // ── Card glows ────────────────────────────────────────────────────────────────
 
 /**
@@ -93,8 +102,11 @@ val OrbitGlowCoolAlt = OrbitGlow(start = OrbitIndigo, end = OrbitPlum, low = Orb
 /** Warm: streaks, and the persona. */
 val OrbitGlowWarm = OrbitGlow(start = OrbitPlum, end = OrbitEmber, low = OrbitIndigo)
 
+/** Warm, turned the other way: top tasks and time off, which sit beside other warm cards. */
+val OrbitGlowWarmAlt = OrbitGlow(start = OrbitEmber, end = OrbitIndigo, low = OrbitPlum)
+
 /** Every glow, for the contrast test. */
-val OrbitGlows: List<OrbitGlow> = listOf(OrbitGlowCool, OrbitGlowCoolAlt, OrbitGlowWarm)
+val OrbitGlows: List<OrbitGlow> = listOf(OrbitGlowCool, OrbitGlowCoolAlt, OrbitGlowWarm, OrbitGlowWarmAlt)
 
 // ── Entry points ──────────────────────────────────────────────────────────────
 
