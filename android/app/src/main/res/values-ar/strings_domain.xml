@@ -55,7 +55,9 @@
     <string name="clock_style_prism">منشور</string>
     <string name="clock_style_sand">رمل</string>
     <string name="clock_style_blocks">مكعبات</string>
-    <string name="clock_style_orbit">مدار</string>
+    <!-- The face stored as ORBIT. Renamed in 1.4.0, when the year in review took
+         the name ElmTrackr Orbit; only the name people see changed. -->
+    <string name="clock_style_orbit">قمر صناعي</string>
     <string name="clock_style_tide">مدّ وجزر</string>
     <string name="clock_style_sprout">برعم</string>
     <string name="clock_style_metro">مترو</string>

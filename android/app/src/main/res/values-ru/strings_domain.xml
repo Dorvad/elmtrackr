@@ -55,7 +55,9 @@
     <string name="clock_style_prism">Призма</string>
     <string name="clock_style_sand">Песок</string>
     <string name="clock_style_blocks">Блоки</string>
-    <string name="clock_style_orbit">Орбита</string>
+    <!-- The face stored as ORBIT. Renamed in 1.4.0, when the year in review took
+         the name ElmTrackr Orbit; only the name people see changed. -->
+    <string name="clock_style_orbit">Спутник</string>
     <string name="clock_style_tide">Прилив</string>
     <string name="clock_style_sprout">Росток</string>
     <string name="clock_style_metro">Метро</string>
