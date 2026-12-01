@@ -1543,7 +1543,7 @@ internal fun ExpressiveClockCard(
                         stringResource(if (running) R.string.dashboard_clock_evolving else R.string.dashboard_clock_napping)
                     SupportedClockStyle.SNOWFALL -> stringResource(if (running) R.string.dashboard_clock_snow_falling else R.string.dashboard_clock_still_night)
                     SupportedClockStyle.LIGHTS -> stringResource(if (running) R.string.dashboard_clock_lights_on else R.string.dashboard_clock_lights_off)
-                    SupportedClockStyle.EVERGREEN -> stringResource(if (running) R.string.dashboard_clock_decorating else R.string.dashboard_clock_bare_branches)
+                    SupportedClockStyle.EVERGREEN -> stringResource(evergreenCaption(running, daySeconds))
                     SupportedClockStyle.RIBBON -> stringResource(if (running) R.string.dashboard_clock_wrapping else R.string.dashboard_clock_ready_to_wrap)
                     else -> ""
                 },

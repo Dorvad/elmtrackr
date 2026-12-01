@@ -72,6 +72,15 @@ private val EvergreenTrunk = Color(0xFF8A5A3B)
  */
 private val CentredReadingHalfHeight = 22.sp
 
+/**
+ * Where Snowfall's reading sits: high in the box, so the drift below it has most of
+ * the box to rise through. The card places the reading by the same bias.
+ */
+internal const val SNOWFALL_READING_BIAS = -.58f
+
+/** The reading's full line height on this face (`displaySmall`), in `sp` so it follows the font scale. */
+private val SnowfallReadingHeight = 44.sp
+
 // ── Snowfall ──────────────────────────────────────────────────────────────────
 
 /** One column of falling flakes: where it is, and what its flakes look like. */
@@ -142,9 +151,12 @@ internal fun DrawScope.drawSnowfallFace(
     val dusting = 9.dp.toPx()
     val frontWave = 6.dp.toPx()
     val backLift = 7.dp.toPx()
-    val highest = (
-        height / 2f - CentredReadingHalfHeight.toPx() - frontWave - backLift - 4.dp.toPx()
-        ).coerceAtLeast(dusting)
+    // The reading stands in the upper part of the box (SNOWFALL_READING_BIAS), which is
+    // what gives the drift somewhere to go: with a centred reading the snow had 38dp
+    // to climb in a whole day, and 65% and 100% were hard to tell apart.
+    val readingBottom =
+        (height - SnowfallReadingHeight.toPx()) * (1f + SNOWFALL_READING_BIAS) / 2f + SnowfallReadingHeight.toPx()
+    val highest = (height - readingBottom - frontWave - backLift - 4.dp.toPx()).coerceAtLeast(dusting)
     val rise = dusting + (highest - dusting) * dayProgress.coerceIn(0f, 1f)
     val surface = height - rise
 
@@ -308,6 +320,24 @@ private fun DrawScope.drawLightsString(progress: Float, overtime: Boolean, pulse
  * reading leaves above it.
  */
 internal const val EVERGREEN_READING_BIAS = .86f
+
+/**
+ * Evergreen's caption.
+ *
+ * The tree keeps the day's ornaments between shifts, so "clocked out" does not mean
+ * "bare": the first render showed BARE BRANCHES printed over a tree with five
+ * ornaments on it. The caption follows the picture — bare only until the first
+ * ornament is hung, which is one worked hour, exactly as the drawing counts them.
+ */
+@androidx.annotation.StringRes
+internal fun evergreenCaption(running: Boolean, daySeconds: Long): Int = when {
+    running -> com.elmtrackr.app.R.string.dashboard_clock_decorating
+    daySeconds >= SECONDS_PER_ORNAMENT -> com.elmtrackr.app.R.string.dashboard_clock_decorated_so_far
+    else -> com.elmtrackr.app.R.string.dashboard_clock_bare_branches
+}
+
+/** One ornament an hour. */
+private const val SECONDS_PER_ORNAMENT = 3600L
 
 /** The reading's full line height on this face (`displaySmall`), in `sp` for the same reason as above. */
 private val EvergreenReadingHeight = 44.sp
