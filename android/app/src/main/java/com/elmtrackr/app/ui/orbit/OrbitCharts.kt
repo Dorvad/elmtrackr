@@ -1,21 +1,26 @@
 package com.elmtrackr.app.ui.orbit
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -23,6 +28,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.inset
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -30,9 +36,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.min
 import com.elmtrackr.app.domain.orbit.OrbitHeatmap
+import com.elmtrackr.app.ui.dashboard.EvolutionSpecies
+import com.elmtrackr.app.ui.dashboard.drawEvolutionPortrait
 import com.elmtrackr.app.ui.theme.OrbitAquaInk
 import com.elmtrackr.app.ui.theme.OrbitBarQuiet
 import com.elmtrackr.app.ui.theme.OrbitHeat
@@ -41,6 +51,10 @@ import com.elmtrackr.app.ui.theme.OrbitHeatLevelAlphas
 import com.elmtrackr.app.ui.theme.OrbitHighlight
 import com.elmtrackr.app.ui.theme.OrbitInk
 import com.elmtrackr.app.ui.theme.OrbitInkSoft
+import com.elmtrackr.app.ui.theme.OrbitPanel
+import com.elmtrackr.app.ui.theme.OrbitPeachInk
+import com.elmtrackr.app.ui.theme.OrbitRung
+import kotlin.math.floor
 import kotlin.math.max
 
 // The charts of the Orbit cards. All are drawn on a Canvas, and each takes its text
@@ -269,5 +283,209 @@ internal fun OrbitFlightArc(from: String, to: String, modifier: Modifier = Modif
             Text(from, style = MaterialTheme.typography.labelSmall, color = OrbitInkSoft)
             Text(to, style = MaterialTheme.typography.labelSmall, color = OrbitInkSoft)
         }
+    }
+}
+
+// ── Bars ─────────────────────────────────────────────────────────────────────
+
+/**
+ * One horizontal bar: a quiet track with [fraction] of it filled from the start side.
+ *
+ * Anything above zero keeps a visible stub, so "very little" and "none" do not look
+ * the same. Decorative on its own — the row it sits in carries the sentence.
+ *
+ * @param track the unfilled part, or null for a bar that has none.
+ */
+@Composable
+internal fun OrbitBar(
+    fraction: Float,
+    color: Color,
+    modifier: Modifier = Modifier,
+    thickness: Dp = 8.dp,
+    track: Color? = OrbitHeatEmpty,
+) {
+    Canvas(modifier.height(thickness).clearAndSetSemantics { }) {
+        val corner = CornerRadius(size.height / 2f)
+        if (track != null) drawRoundRect(track, cornerRadius = corner)
+        if (fraction <= 0f) return@Canvas
+        val filled = max(size.width * fraction.coerceIn(0f, 1f), size.height)
+        val left = if (layoutDirection == LayoutDirection.Rtl) size.width - filled else 0f
+        drawRoundRect(color, topLeft = Offset(left, 0f), size = Size(filled, size.height), cornerRadius = corner)
+    }
+}
+
+/** What a rung of the pay ladder is, which decides how it is drawn. */
+internal enum class OrbitRungKind {
+    /** The rate the headline names. */
+    HEADLINE,
+
+    /** Any other rate above 100%. */
+    PREMIUM,
+
+    /** The base rate: the ground the ladder stands on. */
+    BASE,
+}
+
+/**
+ * One rung, as finished text.
+ *
+ * @property label the rate: "150%".
+ * @property value the time at it: "37 h".
+ * @property description the rung in words, for a screen reader: "Hours at 150%: 37".
+ * @property fraction how much of its track the bar fills; see `orbitLadderFractions`.
+ */
+internal class OrbitLadderRung(
+    val label: String,
+    val value: String,
+    val description: String,
+    val fraction: Float,
+    val kind: OrbitRungKind,
+)
+
+private val LadderLabelWidth = 60.dp
+private val LadderValueWidth = 76.dp
+
+/** Past this font scale a rung's rate and hours move above its bar instead of beside it. */
+private const val LADDER_INLINE_MAX_SCALE = 1.15f
+
+/**
+ * The pay ladder: one rung per rate, the highest at the top.
+ *
+ * The rate and the hours are figures, not axis marks, so they follow the system font
+ * size in full. At ordinary sizes they sit either side of the bar; when they are too
+ * large for that they move onto a line of their own above it, and the bar takes the
+ * full width.
+ */
+@Composable
+internal fun OrbitLadderChart(rungs: List<OrbitLadderRung>, modifier: Modifier = Modifier) {
+    val inline = LocalDensity.current.fontScale <= LADDER_INLINE_MAX_SCALE
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        rungs.forEach { rung ->
+            val headline = rung.kind == OrbitRungKind.HEADLINE
+            val ink = if (headline) OrbitPeachInk else OrbitInk
+            val fill = when (rung.kind) {
+                OrbitRungKind.HEADLINE -> OrbitHighlight
+                OrbitRungKind.PREMIUM -> OrbitRung
+                OrbitRungKind.BASE -> OrbitBarQuiet
+            }
+            // The base rung has no track: it is the ground, not a length on the scale
+            // the rungs above it share.
+            val track = if (rung.kind == OrbitRungKind.BASE) null else OrbitHeatEmpty
+            val row = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(16.dp))
+                .background(if (headline) OrbitPanel else Color.Transparent)
+                .padding(horizontal = 12.dp, vertical = 8.dp)
+                .clearAndSetSemantics { contentDescription = rung.description }
+            if (inline) {
+                Row(row, verticalAlignment = Alignment.CenterVertically) {
+                    LadderText(rung.label, ink, Modifier.width(LadderLabelWidth), TextAlign.Start)
+                    OrbitBar(rung.fraction, fill, Modifier.weight(1f), thickness = 26.dp, track = track)
+                    LadderText(rung.value, ink, Modifier.width(LadderValueWidth), TextAlign.End)
+                }
+            } else {
+                Column(row) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        LadderText(rung.label, ink, Modifier, TextAlign.Start)
+                        LadderText(rung.value, ink, Modifier, TextAlign.End)
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    OrbitBar(rung.fraction, fill, Modifier.fillMaxWidth(), thickness = 14.dp, track = track)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LadderText(text: String, color: Color, modifier: Modifier, align: TextAlign) {
+    Text(
+        text,
+        modifier = modifier,
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.Bold,
+        color = color,
+        textAlign = align,
+        maxLines = 1,
+        softWrap = false,
+    )
+}
+
+// ── Day dots ─────────────────────────────────────────────────────────────────
+
+private val DayDotGap = 10.dp
+private val DayDotMax = 46.dp
+
+/**
+ * A dot for every day off: filled for vacation, a ring for sick.
+ *
+ * Two shapes as well as two colours, so the kinds are told apart without relying on
+ * colour, and neither reads as the "bad" one — a ring is not a warning. The dots run
+ * from the start side, vacation first.
+ */
+@Composable
+internal fun OrbitDayDots(grid: OrbitDotGrid, description: String, modifier: Modifier = Modifier) {
+    BoxWithConstraints(modifier.fillMaxWidth().semantics { contentDescription = description }) {
+        val columns = grid.columns.coerceAtLeast(1)
+        val dot = min((maxWidth - DayDotGap * (columns - 1)) / columns, DayDotMax)
+        val rows = grid.rows
+        Canvas(
+            Modifier
+                .fillMaxWidth()
+                .height(dot * rows + DayDotGap * (rows - 1).coerceAtLeast(0)),
+        ) {
+            val rtl = layoutDirection == LayoutDirection.Rtl
+            val d = dot.toPx()
+            val pitch = d + DayDotGap.toPx()
+            val ring = 2.5.dp.toPx()
+            repeat(grid.shown) { index ->
+                val column = index % columns
+                val x = column * pitch + d / 2f
+                val centre = Offset(if (rtl) size.width - x else x, (index / columns) * pitch + d / 2f)
+                if (index < grid.vacation) {
+                    drawCircle(OrbitHighlight, radius = d / 2f, center = centre)
+                } else {
+                    drawCircle(OrbitAquaInk, radius = d / 2f - ring / 2f, center = centre, style = Stroke(ring))
+                }
+            }
+        }
+    }
+}
+
+/** The mark beside a legend entry: the same dot or ring the chart draws. */
+@Composable
+internal fun OrbitDayDotMark(filled: Boolean, modifier: Modifier = Modifier) {
+    Canvas(modifier.size(12.dp).clearAndSetSemantics { }) {
+        if (filled) {
+            drawCircle(OrbitHighlight)
+        } else {
+            val ring = 2.dp.toPx()
+            drawCircle(OrbitAquaInk, radius = size.minDimension / 2f - ring / 2f, style = Stroke(ring))
+        }
+    }
+}
+
+// ── The favourite clock's creature ───────────────────────────────────────────
+
+/**
+ * An Evolution creature in its final form, standing on a line.
+ *
+ * The drawing is the clock face's own: the sprite and its colours come from the
+ * Evolution renderer, fitted to this canvas in whole pixels so the pixel art stays
+ * crisp at a size four times the one it has on the dashboard.
+ */
+@Composable
+internal fun OrbitCreaturePortrait(species: EvolutionSpecies, description: String, modifier: Modifier = Modifier) {
+    Canvas(modifier.semantics { contentDescription = description }) {
+        val ground = 14.dp.toPx()
+        inset(left = 0f, top = 0f, right = 0f, bottom = ground) { drawEvolutionPortrait(species) }
+        val y = floor(size.height - ground / 2f)
+        drawLine(
+            OrbitBarQuiet,
+            start = Offset(size.width * 0.2f, y),
+            end = Offset(size.width * 0.8f, y),
+            strokeWidth = 2.dp.toPx(),
+            cap = StrokeCap.Round,
+        )
     }
 }

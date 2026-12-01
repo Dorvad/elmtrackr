@@ -77,6 +77,7 @@ import com.elmtrackr.app.ui.theme.OrbitGlow
 import com.elmtrackr.app.ui.theme.OrbitGlowCool
 import com.elmtrackr.app.ui.theme.OrbitGlowCoolAlt
 import com.elmtrackr.app.ui.theme.OrbitGlowWarm
+import com.elmtrackr.app.ui.theme.OrbitGlowWarmAlt
 import com.elmtrackr.app.ui.theme.OrbitHighlight
 import com.elmtrackr.app.ui.theme.OrbitInk
 import com.elmtrackr.app.ui.theme.OrbitInkSoft
@@ -96,26 +97,46 @@ import java.time.format.TextStyle as DateTextStyle
 // ─────────────────────────────────────────────────────────────────────────────
 // THE CARDS THIS BUILD DRAWS
 //
-// One place, two lists. Row O6 adds the pay ladder, off-hours, top tasks, time off,
-// the commute and the favourite clock by adding each to ORBIT_DRAWN_CARDS and giving
+// One place, two lists. A card is added by putting it in ORBIT_DRAWN_CARDS and giving
 // it a branch in OrbitCard and orbitGlowFor. Until a card is in the set the viewer
 // leaves it out of the sequence and the progress bar, so a year that qualifies for a
-// card this build cannot draw never shows a blank page.
+// card this build cannot draw never shows a blank page. The raise (card 6) is the one
+// still missing; it is drawn in its own row, behind its own flag.
 // ─────────────────────────────────────────────────────────────────────────────
 
 /** The cards this build has a composable for, which is the sequence the viewer shows. */
 internal val ORBIT_DRAWN_CARDS: Set<OrbitCardId> = setOf(
     OrbitCardId.BIG_NUMBER,
     OrbitCardId.WORK_CLOCK,
+    OrbitCardId.PAY_LADDER,
+    OrbitCardId.OFF_HOURS,
+    OrbitCardId.TOP_TASKS,
     OrbitCardId.STREAKS,
+    OrbitCardId.TIME_OFF,
+    OrbitCardId.COMMUTE,
+    OrbitCardId.FAVOURITE_CLOCK,
     OrbitCardId.PERSONA,
 )
 
-/** The soft colour behind [card]. Neighbouring cards differ, so the sequence moves. */
+/**
+ * The soft colour behind [card]. Neighbouring cards differ, so the sequence moves.
+ *
+ * Laid out so that no two cards that can follow one another share a picture, whichever
+ * of the optional ones drop out — with one exception nothing can be done about: in the
+ * shortest sequence, streaks is followed directly by the persona, and both are warm.
+ * The glow also decides the accent ink a card may use: aqua on the cool ones, peach on
+ * the warm, which is what the contrast test holds each to.
+ */
 internal fun orbitGlowFor(card: OrbitCardId): OrbitGlow = when (card) {
     OrbitCardId.BIG_NUMBER -> OrbitGlowCool
     OrbitCardId.WORK_CLOCK -> OrbitGlowCoolAlt
+    OrbitCardId.PAY_LADDER -> OrbitGlowWarm
+    OrbitCardId.OFF_HOURS -> OrbitGlowCool
+    OrbitCardId.TOP_TASKS -> OrbitGlowWarmAlt
     OrbitCardId.STREAKS -> OrbitGlowWarm
+    OrbitCardId.TIME_OFF -> OrbitGlowWarmAlt
+    OrbitCardId.COMMUTE -> OrbitGlowCool
+    OrbitCardId.FAVOURITE_CLOCK -> OrbitGlowCoolAlt
     OrbitCardId.PERSONA -> OrbitGlowWarm
     else -> OrbitGlowCoolAlt
 }
@@ -128,7 +149,14 @@ internal class OrbitPersonaActions(
     val onOpenReports: () -> Unit = {},
 )
 
-/** Draws [card] from [year]. A card not in [ORBIT_DRAWN_CARDS] draws nothing. */
+/**
+ * Draws [card] from [year]. A card not in [ORBIT_DRAWN_CARDS] draws nothing, and
+ * neither does one whose model is missing — the builder decides which cards a year
+ * has, and a card asked for without its model has nothing to say.
+ *
+ * @param onHold a card calls this with true while it has something open over itself
+ *   (the pay ladder's explanation), so the viewer does not move on behind it.
+ */
 @Composable
 internal fun OrbitCard(
     card: OrbitCardId,
@@ -136,11 +164,18 @@ internal fun OrbitCard(
     hidePay: Boolean,
     personaActions: OrbitPersonaActions,
     modifier: Modifier = Modifier,
+    onHold: (Boolean) -> Unit = {},
 ) {
     when (card) {
         OrbitCardId.BIG_NUMBER -> OrbitBigNumberCard(year.bigNumber, modifier)
         OrbitCardId.WORK_CLOCK -> OrbitWorkClockCard(year.workClock, modifier)
+        OrbitCardId.PAY_LADDER -> year.payLadder?.let { OrbitPayLadderCard(it, onHold, modifier) }
+        OrbitCardId.OFF_HOURS -> year.offHours?.let { OrbitOffHoursCard(it, modifier) }
+        OrbitCardId.TOP_TASKS -> year.topTasks?.let { OrbitTopTasksCard(it, modifier) }
         OrbitCardId.STREAKS -> OrbitStreaksCard(year.streaks, modifier)
+        OrbitCardId.TIME_OFF -> year.timeOff?.let { OrbitTimeOffCard(it, modifier) }
+        OrbitCardId.COMMUTE -> year.commute?.let { OrbitCommuteCard(it, modifier) }
+        OrbitCardId.FAVOURITE_CLOCK -> year.favouriteClock?.let { OrbitFavouriteClockCard(it, modifier) }
         OrbitCardId.PERSONA -> OrbitPersonaCardContent(year, hidePay, personaActions, modifier)
         else -> Unit
     }
