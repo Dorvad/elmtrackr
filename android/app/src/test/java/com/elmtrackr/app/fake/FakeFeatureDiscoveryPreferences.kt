@@ -34,4 +34,11 @@ class FakeFeatureDiscoveryPreferences(
     override suspend fun setRefundReminderDismissedMonth(month: String) {
         state.value = state.value.copy(refundReminderDismissedMonth = month)
     }
+
+    val holidayPackPromoDismissedYear: String?
+        get() = state.value.holidayPackPromoDismissedYear
+
+    override suspend fun setHolidayPackPromoDismissedYear(year: String) {
+        state.value = state.value.copy(holidayPackPromoDismissedYear = year)
+    }
 }

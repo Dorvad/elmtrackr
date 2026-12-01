@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  December release (1.4.0). English only for now: Hebrew, Arabic and Russian are
+  written per language in the localisation row (DEC-6), which also removes the
+  tools:ignore below. Until then a device in those languages shows these in English.
+-->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <!-- Holiday clock face pack: the group as the store and the picker name it -->
+    <string name="clock_group_holiday">Holiday</string>
+    <string name="clock_group_holiday_desc">A little December on the clock</string>
+
+    <!-- Holiday faces: the one-line description under each face in the picker -->
+    <string name="settings_face_snowfall">Snow that settles as the day goes on</string>
+    <string name="settings_face_lights">A string of lights that comes on bulb by bulb</string>
+    <string name="settings_face_evergreen">A tree that gains an ornament every hour</string>
+    <string name="settings_face_ribbon">A ribbon that winds around the clock</string>
+
+    <!-- Holiday clock card captions: running / clocked out -->
+    <string name="dashboard_clock_snow_falling">SNOW FALLING</string>
+    <string name="dashboard_clock_still_night">STILL NIGHT</string>
+    <string name="dashboard_clock_lights_on">LIGHTS ON</string>
+    <string name="dashboard_clock_lights_off">LIGHTS OFF</string>
+    <string name="dashboard_clock_decorating">DECORATING</string>
+    <string name="dashboard_clock_bare_branches">BARE BRANCHES</string>
+    <string name="dashboard_clock_wrapping">WRAPPING</string>
+    <string name="dashboard_clock_ready_to_wrap">READY TO WRAP</string>
+
+    <!-- Holiday pack in the face store: the featured card shown through December -->
+    <string name="settings_pack_free">Free</string>
+    <string name="settings_pack_featured_note">4 faces · free for everyone · yours to keep</string>
+    <string name="settings_pack_add_named">Add %1$s pack</string>
+
+    <!-- Holiday pack nudge on the dashboard -->
+    <string name="dashboard_holiday_pack_title">Holiday pack</string>
+    <string name="dashboard_holiday_pack_body">Four December faces, on us</string>
+    <string name="dashboard_holiday_pack_add">Add</string>
+    <string name="dashboard_holiday_pack_added">Holiday pack added. Pick a face in Appearance.</string>
+    <string name="dashboard_holiday_pack_failed">Couldn\'t add the pack. Try again from Faces.</string>
+    <string name="dashboard_holiday_pack_dismiss">Dismiss the Holiday pack offer</string>
+</resources>

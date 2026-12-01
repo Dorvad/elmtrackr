@@ -12,8 +12,10 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.elmtrackr.app.ScreenshotTestApplication
 import com.elmtrackr.app.billing.BillingAvailability
+import com.elmtrackr.app.billing.ClockFacePackProducts
 import com.elmtrackr.app.billing.ClockFacePackStorefront
 import com.elmtrackr.app.domain.model.ClockStyle
+import com.elmtrackr.app.domain.text.BidiText
 import com.elmtrackr.app.ui.theme.ElmTrackrTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -51,6 +53,8 @@ class ClockFaceStoreRenderTest {
         justUnlocked: Set<ClockFaceGroup> = emptySet(),
         startInShop: Boolean = false,
         onBuyPack: (ClockFaceGroup) -> Unit = {},
+        onInstallPack: (ClockFaceGroup) -> Unit = {},
+        holidaySeason: Boolean = false,
     ) {
         ClockFaceStoreScreen(
             selected = ClockStyle.CLASSIC,
@@ -59,7 +63,7 @@ class ClockFaceStoreRenderTest {
             justUnlocked = justUnlocked,
             appVersion = "1.2.4",
             onSelect = {},
-            onInstallPack = {},
+            onInstallPack = onInstallPack,
             onBuyPack = onBuyPack,
             onBuyAllPacks = {},
             onRemovePack = {},
@@ -67,11 +71,16 @@ class ClockFaceStoreRenderTest {
             onDismissUnlocked = {},
             onBack = {},
             startInShop = startInShop,
+            holidaySeason = holidaySeason,
         )
     }
 
+    /** The featured card's button. The pack name is bidi-isolated, as on the shelf's buttons. */
+    private val addHolidayLabel = "Add ${BidiText.isolate("Holiday")} pack"
+
     private fun freshInstallStorefront() = ClockFacePackStorefront(
-        prices = ClockFaceGroup.packs.associateWith { "₪5.00" },
+        // Play prices what it sells, so a free pack has no entry here.
+        prices = ClockFacePackProducts.purchasablePacks.associateWith { "₪5.00" },
         availability = BillingAvailability.AVAILABLE,
     )
 
@@ -98,10 +107,11 @@ class ClockFaceStoreRenderTest {
         composeRule.onNodeWithText("₪5.00").assertDoesNotExist()
 
         composeRule.onNodeWithText("Shop").performClick()
-        // Five packs on the shelf, each with its price in its button.
+        // Every pack that is sold is on the shelf with its price in its button. The
+        // free Holiday pack is on the shelf too and carries none.
         composeRule
             .onAllNodes(hasText("₪5.00", substring = true))
-            .assertCountEquals(ClockFaceGroup.packs.size)
+            .assertCountEquals(ClockFacePackProducts.purchasablePacks.size)
         composeRule
             .onAllNodes(hasContentDescription("Payday", substring = true))
             .onFirst()
@@ -158,7 +168,7 @@ class ClockFaceStoreRenderTest {
                     availablePacks = setOf(ClockFaceGroup.ESSENTIALS, ClockFaceGroup.PROGRESS),
                     storefront = ClockFacePackStorefront(
                         owned = setOf(ClockFaceGroup.PROGRESS),
-                        prices = ClockFaceGroup.packs.associateWith { "₪5.00" },
+                        prices = ClockFacePackProducts.purchasablePacks.associateWith { "₪5.00" },
                         availability = BillingAvailability.AVAILABLE,
                     ),
                     justUnlocked = setOf(ClockFaceGroup.PROGRESS),
@@ -174,6 +184,38 @@ class ClockFaceStoreRenderTest {
             .onAllNodes(hasContentDescription("Gradient ring", substring = true))
             .onFirst()
             .assertIsDisplayed()
+    }
+
+    /**
+     * The Holiday pack with paid packs on and nothing bought: the one card on the
+     * shelf says Add, shows no price, and adding it never goes near a purchase.
+     *
+     * Every other pack is already installed here so the shelf holds exactly one
+     * card, which is what lets "Add" be found without knowing where in the list
+     * it is.
+     */
+    @Test
+    fun `the free holiday pack is added from the shelf and never bought`() {
+        var added: ClockFaceGroup? = null
+        var bought: ClockFaceGroup? = null
+        composeRule.setContent {
+            ElmTrackrTheme(darkTheme = false) {
+                Store(
+                    availablePacks = ClockFaceGroup.entries.toSet() - ClockFaceGroup.HOLIDAY,
+                    storefront = freshInstallStorefront(),
+                    startInShop = true,
+                    onBuyPack = { bought = it },
+                    onInstallPack = { added = it },
+                )
+            }
+        }
+
+        composeRule.onAllNodes(hasText("Holiday", substring = true)).onFirst().assertIsDisplayed()
+        composeRule.onAllNodes(hasText("₪5.00", substring = true)).assertCountEquals(0)
+
+        composeRule.onAllNodes(hasText("Add")).onFirst().performClick()
+        assertEquals(ClockFaceGroup.HOLIDAY, added)
+        assertEquals(null, bought)
     }
 
     /** Billing down means an explanation, never a button that can only fail. */
@@ -195,5 +237,108 @@ class ClockFaceStoreRenderTest {
             .onAllNodes(hasText("Purchases are unavailable on this device right now."))
             .onFirst()
             .assertIsDisplayed()
+    }
+
+    /**
+     * December, with the Holiday pack not yet added: it leads the tab the user
+     * lands on, says it is free where other packs carry prices, and its one button
+     * adds it without going near a purchase.
+     */
+    @Test
+    fun `in December the holiday pack is featured above your faces and added from there`() {
+        var added: ClockFaceGroup? = null
+        var bought: ClockFaceGroup? = null
+        composeRule.setContent {
+            ElmTrackrTheme(darkTheme = false) {
+                Store(
+                    availablePacks = setOf(ClockFaceGroup.ESSENTIALS),
+                    storefront = freshInstallStorefront(),
+                    onBuyPack = { bought = it },
+                    onInstallPack = { added = it },
+                    holidaySeason = true,
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("ESSENTIALS · INCLUDED").assertIsDisplayed()
+        composeRule
+            .onNodeWithContentDescription(
+                "Holiday, A little December on the clock, Free, 4 faces · free for everyone · yours to keep",
+            )
+            .assertIsDisplayed()
+        for (face in listOf("Snowfall", "Lights", "Evergreen", "Ribbon")) {
+            composeRule.onNodeWithContentDescription(face).assertIsDisplayed()
+        }
+
+        composeRule.onNodeWithContentDescription(addHolidayLabel).performClick()
+        assertEquals(ClockFaceGroup.HOLIDAY, added)
+        assertEquals(null, bought)
+    }
+
+    /**
+     * Where nothing is for sale, "Free" on one pack would suggest the others cost
+     * money, so the featured card wears no such claim. The app version here is
+     * older than the pack, so it is not "New" either.
+     */
+    @Test
+    fun `the featured card does not say free when every pack is free`() {
+        composeRule.setContent {
+            ElmTrackrTheme(darkTheme = false) {
+                Store(
+                    availablePacks = setOf(ClockFaceGroup.ESSENTIALS),
+                    storefront = ClockFacePackStorefront(
+                        owned = ClockFacePackProducts.purchasablePacks.toSet(),
+                        availability = BillingAvailability.AVAILABLE,
+                    ),
+                    holidaySeason = true,
+                )
+            }
+        }
+
+        composeRule
+            .onNodeWithContentDescription(
+                "Holiday, A little December on the clock, 4 faces · free for everyone · yours to keep",
+            )
+            .assertIsDisplayed()
+    }
+
+    /** The featuring is seasonal and ends with the pack: no card once it is the user's, or out of season. */
+    @Test
+    fun `nothing is featured outside December or once the pack has been added`() {
+        composeRule.setContent {
+            ElmTrackrTheme(darkTheme = false) {
+                Store(
+                    availablePacks = setOf(ClockFaceGroup.ESSENTIALS, ClockFaceGroup.HOLIDAY),
+                    storefront = freshInstallStorefront(),
+                    holidaySeason = true,
+                )
+            }
+        }
+
+        composeRule.onAllNodes(hasContentDescription(addHolidayLabel)).assertCountEquals(0)
+        // Added, it is an ordinary section of the user's own faces.
+        composeRule.onNodeWithText("HOLIDAY").assertIsDisplayed()
+    }
+
+    /**
+     * A free pack on the shelf is addable without having been bought. It is
+     * described to a screen reader as free, not as owned.
+     */
+    @Test
+    fun `the free holiday pack on the shelf is described as free, not owned`() {
+        composeRule.setContent {
+            ElmTrackrTheme(darkTheme = false) {
+                Store(
+                    availablePacks = ClockFaceGroup.entries.toSet() - ClockFaceGroup.HOLIDAY,
+                    storefront = freshInstallStorefront(),
+                    startInShop = true,
+                )
+            }
+        }
+
+        composeRule
+            .onNodeWithContentDescription("Holiday, A little December on the clock, 4 faces, Free")
+            .assertIsDisplayed()
+        composeRule.onAllNodes(hasContentDescription("Owned", substring = true)).assertCountEquals(0)
     }
 }

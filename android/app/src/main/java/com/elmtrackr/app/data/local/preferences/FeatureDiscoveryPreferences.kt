@@ -30,4 +30,11 @@ interface FeatureDiscoveryPreferences {
 
     /** @param month `YYYY-MM`, as printed by [java.time.YearMonth.toString]. */
     suspend fun setRefundReminderDismissedMonth(month: String)
+
+    /**
+     * Silences the dashboard's Holiday-pack nudge for one December.
+     *
+     * @param year the calendar year, as printed by [java.time.Year.toString].
+     */
+    suspend fun setHolidayPackPromoDismissedYear(year: String)
 }

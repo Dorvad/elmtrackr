@@ -6,6 +6,8 @@ import androidx.compose.animation.EnterTransition
 import com.elmtrackr.app.ui.common.asString
 import androidx.compose.ui.graphics.compositeOver
 import com.elmtrackr.app.ui.theme.labelOnFill
+import com.elmtrackr.app.ui.seasonal.rememberDeviceToday
+import com.elmtrackr.app.ui.theme.contrastRatio
 import com.elmtrackr.app.ui.theme.readableInk
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -95,6 +97,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalDensity
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.elmtrackr.app.domain.ShiftDurationCalculator
 import com.elmtrackr.app.domain.PayrollCalculator
@@ -208,6 +211,9 @@ fun DashboardScreen(
     val projectShiftSummary by viewModel.projectShiftSummary.collectAsStateWithLifecycle()
     val setupChecklist by viewModel.setupChecklist.collectAsStateWithLifecycle()
     val todayEarnings by viewModel.todayEarnings.collectAsStateWithLifecycle()
+    val holidayPack by viewModel.holidayPackPromo.collectAsStateWithLifecycle()
+    // The device's calendar date, re-read on resume as the season is.
+    val calendarToday = rememberDeviceToday(viewModel.calendarClock)
     // Plain remember: restoring the overlay after a tab switch stranded users
     // inside task management when they came back to the dashboard.
     var showTasks by remember { mutableStateOf(false) }
@@ -289,6 +295,15 @@ fun DashboardScreen(
                             onEnablePaidProjects = viewModel::enablePaidProjectsFromWizard,
                             onDismissPaidProjectsWizard = viewModel::dismissPaidProjectsWizard,
                             onDismissRefundReminder = viewModel::dismissRefundReminder,
+                            holidayPackPromo = resolveHolidayPackPromo(
+                                promo = holidayPack,
+                                today = calendarToday,
+                                selected = state.settings?.clockStyle,
+                                shiftRunning = state.activeShift != null,
+                            ),
+                            holidayPackShowsFree = holidayPack?.sellsPacks == true,
+                            onAddHolidayPack = viewModel::addHolidayPack,
+                            onDismissHolidayPackPromo = viewModel::dismissHolidayPackPromo,
                             setupChecklist = setupChecklist,
                             onSetupNavigate = { step ->
                                 viewModel.markSetupStepVisited(step)
@@ -355,6 +370,11 @@ private fun DashboardReady(
     onEnablePaidProjects: () -> Unit = {},
     onDismissPaidProjectsWizard: () -> Unit = {},
     onDismissRefundReminder: () -> Unit = {},
+    /** What the Holiday-pack nudge shows, or null for nothing. See [resolveHolidayPackPromo]. */
+    holidayPackPromo: HolidayPackPromoUi? = null,
+    holidayPackShowsFree: Boolean = false,
+    onAddHolidayPack: () -> Unit = {},
+    onDismissHolidayPackPromo: () -> Unit = {},
     setupChecklist: SetupChecklistUiState? = null,
     onSetupNavigate: (SetupStep) -> Unit = {},
     onRequestPinWidget: () -> Unit = {},
@@ -512,6 +532,10 @@ private fun DashboardReady(
                     projectSummaryAvailable = projectShiftSummary != null,
                     updateWizardVisible = state.showPaidProjectsWizard,
                     shiftRecapAvailable = shiftRecap != null,
+                    // Already null while a shift runs (see resolveHolidayPackPromo);
+                    // checked again here so no caller can put an offer beside a
+                    // running clock.
+                    holidayPackPromoEligible = holidayPackPromo != null && activeShift == null,
                 ),
             )
 
@@ -752,6 +776,24 @@ private fun DashboardReady(
                 }
             }
 
+            // Under the clock, where the checklist goes and never beside it: the
+            // slot holds one occupant, and this one ranks last.
+            val holidayCard: (@Composable () -> Unit)? = holidayPackPromo
+                ?.takeIf { promo == DashboardPromo.HOLIDAY_PACK }
+                ?.let { holidayState ->
+                @Composable {
+                    HolidayPackPromoCard(
+                        state = holidayState,
+                        showFreeBadge = holidayPackShowsFree,
+                        onAdd = onAddHolidayPack,
+                        onDismiss = onDismissHolidayPackPromo,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .auroraEnter(index = 2),
+                    )
+                }
+            }
+
             if (isTablet) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -765,6 +807,7 @@ private fun DashboardReady(
                         clockCard()
                         projectCard?.invoke()
                         setupCard?.invoke()
+                        holidayCard?.invoke()
                     }
                     Column(
                         modifier = Modifier.weight(0.58f),
@@ -790,6 +833,8 @@ private fun DashboardReady(
                 projectCard?.invoke()
 
                 setupCard?.invoke()
+
+                holidayCard?.invoke()
 
                 MonthSummaryCard(
                     report       = state.monthlyReport,
@@ -1077,7 +1122,11 @@ private fun DashboardClockSection(
                 SupportedClockStyle.FERN,
                 SupportedClockStyle.EMBER,
                 SupportedClockStyle.DROPLET,
-                SupportedClockStyle.SPARK -> ExpressiveClockCard(
+                SupportedClockStyle.SPARK,
+                SupportedClockStyle.SNOWFALL,
+                SupportedClockStyle.LIGHTS,
+                SupportedClockStyle.EVERGREEN,
+                SupportedClockStyle.RIBBON -> ExpressiveClockCard(
                     style = renderStyle,
                     activeShift = activeShift,
                     elapsedSeconds = elapsedSeconds,
@@ -1381,8 +1430,27 @@ private fun AuroraClockCard(
 
 // â”€â”€ Month summary â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
+/**
+ * Ribbon's reading: one size down from the other faces, and no larger than the ring
+ * can hold.
+ *
+ * The ring is drawn at a fixed size in dp, and the reading sits inside it. A type
+ * size in sp grows with the system font scale and the ring does not, so at 200% the
+ * digits ran across the ribbon on both sides. The size is therefore capped in dp at
+ * what fits the ring's inner width; at the default font scale that is the style's
+ * own size, so nothing changes there. The "since" line and the button below still
+ * follow the font scale.
+ */
 @Composable
-private fun ExpressiveClockCard(
+private fun ribbonReadingStyle(): androidx.compose.ui.text.TextStyle {
+    val base = MaterialTheme.typography.headlineMedium
+    val cap = with(LocalDensity.current) { RibbonReadingMaxSize.toSp() }
+    if (base.fontSize.value <= cap.value) return base
+    return base.copy(fontSize = cap, lineHeight = cap * (base.lineHeight.value / base.fontSize.value))
+}
+
+@Composable
+internal fun ExpressiveClockCard(
     style: SupportedClockStyle,
     activeShift: Shift?,
     elapsedSeconds: Long,
@@ -1400,6 +1468,14 @@ private fun ExpressiveClockCard(
      * device has no rate configured".
      */
     telemetry: ClockFaceTelemetry? = null,
+    /**
+     * The reading to show while clocked out, in place of the wall clock.
+     *
+     * Null everywhere in the app: an idle face shows the current time in the work
+     * zone. Screenshot tests pass a fixed string, because a golden image that
+     * contains the minute it was recorded in cannot match on any later run.
+     */
+    idleReading: String? = null,
 ) {
     val running = activeShift != null
     // Only the faces that draw text need one, and it can only be obtained in
@@ -1433,17 +1509,22 @@ private fun ExpressiveClockCard(
     )
     ExpressiveClockPulse(running = running) { pulse ->
     val background = clockFacePlate(style, MaterialTheme.colorScheme.surface)
-    val dark = style.hasDarkPlate()
-    val foreground = if (dark) Color.White else MaterialTheme.colorScheme.onSurface
+    val plateBrush = clockFacePlateBrush(style)
+    val foreground = clockFaceForeground(style, MaterialTheme.colorScheme.onSurface)
     val faceTrack = MaterialTheme.colorScheme.surfaceVariant
     val accent = clockFaceAccent(style, overtime)
+    // What the "since" line and the button stand on. The plate for every face but
+    // Snowfall, whose drift runs down behind them — so their inks are worked out
+    // against the snow, not against the night sky above it.
+    val ground = clockFaceGround(style, background)
+    val groundForeground = clockFaceGroundForeground(style, foreground)
     // Worked out per face rather than fixed. White on the raw accent measured 1.5:1 on
     // gold and about 2:1 on aqua and peach — half the faces — and while a shift ran the
     // accent label on a 12% tint of itself fell to 1.9:1. The fill is what the button
     // actually paints over this plate, so the label is checked against that.
-    val runningFill = accent.copy(alpha = if (dark) .25f else .12f)
+    val runningFill = accent.copy(alpha = if (style.hasDarkGround()) .25f else .12f)
     val buttonLabel = if (running) {
-        readableInk(accent, runningFill.compositeOver(background))
+        readableInk(accent, runningFill.compositeOver(ground))
     } else {
         labelOnFill(accent)
     }
@@ -1459,7 +1540,14 @@ private fun ExpressiveClockCard(
         colors = CardDefaults.cardColors(containerColor = background),
         elevation = CardDefaults.cardElevation(0.dp),
     ) {
-        Column(Modifier.fillMaxWidth().padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                // A gradient plate is painted over the card's flat one.
+                .then(if (plateBrush != null) Modifier.background(plateBrush) else Modifier)
+                .padding(ClockFaceCardInset),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
             Text(
                 when (style) {
                     SupportedClockStyle.FOCUS -> stringResource(if (running) R.string.dashboard_clock_focus_session else R.string.dashboard_clock_ready_to_focus)
@@ -1488,6 +1576,10 @@ private fun ExpressiveClockCard(
                     SupportedClockStyle.FERN, SupportedClockStyle.EMBER,
                     SupportedClockStyle.DROPLET, SupportedClockStyle.SPARK ->
                         stringResource(if (running) R.string.dashboard_clock_evolving else R.string.dashboard_clock_napping)
+                    SupportedClockStyle.SNOWFALL -> stringResource(if (running) R.string.dashboard_clock_snow_falling else R.string.dashboard_clock_still_night)
+                    SupportedClockStyle.LIGHTS -> stringResource(if (running) R.string.dashboard_clock_lights_on else R.string.dashboard_clock_lights_off)
+                    SupportedClockStyle.EVERGREEN -> stringResource(if (running) R.string.dashboard_clock_decorating else R.string.dashboard_clock_bare_branches)
+                    SupportedClockStyle.RIBBON -> stringResource(if (running) R.string.dashboard_clock_wrapping else R.string.dashboard_clock_ready_to_wrap)
                     else -> ""
                 },
                 style = MaterialTheme.typography.labelSmall,
@@ -1518,6 +1610,7 @@ private fun ExpressiveClockCard(
                             textMeasurer = textMeasurer,
                         ),
                         pulse = pulse(),
+                        bleed = ClockFaceCardBleed,
                     )
                 }
                 if (style.drawsOwnReading()) {
@@ -1563,6 +1656,7 @@ private fun ExpressiveClockCard(
                         style = when (style) {
                             SupportedClockStyle.BOLD -> MaterialTheme.typography.displayLarge
                             SupportedClockStyle.FOCUS -> MaterialTheme.typography.displayMedium
+                            SupportedClockStyle.RIBBON -> ribbonReadingStyle()
                             else -> MaterialTheme.typography.displaySmall
                         }.let { base ->
                             base.copy(
@@ -1579,10 +1673,10 @@ private fun ExpressiveClockCard(
                         // so a direct read froze at the minute the dashboard was
                         // opened. The work zone, not the device's, for the same
                         // reason every other time on this screen uses it.
-                        rememberCurrentInstant(MINUTE_MILLIS)
+                        idleReading ?: rememberCurrentInstant(MINUTE_MILLIS)
                             .atZone(LocalWorkZone.current)
                             .format(rememberWallTimeFormatter()),
-                        style = if (style == SupportedClockStyle.BOLD) MaterialTheme.typography.displayLarge else if (style == SupportedClockStyle.FOCUS) MaterialTheme.typography.displayMedium else MaterialTheme.typography.displaySmall,
+                        style = if (style == SupportedClockStyle.BOLD) MaterialTheme.typography.displayLarge else if (style == SupportedClockStyle.FOCUS) MaterialTheme.typography.displayMedium else if (style == SupportedClockStyle.RIBBON) ribbonReadingStyle() else MaterialTheme.typography.displaySmall,
                         fontWeight = if (style == SupportedClockStyle.FOCUS) FontWeight.Light else FontWeight.Bold,
                         color = foreground,
                         textAlign = TextAlign.Center,
@@ -1592,12 +1686,23 @@ private fun ExpressiveClockCard(
             }
             if (activeShift != null) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.dashboard_since_time, formatInstantTime(activeShift.startTime)), style = MaterialTheme.typography.bodySmall, color = foreground.copy(alpha = .65f))
+                    Text(stringResource(R.string.dashboard_since_time, formatInstantTime(activeShift.startTime)), style = MaterialTheme.typography.bodySmall, color = groundForeground.copy(alpha = .65f))
                     IconButton(onClick = onEditStartTime, modifier = Modifier.size(48.dp)) {
-                        Icon(Icons.Filled.Edit, stringResource(R.string.dashboard_edit_start_time), tint = foreground.copy(alpha = .6f), modifier = Modifier.size(18.dp))
+                        Icon(Icons.Filled.Edit, stringResource(R.string.dashboard_edit_start_time), tint = groundForeground.copy(alpha = .6f), modifier = Modifier.size(18.dp))
                     }
                 }
-            } else Text(stringResource(R.string.dashboard_tap_to_start), style = MaterialTheme.typography.bodySmall, color = foreground.copy(alpha = .6f))
+            } else Text(
+                stringResource(R.string.dashboard_tap_to_start),
+                style = MaterialTheme.typography.bodySmall,
+                // 60% of the ink, exactly as before, wherever that reads — which is
+                // every face that existed before the Holiday pack, so their pixels do
+                // not move. On a tinted plate the theme did not choose (Ribbon's) 60%
+                // lands a hair under AA, and only there is the ink strengthened.
+                color = groundForeground.copy(alpha = .6f).let { soft ->
+                    val drawn = soft.compositeOver(ground)
+                    if (contrastRatio(drawn, ground) >= 4.5f) soft else readableInk(drawn, ground)
+                },
+            )
             Spacer(Modifier.height(12.dp))
             Button(
                 onClick = if (running) onClockOut else onClockIn,
@@ -2053,12 +2158,16 @@ internal fun DashboardReadyPreview(
     shiftRecap: DashboardViewModel.ShiftRecap? = null,
     onOpenShift: (String) -> Unit = {},
     onSetRate: () -> Unit = {},
+    holidayPackPromo: HolidayPackPromoUi? = null,
+    holidayPackShowsFree: Boolean = false,
 ) {
     DashboardReady(
         state = state,
         shiftRecap = shiftRecap,
         onOpenShift = onOpenShift,
         onSetRate = onSetRate,
+        holidayPackPromo = holidayPackPromo,
+        holidayPackShowsFree = holidayPackShowsFree,
         onClockIn = {},
         onClockOut = {},
         onEditStartTime = { _, _ -> },

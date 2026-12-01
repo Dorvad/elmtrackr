@@ -99,6 +99,22 @@ android {
             localProps.getProperty("paid.clock.face.packs", "true").toBoolean().toString(),
         )
 
+        // Kill switch for the seasonal touches (the December snow, lights and holly
+        // sprig on the dashboard, their Appearance row, and the "What's new" card
+        // that introduces them). On by default.
+        //
+        // A flag for the same reason the one above is: if the decor misbehaves on
+        // some device after release, turning it off should be a local.properties
+        // line and a rebuild rather than a revert. It does not touch the Holiday
+        // clock face pack, which is ordinary catalogue content.
+        //
+        // Set `seasonal.enabled=false` in local.properties to switch it off.
+        buildConfigField(
+            "boolean",
+            "SEASONAL_ENABLED",
+            localProps.getProperty("seasonal.enabled", "true").toBoolean().toString(),
+        )
+
         vectorDrawables {
             useSupportLibrary = true
         }

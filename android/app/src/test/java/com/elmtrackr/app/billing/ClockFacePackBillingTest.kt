@@ -34,11 +34,130 @@ class ClockFacePackBillingTest {
      */
     @Test
     fun `every sellable pack has a product id and every id maps back`() {
-        ClockFaceGroup.packs.forEach { pack ->
+        // Every pack that is not free is sold: the guard still covers a pack added to
+        // the catalogue tomorrow, which is sellable unless it says otherwise.
+        assertEquals(
+            ClockFaceGroup.packs.filterNot { it.isFree },
+            ClockFacePackProducts.purchasablePacks,
+        )
+        ClockFacePackProducts.purchasablePacks.forEach { pack ->
             val id = ClockFacePackProducts.productId(pack)
             assertTrue("$pack has no product id", id != null)
             assertEquals(pack, ClockFacePackProducts.packOf(id!!))
         }
+    }
+
+    // ── Free packs ────────────────────────────────────────────────────────────
+
+    /**
+     * The Holiday pack is free in every billing mode, and "free" has to mean there
+     * is nothing to charge: no id to ask Play about, no row in the price list. A
+     * product that exists can be sold by a later release that forgot why it should
+     * not be.
+     */
+    @Test
+    fun `a free pack has no product and is never for sale`() {
+        val free = ClockFaceGroup.entries.filter { it.isFree }
+        assertEquals(listOf(ClockFaceGroup.HOLIDAY), free)
+
+        free.forEach { pack ->
+            assertNull("$pack must not have a product id", ClockFacePackProducts.productId(pack))
+            assertFalse("$pack must not be purchasable", pack in ClockFacePackProducts.purchasablePacks)
+            assertFalse(
+                "no product id may name $pack",
+                ClockFacePackProducts.all.any { it.contains(pack.name.lowercase()) },
+            )
+            assertNull(ClockFacePackProducts.packOf("clock_faces_" + pack.name.lowercase()))
+        }
+    }
+
+    /**
+     * The ids asked of Play, pinned. Adding the Holiday pack must leave this list
+     * exactly as it was: seven packs and the bundle.
+     */
+    @Test
+    fun `the product list is unchanged by a free pack`() {
+        assertEquals(
+            listOf(
+                "clock_faces_progress",
+                "clock_faces_atmosphere",
+                "clock_faces_nature",
+                "clock_faces_journeys",
+                "clock_faces_payday",
+                "clock_faces_nerds",
+                "clock_faces_evolution",
+                ClockFacePackProducts.ALL_PACKS,
+            ),
+            ClockFacePackProducts.all,
+        )
+    }
+
+    /**
+     * "Every pack" is a product with a price, and what it grants is what was paid
+     * for. A free pack is not part of it — it was never anyone's to sell.
+     */
+    @Test
+    fun `the everything product does not claim a free pack`() {
+        val granted = ClockFacePackProducts.packsGrantedBy(ClockFacePackProducts.ALL_PACKS)
+
+        assertFalse(ClockFaceGroup.HOLIDAY in granted)
+    }
+
+    /**
+     * Paid packs on, nothing bought, nothing grandfathered: the free pack can
+     * still be added, and a sold one still cannot. This is the rule
+     * `PlayClockFacePackStore.isEntitled` and the gallery's Add-or-Buy both read.
+     */
+    @Test
+    fun `a free pack may be added by someone who owns nothing`() {
+        val owned = emptySet<ClockFaceGroup>()
+
+        assertTrue(ClockFacePackOwnership.mayAdd(ClockFaceGroup.HOLIDAY, owned))
+        assertTrue(ClockFacePackOwnership.mayAdd(ClockFaceGroup.ESSENTIALS, owned))
+        assertFalse(ClockFacePackOwnership.mayAdd(ClockFaceGroup.PAYDAY, owned))
+        assertTrue(ClockFacePackOwnership.mayAdd(ClockFaceGroup.PAYDAY, setOf(ClockFaceGroup.PAYDAY)))
+    }
+
+    /**
+     * The gallery draws Add for an owned pack and Buy for the rest. With nothing
+     * owned the free pack reads as owned, has no price, and is not on the list of
+     * things still for sale — so there is no state in which it shows a Buy button.
+     */
+    @Test
+    fun `the storefront never offers a free pack for sale`() {
+        val nothingOwned = storefront(owned = emptySet())
+
+        assertTrue(nothingOwned.isOwned(ClockFaceGroup.HOLIDAY))
+        assertFalse(nothingOwned.isOwned(ClockFaceGroup.PAYDAY))
+        assertNull(nothingOwned.priceOf(ClockFaceGroup.HOLIDAY))
+        assertFalse(ClockFaceGroup.HOLIDAY in nothingOwned.unownedPacks)
+    }
+
+    /**
+     * Owning every sold pack is owning everything. If the free pack counted, the
+     * store would go on advertising the bundle to someone with nothing left to buy.
+     */
+    @Test
+    fun `everything is owned without the free pack being in the owned set`() {
+        val done = storefront(owned = ClockFacePackProducts.purchasablePacks.toSet())
+
+        assertFalse(ClockFaceGroup.HOLIDAY in done.owned)
+        assertTrue(done.everythingOwned)
+        assertFalse(done.offerAllPacks)
+    }
+
+    /**
+     * A device that had the Holiday pack when packs became paid lists it in the
+     * free-era grant like any other installed pack. Harmless, and stated so that
+     * nobody "fixes" it into a special case: the grant is a record of what was
+     * installed, and being in it changes nothing for a pack that is free anyway.
+     */
+    @Test
+    fun `a free pack in the free-era seed changes nothing`() {
+        val seed = ClockFacePackOwnership.grandfatherSeed(setOf("HOLIDAY", "NATURE"))
+
+        assertEquals(setOf(ClockFaceGroup.HOLIDAY, ClockFaceGroup.NATURE), seed)
+        assertTrue(ClockFacePackOwnership.mayAdd(ClockFaceGroup.HOLIDAY, seed))
     }
 
     /** The bundled pack is not sold, and must not accidentally acquire a price. */

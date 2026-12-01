@@ -30,6 +30,9 @@ enum class DashboardPromo {
 
     /** Recap of the project shift that just ended. */
     PROJECT_SUMMARY,
+
+    /** The free Holiday clock face pack, offered through December. */
+    HOLIDAY_PACK,
 }
 
 data class DashboardPromoInputs(
@@ -42,6 +45,12 @@ data class DashboardPromoInputs(
     /** The update wizard is a full-screen dialog; nothing should stack under it. */
     val updateWizardVisible: Boolean = false,
     val shiftRecapAvailable: Boolean = false,
+    /**
+     * Whether the Holiday-pack nudge has anything to say: see
+     * [isHolidayPackPromoEligible]. Also true for the rest of the session in which
+     * the pack was added from the nudge, so its confirmation has somewhere to show.
+     */
+    val holidayPackPromoEligible: Boolean = false,
 )
 
 /**
@@ -62,6 +71,12 @@ data class DashboardPromoInputs(
  * 3. [DashboardPromo.SETUP_CHECKLIST] — persistent and dismissible; it can wait.
  * 4. [DashboardPromo.PROJECT_SUMMARY] — the shift it recaps is already saved and
  *    visible in the list, so this is the most redundant of the four.
+ * 5. [DashboardPromo.HOLIDAY_PACK] — last, and by design. It is the only one here
+ *    that sells nothing the user asked about: every slot above answers something
+ *    they did or have to do, and this one is an offer. It has all of December to
+ *    be seen, the store features the same pack, and the "What's new" sequence
+ *    introduces it first; the dashboard is the fallback for someone who skipped
+ *    that.
  *
  * The full list is returned rather than a single value so callers can express
  * "show the top one" while tests can assert the whole ranking.
@@ -91,6 +106,7 @@ fun resolveDashboardPromos(inputs: DashboardPromoInputs): List<DashboardPromo> {
         }
         if (inputs.setupChecklistAvailable) add(DashboardPromo.SETUP_CHECKLIST)
         if (inputs.projectSummaryAvailable) add(DashboardPromo.PROJECT_SUMMARY)
+        if (inputs.holidayPackPromoEligible) add(DashboardPromo.HOLIDAY_PACK)
     }
 }
 
@@ -117,3 +133,38 @@ fun isRefundReminderDismissed(storedMonth: String?, month: YearMonth): Boolean {
     if (stored.isEmpty()) return false
     return runCatching { YearMonth.parse(stored) }.getOrNull() == month
 }
+
+/**
+ * Whether the dashboard should offer the Holiday pack.
+ *
+ * Three conditions, each of which retires the nudge on its own: the calendar has
+ * left December, the pack is on this device already, or the user said "not now"
+ * this December.
+ *
+ * @param holidaySeason whether the calendar says December. The date only — the
+ *   build's seasonal kill switch hides the decor, not the pack, which is ordinary
+ *   catalogue content.
+ * @param storedDismissedYear the raw stored value; see
+ *   [isHolidayPackPromoDismissed].
+ */
+fun isHolidayPackPromoEligible(
+    holidaySeason: Boolean,
+    holidayPackInstalled: Boolean,
+    storedDismissedYear: String?,
+    currentYear: Int,
+): Boolean =
+    holidaySeason &&
+        !holidayPackInstalled &&
+        !isHolidayPackPromoDismissed(storedDismissedYear, currentYear)
+
+/**
+ * Whether the Holiday-pack nudge counts as dismissed for [year].
+ *
+ * Stored as the year it was dismissed in, so next December's offer returns on its
+ * own. Tolerant for the reason [isRefundReminderDismissed] is: a value that will
+ * not parse must degrade to "not dismissed", never throw on the dashboard's hot
+ * path. Showing the nudge once too often is recoverable; crashing the main screen
+ * is not.
+ */
+fun isHolidayPackPromoDismissed(storedYear: String?, year: Int): Boolean =
+    storedYear?.trim()?.toIntOrNull() == year

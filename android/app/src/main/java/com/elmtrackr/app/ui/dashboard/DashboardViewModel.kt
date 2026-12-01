@@ -41,7 +41,12 @@ import com.elmtrackr.app.domain.tasks.TaskHabitSuggestionBuilder
 import com.elmtrackr.app.domain.tasks.TaskSuggestionReason
 import com.elmtrackr.app.domain.tasks.TaskSorting
 import com.elmtrackr.app.domain.time.WorkTimezone
+import com.elmtrackr.app.data.clockfaces.ClockFacePackInstallResult
+import com.elmtrackr.app.data.clockfaces.ClockFacePackInstaller
+import com.elmtrackr.app.di.CalendarClock
 import com.elmtrackr.app.di.ComputationDispatcher
+import com.elmtrackr.app.ui.seasonal.deviceToday
+import com.elmtrackr.app.ui.settings.ClockFaceGroup
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -61,6 +66,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
@@ -91,6 +97,14 @@ class DashboardViewModel @Inject constructor(
     // Nullable with a default only so tests that do not exercise sync need not build
     // one; Hilt always provides it.
     private val syncRepository: com.elmtrackr.app.data.sync.SyncRepository? = null,
+    // Nullable with a default for the same reason. Without one the Holiday-pack
+    // nudge is simply never offered.
+    private val clockFacePackInstaller: ClockFacePackInstaller? = null,
+    /**
+     * The calendar, for "is it December?" — see [CalendarClock]. Exposed so the
+     * screen can re-read the date each time it is resumed, as the season does.
+     */
+    @CalendarClock val calendarClock: Clock = Clock.systemUTC(),
 ) : ViewModel() {
 
     /**
@@ -233,6 +247,89 @@ class DashboardViewModel @Inject constructor(
     private val refundReminderDismissedMonth = featureDiscoveryPreferences.preferences
         .map { it.refundReminderDismissedMonth }
         .distinctUntilChanged()
+
+    // ── Holiday-pack nudge ────────────────────────────────────────────────────
+
+    /** Where the nudge stands in this session. Not persisted: see [HolidayPackPromo]. */
+    enum class HolidayPackPromoStatus { OFFER, FAILED, ADDED }
+
+    /**
+     * What the dashboard knows about the Holiday pack, short of the two things it
+     * reads at the point of use: today's date and the selected face.
+     *
+     * @property storedPacks the packs stored as installed on this device.
+     * @property dismissedYear the raw stored year the nudge was dismissed in.
+     * @property sellsPacks whether any pack still carries a price for this user.
+     *   Decides whether the card may say "Free".
+     * @property status held in memory only. "Added" is a confirmation for the rest
+     *   of this session, and a failed write is worth one retry now, not a warning
+     *   that greets the user tomorrow.
+     */
+    data class HolidayPackPromo(
+        val storedPacks: Set<ClockFaceGroup>,
+        val dismissedYear: String?,
+        val sellsPacks: Boolean,
+        val status: HolidayPackPromoStatus,
+    )
+
+    private val holidayPackPromoStatus = MutableStateFlow(HolidayPackPromoStatus.OFFER)
+
+    /**
+     * Null until the stored packs have been read, and for good when there is no
+     * installer. An offer that flashed up for a pack the user already has would be
+     * worse than one that arrived a frame late.
+     */
+    val holidayPackPromo: StateFlow<HolidayPackPromo?> = holidayPackPromoSource()
+        .catch { emit(null) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    private fun holidayPackPromoSource(): Flow<HolidayPackPromo?> {
+        val installer = clockFacePackInstaller ?: return flowOf(null)
+        return combine(
+            installer.storedPacks,
+            featureDiscoveryPreferences.preferences
+                .map { it.holidayPackPromoDismissedYear }
+                .distinctUntilChanged(),
+            flow { emit(installer.sellsPacks()) },
+            holidayPackPromoStatus,
+        ) { stored, dismissedYear, sellsPacks, status ->
+            HolidayPackPromo(stored, dismissedYear, sellsPacks, status)
+        }
+    }
+
+    /**
+     * Adds the Holiday pack from the dashboard, through the same installer the
+     * store uses. The selected face is left alone.
+     */
+    fun addHolidayPack() {
+        val installer = clockFacePackInstaller ?: return
+        viewModelScope.launch {
+            holidayPackPromoStatus.value = when (installer.install(ClockFaceGroup.HOLIDAY)) {
+                ClockFacePackInstallResult.INSTALLED -> HolidayPackPromoStatus.ADDED
+                // A free pack is always entitled, so NOT_ENTITLED should not happen;
+                // if it ever does the honest outcome is the same as a failed write.
+                ClockFacePackInstallResult.NOT_ENTITLED,
+                ClockFacePackInstallResult.FAILED -> HolidayPackPromoStatus.FAILED
+            }
+        }
+    }
+
+    /**
+     * Closes the nudge. Before the pack is added that means "not this December",
+     * which is stored; after, it only puts the confirmation away.
+     */
+    fun dismissHolidayPackPromo() {
+        if (holidayPackPromoStatus.value == HolidayPackPromoStatus.ADDED) {
+            holidayPackPromoStatus.value = HolidayPackPromoStatus.OFFER
+            return
+        }
+        viewModelScope.launch {
+            // The device's calendar year, the one the season itself turns on.
+            featureDiscoveryPreferences.setHolidayPackPromoDismissedYear(
+                deviceToday(calendarClock).year.toString(),
+            )
+        }
+    }
 
     private data class RawData(
         val activeShift: Shift?,

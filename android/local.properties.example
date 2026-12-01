@@ -26,6 +26,15 @@ supabase.anon.key=
 # pack as unavailable rather than buyable.
 # paid.clock.face.packs=true
 
+# --- Seasonal touches (December look) ---
+# On by default: in December the dashboard shows snow, a string of lights and a
+# holly sprig, and Settings > Appearance gains a row to switch them off.
+#
+# Set to false to remove all of it from the build, including the Appearance row
+# and the "What's new" card that introduces it. The Holiday clock face pack is
+# not affected.
+# seasonal.enabled=true
+
 # --- Release signing (required for Play Store uploads) ---
 # Must match the upload key registered in Play Console (App integrity → App signing).
 # Verify with: keytool -list -v -keystore <path> -alias <alias>

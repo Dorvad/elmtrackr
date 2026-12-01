@@ -586,9 +586,19 @@ Android pushes provider with capitalized label (e.g. `Lime`) — pull accepts an
 | `minimal` | `MINIMAL` | yes (dedicated card) |
 | `aurora` | `AURORA` | yes (dedicated card) |
 | `focus`, `bold`, `night`, `retro`, `pulse`, `dial`, `strand`, `prism`, `sand`, `blocks`, `orbit`, `tide`, `sprout`, `metro`, `vinyl`, `luna` | same name | yes (`ExpressiveClockCard`) |
+| `summit`, `meter`, `stacks`, `jar`, `ticker`, `readout`, `sparkline`, `gauge`, `matrix`, `fern`, `ember`, `droplet`, `spark` | same name | yes (`ExpressiveClockCard`) |
+| `snowfall`, `lights`, `evergreen`, `ribbon` (Holiday pack, 1.4.0) | same name | yes (`ExpressiveClockCard`) |
 | unknown | `CLASSIC` | |
 
 All persisted styles render natively on the Android dashboard (`SupportedClockStyle.kt`); unknown values fall back to Classic.
+
+The column is free text (`text not null default 'classic'`), so a new face needs no
+migration: the value is the enum name in lowercase. **An older app version reads a
+newer face as Classic.** A device still on 1.3.x that pulls `snowfall` falls back
+through `ClockStyle.fromPersisted()` and draws Classic until it updates, as with
+every pack added before it. The pull stores the parsed value
+(`RemoteUserSettingsMapper`), so if that older device later pushes its settings row
+the row carries `classic` — existing, accepted behaviour, not new with this pack.
 
 **Packs do not change this column.** The faces are grouped into packs the user adds
 or removes (`ClockFaceGroup`), and which packs a user has is **device-local**, not
