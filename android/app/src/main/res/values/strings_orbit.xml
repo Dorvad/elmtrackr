@@ -279,4 +279,6 @@
     <string name="orbit_clock_also">Also spotted</string>
     <!-- The drawing's text alternative. -->
     <string name="orbit_clock_face_description">The %1$s clock face</string>
+    <!-- Under the picture of a face: its reading is a sample, not one of the user's figures. -->
+    <string name="orbit_clock_sample">Shown mid-shift, with sample figures.</string>
 </resources>

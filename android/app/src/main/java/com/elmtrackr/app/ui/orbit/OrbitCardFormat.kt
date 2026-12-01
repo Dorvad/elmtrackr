@@ -1,5 +1,6 @@
 package com.elmtrackr.app.ui.orbit
 
+import com.elmtrackr.app.domain.orbit.OrbitOffHours
 import com.elmtrackr.app.domain.orbit.OrbitPayLadderRow
 import com.elmtrackr.app.domain.orbit.OrbitRankedEntry
 import com.elmtrackr.app.domain.orbit.OrbitTimeOff
@@ -37,7 +38,11 @@ internal data class OrbitSpan(val value: Int, val unit: OrbitSpanUnit)
  * minutes.
  */
 internal fun orbitLadderSpan(minutes: Int): OrbitSpan =
-    if (minutes >= 60) OrbitSpan(minutes / 60, OrbitSpanUnit.HOURS) else OrbitSpan(minutes.coerceAtLeast(0), OrbitSpanUnit.MINUTES)
+    if (minutes >= 60) {
+        OrbitSpan(minutes / 60, OrbitSpanUnit.HOURS)
+    } else {
+        OrbitSpan(minutes.coerceAtLeast(0), OrbitSpanUnit.MINUTES)
+    }
 
 /**
  * How much of its track each rung's bar fills, in the order of [rows].
@@ -66,6 +71,19 @@ internal val OrbitPayLadderRow.isAboveBase: Boolean
 /** [value] as a share of [longest], held to 0..1. Nothing against nothing is nothing. */
 internal fun orbitBarFraction(value: Int, longest: Int): Float =
     if (longest <= 0 || value <= 0) 0f else (value.toFloat() / longest).coerceIn(0f, 1f)
+
+// ── Card 4 ────────────────────────────────────────────────────────────────────
+
+/**
+ * Whether the off-hours card has any money on it, which is what decides whether it
+ * ends with the estimate caveat.
+ *
+ * With no hourly rate set every tile is a count and nothing else, and a line saying
+ * "estimated from your pay rules" under three counts would caveat figures that are
+ * not there.
+ */
+internal val OrbitOffHours.showsMoney: Boolean
+    get() = listOfNotNull(restDays, holidays, nights).any { it.premium != null }
 
 // ── Card 5 ────────────────────────────────────────────────────────────────────
 

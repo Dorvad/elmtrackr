@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -283,7 +284,6 @@ internal fun OrbitRatesExplanation(hasOther: Boolean, onClose: () -> Unit, modif
 
 @Composable
 internal fun OrbitOffHoursCard(card: OrbitOffHours, modifier: Modifier = Modifier) {
-    val showsMoney = listOfNotNull(card.restDays, card.holidays, card.nights).any { it.premium != null }
     OrbitCardLayout(
         modifier = modifier.semantics(mergeDescendants = true) { },
         top = {
@@ -306,7 +306,7 @@ internal fun OrbitOffHoursCard(card: OrbitOffHours, modifier: Modifier = Modifie
             }
             // The caveat belongs to the money. With no rate set there is none on the
             // card, and nothing to caveat.
-            if (showsMoney) {
+            if (card.showsMoney) {
                 Spacer(Modifier.height(Spacing.s16))
                 OrbitDisclaimer()
             }
@@ -500,6 +500,9 @@ private fun OrbitRankedRow(
             }
         }
         Spacer(Modifier.width(Spacing.s12))
+        // At ordinary sizes the hours sit at the end of the row. At large ones they
+        // would take half of it and break the name mid-word, so they go under the bar.
+        val beside = sideBySide()
         Column(Modifier.weight(1f)) {
             Text(
                 name,
@@ -511,15 +514,24 @@ private fun OrbitRankedRow(
             )
             Spacer(Modifier.height(Spacing.s6))
             OrbitBar(fraction, colour, Modifier.fillMaxWidth(), thickness = Spacing.s4)
+            if (!beside) {
+                Spacer(Modifier.height(Spacing.s4))
+                Text(value, style = MaterialTheme.typography.titleMedium, color = OrbitInk, maxLines = 1)
+            }
         }
-        Spacer(Modifier.width(Spacing.s12))
-        Text(
-            value,
-            style = MaterialTheme.typography.titleMedium,
-            color = OrbitInk,
-            maxLines = 1,
-            softWrap = false,
-        )
+        if (beside) {
+            Spacer(Modifier.width(Spacing.s12))
+            Text(
+                value,
+                // Wide enough for any year's hours, so every row's bar ends at the same place.
+                modifier = Modifier.widthIn(min = Spacing.s64),
+                style = MaterialTheme.typography.titleMedium,
+                color = OrbitInk,
+                textAlign = TextAlign.End,
+                maxLines = 1,
+                softWrap = false,
+            )
+        }
     }
 }
 
@@ -761,6 +773,17 @@ internal fun OrbitFavouriteClockCard(card: OrbitFavouriteClock, modifier: Modifi
                             )
                         }
                     }
+                    // The preview is the picker's: a face part-way through a staged
+                    // shift. Every other figure on these cards is the user's own, so
+                    // the one picture that is not says so.
+                    Spacer(Modifier.height(Spacing.s8))
+                    Text(
+                        stringResource(R.string.orbit_clock_sample),
+                        modifier = Modifier.fillMaxWidth(),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = OrbitInkSoft,
+                        textAlign = TextAlign.Center,
+                    )
                 }
                 val growths = card.evolutionGrowths
                 if (species != null && growths != null && growths > 0) {
@@ -797,28 +820,41 @@ internal fun OrbitFavouriteClockCard(card: OrbitFavouriteClock, modifier: Modifi
             if (card.runnerUps.isNotEmpty()) {
                 Spacer(Modifier.height(Spacing.s12))
                 val others = card.runnerUps.map { clockStyleDisplayName(it.face) }.joinToString(" · ")
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(Spacing.s20))
-                        .background(OrbitPanel)
-                        .padding(horizontal = Spacing.s16, vertical = Spacing.s14),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
+                val row = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(Spacing.s20))
+                    .background(OrbitPanel)
+                    .padding(horizontal = Spacing.s16, vertical = Spacing.s14)
+                val label: @Composable () -> Unit = {
                     Text(
                         stringResource(R.string.orbit_clock_also),
                         style = MaterialTheme.typography.bodyLarge,
                         color = OrbitInkSoft,
                     )
-                    Spacer(Modifier.width(Spacing.s12))
-                    Text(
-                        others,
-                        modifier = Modifier.weight(1f),
-                        style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = FontWeight.SemiBold,
-                        color = OrbitInk,
-                        textAlign = TextAlign.End,
-                    )
+                }
+                if (sideBySide()) {
+                    Row(row, verticalAlignment = Alignment.CenterVertically) {
+                        label()
+                        Spacer(Modifier.width(Spacing.s12))
+                        Text(
+                            others,
+                            modifier = Modifier.weight(1f),
+                            style = MaterialTheme.typography.bodyLarge,
+                            fontWeight = FontWeight.SemiBold,
+                            color = OrbitInk,
+                            textAlign = TextAlign.End,
+                        )
+                    }
+                } else {
+                    Column(row) {
+                        label()
+                        Text(
+                            others,
+                            style = MaterialTheme.typography.bodyLarge,
+                            fontWeight = FontWeight.SemiBold,
+                            color = OrbitInk,
+                        )
+                    }
                 }
             }
         },
