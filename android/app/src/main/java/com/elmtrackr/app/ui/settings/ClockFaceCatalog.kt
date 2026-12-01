@@ -27,6 +27,16 @@ enum class ClockFaceGroup(
      * to remember to remove it.
      */
     val since: String? = null,
+    /**
+     * Never sold: free in every billing mode, but added and removed like any pack.
+     *
+     * Not the same as [isBundled]. A bundled group is the floor the app cannot be
+     * without, so it is always present and cannot be removed. A free pack is ordinary
+     * catalogue content the user chooses to add; the only thing it skips is the price.
+     * `ClockFacePackProducts` reads this, so a free pack never gets a product id and a
+     * build that sells packs cannot offer it for sale by accident.
+     */
+    val isFree: Boolean = false,
 ) {
     /**
      * The defaults. Read the number, get on with the day.
@@ -126,6 +136,24 @@ enum class ClockFaceGroup(
     EVOLUTION(
         listOf(ClockStyle.FERN, ClockStyle.EMBER, ClockStyle.DROPLET, ClockStyle.SPARK),
         since = "1.4.0",
+    ),
+
+    /**
+     * December on the clock: snow that settles, a string of lights, a tree that is
+     * decorated through the day and a ribbon that ties itself at the target.
+     *
+     * Free for everyone, permanently — [isFree], not a date-bounded offer. Nobody
+     * loses a face in January and billing carries no calendar logic. Whether the
+     * store *features* the pack is a separate, seasonal rule that lives with the
+     * store; here it is simply the last group in catalogue order.
+     *
+     * None of the four prints money or draws its own reading. The drawings are in
+     * `HolidayClockFaces.kt`.
+     */
+    HOLIDAY(
+        listOf(ClockStyle.SNOWFALL, ClockStyle.LIGHTS, ClockStyle.EVERGREEN, ClockStyle.RIBBON),
+        since = "1.4.0",
+        isFree = true,
     ),
     ;
 

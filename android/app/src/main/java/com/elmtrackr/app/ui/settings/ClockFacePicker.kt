@@ -425,6 +425,7 @@ internal fun clockFaceGroupName(group: ClockFaceGroup): String = stringResource(
         ClockFaceGroup.PAYDAY -> R.string.clock_group_payday
         ClockFaceGroup.NERDS -> R.string.clock_group_nerds
         ClockFaceGroup.EVOLUTION -> R.string.clock_group_evolution
+        ClockFaceGroup.HOLIDAY -> R.string.clock_group_holiday
     },
 )
 
@@ -439,6 +440,7 @@ internal fun clockFaceGroupDescription(group: ClockFaceGroup): String = stringRe
         ClockFaceGroup.PAYDAY -> R.string.clock_group_payday_desc
         ClockFaceGroup.NERDS -> R.string.clock_group_nerds_desc
         ClockFaceGroup.EVOLUTION -> R.string.clock_group_evolution_desc
+        ClockFaceGroup.HOLIDAY -> R.string.clock_group_holiday_desc
     },
 )
 

@@ -168,7 +168,13 @@ data class ClockFacePackStorefront(
             return ((separately - bundle) * 100 / separately).toInt()
         }
 
-    fun isOwned(pack: ClockFaceGroup): Boolean = pack.isBundled || pack in owned
+    /**
+     * Whether the gallery offers [pack] as something to add rather than to buy.
+     *
+     * A free pack counts, in every billing mode: it has no product, so the only
+     * other thing the gallery could show for it is a Buy button with no price.
+     */
+    fun isOwned(pack: ClockFaceGroup): Boolean = ClockFacePackOwnership.mayAdd(pack, owned)
 
     fun priceOf(pack: ClockFaceGroup): String? = prices[pack]
 

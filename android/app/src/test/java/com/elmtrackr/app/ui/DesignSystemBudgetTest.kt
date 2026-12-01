@@ -89,6 +89,11 @@ class DesignSystemBudgetTest {
         // which is the opposite of what a token would be for.
         "EvolutionClockFaces.kt",
         "EvolutionCreatures.kt",
+        // The Holiday pack's four drawings, exempt for the same reason as the packs
+        // above: the file is only drawing, on the renderer's 176dp reference box. Its
+        // colours are the seasonal tokens in ui/theme; the two pigments it declares are
+        // artwork that belongs to one face.
+        "HolidayClockFaces.kt",
         "RetroFlipBoard.kt",
         "RideProviderGraphics.kt",
         "PaidProjectsUpdateWizard.kt",

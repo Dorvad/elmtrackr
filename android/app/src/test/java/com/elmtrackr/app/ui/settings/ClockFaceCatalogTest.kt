@@ -311,4 +311,60 @@ class ClockFaceCatalogTest {
         assertTrue(!ClockFaceGroup.NERDS.isNewIn("1.6.0"))
     }
 
+    /**
+     * The Holiday contract: these four faces in this order — Snowfall is
+     * `faces.first()`, the pack's hero — last in the catalogue, shipped in 1.4.0 so
+     * the New ribbon runs through 1.4.x and 1.5.x and retires itself.
+     *
+     * A pack like any other in every respect but one: it is added and removed by
+     * the user, so it is not bundled, and it is never sold, so it is free.
+     */
+    @Test
+    fun `holiday holds the four December faces, is free and is not bundled`() {
+        assertEquals(
+            listOf(ClockStyle.SNOWFALL, ClockStyle.LIGHTS, ClockStyle.EVERGREEN, ClockStyle.RIBBON),
+            ClockFaceGroup.HOLIDAY.faces,
+        )
+        assertEquals(ClockFaceGroup.GROUP_SIZE, ClockFaceGroup.HOLIDAY.faces.size)
+        assertEquals("catalogue order: Holiday is last", ClockFaceGroup.HOLIDAY, ClockFaceGroup.entries.last())
+
+        assertTrue(ClockFaceGroup.HOLIDAY.isFree)
+        assertFalse(ClockFaceGroup.HOLIDAY.isBundled)
+        assertTrue(ClockFaceGroup.HOLIDAY in ClockFaceGroup.packs)
+
+        assertEquals("1.4.0", ClockFaceGroup.HOLIDAY.since)
+        assertTrue(ClockFaceGroup.HOLIDAY.isNewIn("1.4.0"))
+        assertTrue(ClockFaceGroup.HOLIDAY.isNewIn("1.4.7"))
+        assertTrue(ClockFaceGroup.HOLIDAY.isNewIn("1.5.0"))
+        assertFalse(ClockFaceGroup.HOLIDAY.isNewIn("1.6.0"))
+        // The version it replaces makes no claim: a 1.3.x build never had the pack.
+        assertFalse(ClockFaceGroup.HOLIDAY.isNewIn("1.3.4"))
+    }
+
+    /** Free is the Holiday pack's alone. A second free pack should be a decision, not a default. */
+    @Test
+    fun `holiday is the only free pack and the bundle is not free`() {
+        assertEquals(listOf(ClockFaceGroup.HOLIDAY), ClockFaceGroup.entries.filter { it.isFree })
+        assertFalse(ClockFaceGroup.ESSENTIALS.isFree)
+    }
+
+    /**
+     * A free pack is still a pack: it can be removed, and removing it while one of
+     * its faces is selected falls back to a bundled face like any other.
+     */
+    @Test
+    fun `holiday is added and removed like any pack`() {
+        assertTrue(ClockFacePacks.canRemove(ClockFaceGroup.HOLIDAY, selected = ClockStyle.CLASSIC))
+        assertFalse(ClockFacePacks.canRemove(ClockFaceGroup.HOLIDAY, selected = ClockStyle.EVERGREEN))
+        assertEquals(
+            ClockStyle.CLASSIC,
+            ClockFacePacks.fallbackAfterRemoving(ClockFaceGroup.HOLIDAY, selected = ClockStyle.EVERGREEN),
+        )
+        assertEquals(setOf(ClockFaceGroup.HOLIDAY), ClockFacePacks.resolve(listOf("holiday")))
+        assertFalse(
+            "not there until the user adds it",
+            ClockFaceGroup.HOLIDAY in ClockFacePacks.available(emptySet(), ClockStyle.CLASSIC),
+        )
+    }
+
 }
