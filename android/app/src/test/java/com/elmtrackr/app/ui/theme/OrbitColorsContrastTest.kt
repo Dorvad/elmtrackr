@@ -94,6 +94,29 @@ class OrbitColorsContrastTest {
     }
 
     @Test
+    fun `the dashboard and Reports cards hold their text across the whole sweep`() {
+        for (stop in OrbitPromoStops) {
+            assertContrast("promo title", OrbitPromoInk, stop)
+            assertContrast("promo second line", OrbitPromoInkSoft.compositeOver(stop), stop)
+            // "New", and the persona's name: white on a 15% white chip.
+            assertContrast("promo chip label", OrbitPromoInk, OrbitPromoChip.compositeOver(stop))
+        }
+        assertContrast("Play label", OrbitPromoButtonInk, OrbitPromoButtonFill)
+    }
+
+    /**
+     * A long translation or the largest font size can carry a line into the warm
+     * corner, so the light is held to a strength white can be read over. It is
+     * painted over the sweep's second stop only: the sweep is past its turn by then.
+     */
+    @Test
+    fun `text that reaches the warm corner of those cards is still readable`() {
+        val brightest = OrbitPromoGlow.copy(alpha = OrbitPromoGlowAlpha).compositeOver(OrbitPromoStops.last())
+        assertContrast("promo title on the glow", OrbitPromoInk, brightest)
+        assertContrast("promo second line on the glow", OrbitPromoInkSoft.compositeOver(brightest), brightest)
+    }
+
+    @Test
     fun `the heatmap's levels get lighter as they rise`() {
         val base = OrbitBackground
         val levels = OrbitHeatLevelAlphas.map { OrbitHeat.copy(alpha = it).compositeOver(base).luminance() }

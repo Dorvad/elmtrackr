@@ -51,6 +51,23 @@ class OrbitDeepLinkTest {
         }
     }
 
+    /** The notification and the launcher shortcut write links; the same parser reads them. */
+    @Test
+    fun `a link the app writes is read back as what was asked for`() {
+        assertEquals("elmtrackr://orbit", OrbitDeepLink.uriFor())
+        assertEquals("elmtrackr://orbit/2026?start=0", OrbitDeepLink.uriFor(2026, startCard = 0))
+
+        val asked = listOf(
+            OrbitDeepLink.Target(year = null),
+            OrbitDeepLink.Target(year = 2026),
+            OrbitDeepLink.Target(year = 2026, startCard = 0),
+            OrbitDeepLink.Target(year = null, startCard = 4),
+        )
+        for (target in asked) {
+            assertEquals(target, OrbitDeepLink.parse(OrbitDeepLink.uriFor(target.year, target.startCard)))
+        }
+    }
+
     @Test
     fun `a year that is not a plausible year is not an Orbit link`() {
         for (bad in listOf("26", "02026", "abcd", "20a6", "1999", "3000", "-2026", "2026x", "2026/extra", "٢٠٢٦")) {

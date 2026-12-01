@@ -163,7 +163,7 @@ internal fun OrbitFirstAppearanceCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = Spacing.s12, end = if (roomy) Spacing.s96 else Spacing.s2),
+                .padding(top = Spacing.s12, end = if (roomy) Spacing.s64 else Spacing.s2),
             verticalArrangement = Arrangement.spacedBy(Spacing.s6),
         ) {
             Text(
@@ -347,7 +347,7 @@ internal fun OrbitPromoButton(text: String, onClick: () -> Unit, modifier: Modif
  */
 private fun DrawScope.drawClockWatermark() {
     val rtl = layoutDirection == LayoutDirection.Rtl
-    val radius = size.height * WATERMARK_RADIUS
+    val radius = size.width * WATERMARK_RADIUS
     val centre = Offset(
         x = if (rtl) radius * WATERMARK_INSET else size.width - radius * WATERMARK_INSET,
         y = size.height * WATERMARK_CENTRE_Y,
@@ -384,11 +384,13 @@ private const val PROMO_GLOW_RADIUS = 0.62f
 /** The font scale past which the large card gives the clock drawing's width to its title. */
 private const val WATERMARK_UP_TO_FONT_SCALE = 1.3f
 
-// The clock drawing, as fractions of the card's height: its radius, how much of that
-// radius is inside the end edge, where its centre sits, the inner ring and the hands.
-private const val WATERMARK_RADIUS = 0.22f
+// The clock drawing: its radius as a share of the card's width, how much of that
+// radius is inside the end edge, how far down the card its centre sits, and the inner
+// ring and the hands as shares of the radius. The width, not the height, sets its
+// size: the title's end padding is a width too, and has to clear it.
+private const val WATERMARK_RADIUS = 0.135f
 private const val WATERMARK_INSET = 0.85f
-private const val WATERMARK_CENTRE_Y = 0.45f
+private const val WATERMARK_CENTRE_Y = 0.42f
 private const val WATERMARK_INNER = 0.68f
 private const val WATERMARK_LONG_HAND = 0.86f
 private const val WATERMARK_SHORT_HAND_X = 0.55f

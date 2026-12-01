@@ -1,5 +1,6 @@
 package com.elmtrackr.app.domain.dashboard
 
+import com.elmtrackr.app.domain.orbit.OrbitDashboardState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -19,6 +20,8 @@ class DashboardPromoSlotTest {
         updateWizardVisible: Boolean = false,
         shiftRecapAvailable: Boolean = false,
         holidayPackPromoEligible: Boolean = false,
+        orbitState: OrbitDashboardState = OrbitDashboardState.NONE,
+        shiftRunning: Boolean = false,
     ) = DashboardPromoInputs(
         unresolvedRefundCount = unresolvedRefundCount,
         isRefundWindow = isRefundWindow,
@@ -29,6 +32,8 @@ class DashboardPromoSlotTest {
         updateWizardVisible = updateWizardVisible,
         shiftRecapAvailable = shiftRecapAvailable,
         holidayPackPromoEligible = holidayPackPromoEligible,
+        orbitState = orbitState,
+        shiftRunning = shiftRunning,
     )
 
     @Test
@@ -305,5 +310,125 @@ class DashboardPromoSlotTest {
         }
         // Padding is tolerated; it is still plainly the year.
         assertTrue(isHolidayPackPromoDismissed(" 2026 ", 2026))
+    }
+
+    // ── ElmTrackr Orbit ───────────────────────────────────────────────────────
+
+    @Test
+    fun `Orbit is shown when it has a card and nothing above it does`() {
+        for (state in listOf(OrbitDashboardState.FIRST_APPEARANCE, OrbitDashboardState.COMPACT)) {
+            assertEquals("for $state", DashboardPromo.ORBIT, activeDashboardPromo(inputs(orbitState = state)))
+        }
+        assertNull(activeDashboardPromo(inputs(orbitState = OrbitDashboardState.NONE)))
+    }
+
+    /** The whole ranking, with every nudge that can coexist asking at once. */
+    @Test
+    fun `the full ranking is recap, refund, Orbit, checklist, project summary, holiday pack`() {
+        val everything = inputs(
+            unresolvedRefundCount = 1,
+            isRefundWindow = true,
+            setupChecklistAvailable = true,
+            projectSummaryAvailable = true,
+            shiftRecapAvailable = true,
+            holidayPackPromoEligible = true,
+            orbitState = OrbitDashboardState.FIRST_APPEARANCE,
+        )
+
+        assertEquals(
+            listOf(
+                DashboardPromo.SHIFT_RECAP,
+                DashboardPromo.REFUND_REMINDER,
+                DashboardPromo.ORBIT,
+                DashboardPromo.SETUP_CHECKLIST,
+                DashboardPromo.PROJECT_SUMMARY,
+                DashboardPromo.HOLIDAY_PACK,
+            ),
+            resolveDashboardPromos(everything),
+        )
+    }
+
+    /** The welcome card and the checklist exclude each other, so it gets its own pass. */
+    @Test
+    fun `Orbit ranks above the welcome card`() {
+        val both = inputs(hasNoShifts = true, orbitState = OrbitDashboardState.FIRST_APPEARANCE)
+        assertEquals(
+            listOf(DashboardPromo.ORBIT, DashboardPromo.FIRST_RUN_WELCOME),
+            resolveDashboardPromos(both),
+        )
+    }
+
+    @Test
+    fun `the recap and the refund reminder each outrank Orbit`() {
+        val orbit = OrbitDashboardState.COMPACT
+        assertEquals(
+            DashboardPromo.SHIFT_RECAP,
+            activeDashboardPromo(inputs(shiftRecapAvailable = true, orbitState = orbit)),
+        )
+        assertEquals(
+            DashboardPromo.REFUND_REMINDER,
+            activeDashboardPromo(inputs(unresolvedRefundCount = 2, isRefundWindow = true, orbitState = orbit)),
+        )
+    }
+
+    @Test
+    fun `Orbit outranks the checklist, the project summary and the holiday pack`() {
+        val orbit = OrbitDashboardState.FIRST_APPEARANCE
+        val below = listOf(
+            inputs(setupChecklistAvailable = true, orbitState = orbit),
+            inputs(projectSummaryAvailable = true, orbitState = orbit),
+            inputs(holidayPackPromoEligible = true, orbitState = orbit),
+        )
+        for (given in below) assertEquals(DashboardPromo.ORBIT, activeDashboardPromo(given))
+    }
+
+    /**
+     * December for an eligible user who has not added the Holiday pack: both ask,
+     * Orbit is shown, and the pack's turn comes when Orbit's compact card is dismissed.
+     */
+    @Test
+    fun `the holiday pack waits behind Orbit and takes the slot once Orbit is gone`() {
+        val both = inputs(holidayPackPromoEligible = true, orbitState = OrbitDashboardState.COMPACT)
+        assertEquals(listOf(DashboardPromo.ORBIT, DashboardPromo.HOLIDAY_PACK), resolveDashboardPromos(both))
+
+        val dismissed = both.copy(orbitState = OrbitDashboardState.NONE)
+        assertEquals(DashboardPromo.HOLIDAY_PACK, activeDashboardPromo(dismissed))
+    }
+
+    @Test
+    fun `Orbit is hidden while a shift is running, and back when it ends`() {
+        val running = inputs(orbitState = OrbitDashboardState.FIRST_APPEARANCE, shiftRunning = true)
+        assertNull(activeDashboardPromo(running))
+        assertEquals(DashboardPromo.ORBIT, activeDashboardPromo(running.copy(shiftRunning = false)))
+    }
+
+    /** `shiftRunning` is Orbit's condition alone: it must not silence what ranks around it. */
+    @Test
+    fun `a running shift hides Orbit and nothing else`() {
+        val running = inputs(
+            unresolvedRefundCount = 1,
+            isRefundWindow = true,
+            setupChecklistAvailable = true,
+            projectSummaryAvailable = true,
+            orbitState = OrbitDashboardState.COMPACT,
+            shiftRunning = true,
+        )
+        assertEquals(
+            listOf(
+                DashboardPromo.REFUND_REMINDER,
+                DashboardPromo.SETUP_CHECKLIST,
+                DashboardPromo.PROJECT_SUMMARY,
+            ),
+            resolveDashboardPromos(running),
+        )
+    }
+
+    @Test
+    fun `Orbit does not appear under the update wizard`() {
+        assertNull(
+            activeDashboardPromo(
+                inputs(orbitState = OrbitDashboardState.FIRST_APPEARANCE, updateWizardVisible = true),
+            ),
+        )
     }
 }

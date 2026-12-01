@@ -251,6 +251,88 @@ class OrbitRepositoryTest {
         assertEquals(20.0, commute.totalAmount, 1e-9)
     }
 
+    // ── What the entry points ask ─────────────────────────────────────────────
+
+    @Test
+    fun `the summary names the persona, the hours and the cards it counts`() = scope.runTest {
+        seed(weekdayShifts(40))
+
+        val year = repository.year(USER, YEAR)!!
+        val summary = repository.summary(USER, YEAR)
+
+        assertTrue(summary.eligible)
+        assertEquals(year.persona.persona, summary.persona)
+        assertEquals(year.bigNumber.workedMinutes, summary.workedMinutes)
+        assertEquals(year.bigNumber.hours, summary.workedHours)
+        assertEquals(year.cards, summary.cards)
+        assertEquals(year.cards.size, summary.cardCount)
+    }
+
+    @Test
+    fun `a thin year's summary names no persona and no cards`() = scope.runTest {
+        seed(weekdayShifts(9))
+
+        val summary = repository.summary(USER, YEAR)
+
+        assertNull(summary.persona)
+        assertTrue(summary.cards.isEmpty())
+        assertEquals(0, summary.workedMinutes)
+    }
+
+    @Test
+    fun `shifts are counted per year without pricing anything`() = scope.runTest {
+        seed(
+            weekdayShifts(12, firstDate = "2026-03-01") +
+                weekdayShifts(40, firstDate = "2025-02-02", prefix = "b") +
+                weekdayShifts(3, firstDate = "2024-06-02", prefix = "c"),
+        )
+
+        val counts = repository.shiftCountsByYear(USER)
+
+        assertEquals(mapOf(2026 to 12, 2025 to 40, 2024 to 3), counts)
+        assertEquals("a count is not a build", 0, computation.dispatches)
+    }
+
+    /** The same rule as the build's own count, so the archive and the viewer agree. */
+    @Test
+    fun `the count is the figure eligibility is decided on`() = scope.runTest {
+        seed(weekdayShifts(11))
+
+        assertEquals(repository.summary(USER, YEAR).shiftCount, repository.shiftCountsByYear(USER)[YEAR])
+    }
+
+    @Test
+    fun `a shift is counted in the year it started, on the work calendar`() = scope.runTest {
+        seed(
+            listOf(
+                // 00:30 on 1 January in Jerusalem is still 31 December in UTC.
+                shift("first", "2026-01-01", time = "00:30"),
+                // Runs past midnight on 31 December: it started in 2026.
+                shift("last", "2026-12-31", time = "22:00", minutes = 480),
+                shift("next", "2027-01-01", time = "09:00"),
+            ),
+        )
+
+        assertEquals(mapOf(2026 to 2, 2027 to 1), repository.shiftCountsByYear(USER))
+    }
+
+    @Test
+    fun `running and deleted shifts are not counted`() = scope.runTest {
+        seed(weekdayShifts(2))
+        shiftDao.insertShift(shift("running", "2026-06-01").copy(endTime = null).toEntity())
+        shiftDao.insertShift(shift("gone", "2026-06-02").toEntity().copy(deletedAt = 1L))
+        shiftDao.insertShift(shift("theirs", "2026-06-03").copy(userId = "someone-else").toEntity())
+
+        assertEquals(mapOf(2026 to 2), repository.shiftCountsByYear(USER))
+    }
+
+    @Test
+    fun `with no settings there are no counts`() = scope.runTest {
+        shiftDao.insertShift(shift("orphan", "2026-06-01").toEntity())
+
+        assertTrue(repository.shiftCountsByYear(USER).isEmpty())
+    }
+
     @Test
     fun `each year is its own answer`() = scope.runTest {
         seed(weekdayShifts(40) + weekdayShifts(12, firstDate = "2025-03-02", prefix = "p"))
