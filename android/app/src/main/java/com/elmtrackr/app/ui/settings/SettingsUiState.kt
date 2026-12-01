@@ -29,6 +29,8 @@ sealed interface SettingsUiState {
         val accountActionFeedback: UiText? = null,
         val appLockEnabled: Boolean = false,
         val reduceMotionEnabled: Boolean = false,
+        /** The device-local "Seasonal touches" switch. Only offered while a season is in progress. */
+        val seasonalTouchesEnabled: Boolean = true,
         val compensationProfileCount: Int = 0,
         val defaultCompensationProfileName: String? = null,
         /** Recently used clock faces, newest first. Device-local, may be empty. */
