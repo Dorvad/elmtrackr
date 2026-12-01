@@ -5,5 +5,19 @@
             android:name=".debug.TabletPreviewActivity"
             android:exported="true"
             android:theme="@style/Theme.ElmTrackr" />
+
+        <!-- Debug-only: moves the calendar clock so QA can walk December, January
+             and February in one sitting. See DateOverrideActivity for the adb commands. -->
+        <activity
+            android:name=".debug.DateOverrideActivity"
+            android:exported="true"
+            android:theme="@style/Theme.ElmTrackr" />
+
+        <!-- Re-applies a stored date override when the process starts, before any
+             screen asks what day it is. -->
+        <provider
+            android:name=".debug.DateOverrideInitProvider"
+            android:authorities="${applicationId}.debug-date-override"
+            android:exported="false" />
     </application>
 </manifest>

@@ -65,6 +65,22 @@ android {
         )
         buildConfigField("String", "SENTRY_DSN", "\"$sentryDsn\"")
 
+        // Kill switch for ElmTrackr Orbit, the year-in-review. On by default.
+        //
+        // Off, every way into Orbit disappears — the dashboard card, the Reports
+        // archive, the launcher shortcut, the notification, the deep link and the
+        // "What's new" card that introduces it — without a code revert. A flag
+        // rather than a constant for the reason PAID_CLOCK_FACE_PACKS below is one:
+        // if the figures turn out wrong on real histories after release, switching
+        // the feature off should be a local.properties line and a rebuild.
+        //
+        // Set `orbit.enabled=false` in local.properties to switch it off.
+        buildConfigField(
+            "boolean",
+            "ORBIT_ENABLED",
+            localProps.getProperty("orbit.enabled", "true").toBoolean().toString(),
+        )
+
         // Whether clock face packs cost money. On: the five products in
         // ClockFacePackProducts are live in Play Console.
         //

@@ -10,6 +10,12 @@ supabase.anon.key=
 # Optional Sentry DSN for crash reporting. Leave blank to disable Sentry.
 # sentry.dsn=https://examplePublicKey@o0.ingest.sentry.io/0
 
+# --- ElmTrackr Orbit (year in review) ---
+# On by default. Set to false to remove every way into Orbit from the build: the
+# dashboard card, the Reports archive, the launcher shortcut, the notification,
+# the deep link and the "What's new" card that introduces it.
+# orbit.enabled=true
+
 # --- One-time products (clock face packs) ---
 # On by default: the five products in ClockFacePackProducts are live in Play
 # Console, so packs are sold.

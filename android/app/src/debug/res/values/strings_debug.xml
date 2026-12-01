@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug-build tooling only. Never shipped, so never translated. -->
+<resources>
+    <string name="debug_date_override_title" translatable="false">Calendar date override</string>
+    <string name="debug_date_override_explainer" translatable="false">Moves the calendar the season, Orbit and “What’s new” read. Shift timestamps and sync keep the real time. Return to the app for it to take effect.</string>
+    <string name="debug_date_override_current_real" translatable="false">Using the real date: %1$s</string>
+    <string name="debug_date_override_current_pinned" translatable="false">Pinned to %1$s (real date: %2$s)</string>
+    <string name="debug_date_override_field_label" translatable="false">Date (YYYY-MM-DD)</string>
+    <string name="debug_date_override_field_error" translatable="false">Not a date. Use YYYY-MM-DD, for example 2026-12-31.</string>
+    <string name="debug_date_override_apply" translatable="false">Pin this date</string>
+    <string name="debug_date_override_clear" translatable="false">Use the real date</string>
+    <string name="debug_date_override_presets" translatable="false">Season boundaries</string>
+</resources>
