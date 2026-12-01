@@ -27,6 +27,7 @@ import com.elmtrackr.app.domain.repository.AuthRepository
 import com.elmtrackr.app.billing.ClockFacePackBillingCoordinator
 import com.elmtrackr.app.navigation.AppNavGraph
 import com.elmtrackr.app.navigation.DeepLinkRouter
+import com.elmtrackr.app.navigation.OrbitDeepLink
 import com.elmtrackr.app.navigation.PaidProjectsNavGuard
 import com.elmtrackr.app.notification.ActiveShiftRestorer
 import com.elmtrackr.app.notification.NotificationPermissionCoordinator
@@ -217,14 +218,13 @@ class MainActivity : AppCompatActivity() {
 
     /**
      * Auth callbacks are consumed imperatively by [AuthRepository] and never
-     * reach the nav graph. Anything else (currently only
-     * `elmtrackr://projects`) is parked in [DeepLinkRouter] until the tab
-     * navigation graph exists to route it — the activity can receive an intent
-     * long before the shell has composed, or while the user is still on auth
-     * or onboarding.
+     * reach the nav graph. Anything else (`elmtrackr://projects` and
+     * `elmtrackr://orbit`) is parked in [DeepLinkRouter] until the navigation
+     * graph exists to route it — the activity can receive an intent long before
+     * the shell has composed, or while the user is still on auth or onboarding.
      */
     private fun handleDeepLink(uriString: String) {
-        if (PaidProjectsNavGuard.isProjectsDeepLink(uriString)) {
+        if (PaidProjectsNavGuard.isProjectsDeepLink(uriString) || OrbitDeepLink.isOrbitDeepLink(uriString)) {
             deepLinkRouter.submit(uriString)
             return
         }

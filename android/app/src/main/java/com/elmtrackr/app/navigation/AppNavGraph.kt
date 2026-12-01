@@ -24,9 +24,13 @@ import com.elmtrackr.app.ui.onboarding.OnboardingScreen
 import com.elmtrackr.app.ui.shell.AppNavState
 import com.elmtrackr.app.ui.shell.AppShellViewModel
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import com.elmtrackr.app.BuildConfig
+import com.elmtrackr.app.ui.orbit.OrbitViewerScreen
 import kotlinx.coroutines.android.awaitFrame
 
 @Composable
@@ -63,6 +67,20 @@ fun AppNavGraph() {
         }
     }
 
+    // An Orbit link opens the viewer over the main screen. Declared after the effect
+    // above on purpose: on a cold start both run when the main screen becomes
+    // available, and that one clears the back stack — the viewer has to be pushed
+    // after it, not before. Until then the link stays parked. With Orbit switched
+    // off in the build the link is consumed and opens nothing.
+    LaunchedEffect(pendingDeepLink, navState) {
+        val uri = pendingDeepLink ?: return@LaunchedEffect
+        if (!OrbitDeepLink.isOrbitDeepLink(uri)) return@LaunchedEffect
+        if (navState != AppNavState.Main) return@LaunchedEffect
+        shellViewModel.consumeDeepLink(uri)
+        val route = OrbitDeepLink.routeFor(uri, BuildConfig.ORBIT_ENABLED) ?: return@LaunchedEffect
+        navController.navigate(route) { launchSingleTop = true }
+    }
+
     NavHost(
         navController = navController,
         startDestination = AppRoute.LOADING,
@@ -90,6 +108,26 @@ fun AppNavGraph() {
                 paidProjectsEnabled = paidProjectsEnabled,
                 pendingDeepLink = pendingDeepLink,
                 onDeepLinkConsumed = shellViewModel::consumeDeepLink,
+            )
+        }
+        composable(
+            route = AppRoute.ORBIT,
+            arguments = listOf(
+                navArgument(AppRoute.ORBIT_ARG_YEAR) { type = NavType.StringType },
+                navArgument(AppRoute.ORBIT_ARG_START) {
+                    type = NavType.IntType
+                    defaultValue = AppRoute.ORBIT_NO_START
+                },
+            ),
+        ) {
+            OrbitViewerScreen(
+                onClose = { navController.popBackStack(AppRoute.ORBIT, inclusive = true) },
+                onOpenReports = {
+                    // The main screen picks this up when it is back on top and
+                    // switches to the Reports tab itself.
+                    shellViewModel.submitDeepLink(OrbitDeepLink.REPORTS)
+                    navController.popBackStack(AppRoute.ORBIT, inclusive = true)
+                },
             )
         }
     }

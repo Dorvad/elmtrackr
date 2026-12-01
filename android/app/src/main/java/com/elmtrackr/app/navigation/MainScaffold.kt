@@ -192,6 +192,13 @@ fun MainScaffold(
     // link stays pending rather than being routed to the wrong destination.
     LaunchedEffect(pendingDeepLink, paidProjectsEnabled) {
         val uri = pendingDeepLink ?: return@LaunchedEffect
+        // Orbit's "See your full year in Reports": the viewer has already closed,
+        // and the tab change is made here, by the scaffold that owns the tabs.
+        if (uri == OrbitDeepLink.REPORTS) {
+            navigateToTab(BottomNavItem.REPORTS.route)
+            onDeepLinkConsumed(uri)
+            return@LaunchedEffect
+        }
         if (!PaidProjectsNavGuard.isProjectsDeepLink(uri)) return@LaunchedEffect
         val target = PaidProjectsNavGuard.deepLinkTarget(uri, paidProjectsEnabled)
             ?: return@LaunchedEffect
