@@ -67,8 +67,12 @@ android {
         // 10058 follows the phone's 58 (see app/build.gradle.kts). The watch
         // artifact itself is unchanged by that fix; it moves only to keep the
         // 10000 + phone invariant.
-        versionCode = 10058
-        versionName = "1.3.4"
+        //
+        // 10059 follows the phone's 59 for the December release, 1.4.0. Nothing in
+        // the watch app changes in that release; it moves to keep the invariant and
+        // so that phone and watch are built from the same commit.
+        versionCode = 10059
+        versionName = "1.4.0"
 
         buildConfigField("String", "SENTRY_DSN", "\"$sentryDsn\"")
     }

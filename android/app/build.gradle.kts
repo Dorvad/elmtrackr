@@ -46,8 +46,14 @@ android {
         // bundle needs a code Play has not seen. If Play's highest code is above
         // 57 by the time this is built, use the next free one and keep wear at
         // 10000 + it.
-        versionCode = 58
-        versionName = "1.3.4"
+        //
+        // 59 / 10059: the December release, 1.4.0. The first version name that
+        // matches the `since = "1.4.0"` the Stats-for-nerds, Evolution and Holiday
+        // packs carry in ClockFaceCatalog, which is what gives them their "New"
+        // ribbon. As above: if Play's highest code is already 59 or more when this
+        // is built, take the next free one and keep wear at 10000 + it.
+        versionCode = 59
+        versionName = "1.4.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         buildConfigField("String", "SUPABASE_URL", "\"${localProps.getProperty("supabase.url", "")}\"")
