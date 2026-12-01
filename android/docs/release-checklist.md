@@ -256,6 +256,97 @@ every crash it finds as a blocker).
 
 ---
 
+## 5b. ElmTrackr Orbit (1.4.0) **[manual]**
+
+Orbit is the year in review that ships in 1.4.0. Its figures and its screens are
+covered by unit tests and snapshot cases; what is listed here is what those cannot
+see — a real launcher, a real notification shade, a real share sheet, a real
+upgrade.
+
+**Set-up.** Use an account with at least 10 completed shifts in the year (fewer
+and Orbit has no entry point at all, by design). A debug build can move the
+calendar without touching the device clock, which is how December, January and
+February are walked in one sitting:
+
+```bash
+# pin a date (debug builds only; replace the package with the build's applicationId)
+adb shell am start -n com.elmlaunch.myapp/com.elmtrackr.app.debug.DateOverrideActivity --es date 2026-12-15
+# back to the real calendar
+adb shell am start -n com.elmlaunch.myapp/com.elmtrackr.app.debug.DateOverrideActivity --ez clear true
+```
+
+The override moves the calendar the app reads, not the timers Android runs: the
+notification below is delayed by real time and has to be waited for, or run from
+Android Studio's App Inspection → Background Task Inspector.
+
+### The sequence
+
+- [ ] **Full sequence in Hebrew.** In-app language עברית. Play every card from the
+      first to the last: no leftover English, no clipped headline, the progress bar
+      fills from the right, and tapping the left 70% goes forward.
+- [ ] **Tap zones, left-to-right and right-to-left.** English: right 70% is next,
+      left 30% is previous. Hebrew or Arabic: mirrored. Press and hold pauses on
+      both; releasing resumes.
+- [ ] **TalkBack pass.** Auto-advance is off, each card is read as one unit
+      (label, headline, details), and Previous and Next are real buttons. The
+      dashboard card's Play, the compact card's replay and Dismiss, and each row of
+      the Reports archive are announced with what they do.
+- [ ] **Reduce motion.** Settings → Appearance & clock → Reduce motion on: no
+      auto-advance, no count-up, cards change with a cross-fade.
+- [ ] **Share to WhatsApp.** From the last card: the image arrives as a picture,
+      1080 × 1920, with pay hidden unless "Hide pay amounts" was turned off for that
+      share.
+- [ ] **Share image on Android 8 (API 26).** The same share on the oldest
+      supported Android. The image is recorded and played back onto a bitmap, a path
+      that could not be exercised off a device for that API level.
+
+### The ways in
+
+- [ ] **Dashboard.** In December an eligible account sees "Your 2026 is ready"
+      with a card count and a viewing time. After Orbit has been opened once it is
+      the one-line "Replay your 2026 Orbit"; × removes it for the season. Neither
+      shows while a shift is running. Nothing shows from 1 February.
+- [ ] **Reports.** The Hours tab opens with "ElmTrackr Orbit": this year as a large
+      card with its persona, earlier eligible years as rows. Each plays its own year.
+- [ ] **Notification tap.** Three days after the first launch on which Orbit is
+      available, at 19:00, one notification on the **Highlights** channel. Tapping it
+      opens card 1 — also when the viewer was left halfway earlier that day. It never
+      arrives during a running shift, never twice, and not at all once Orbit has
+      been opened. Muting Highlights in system settings silences it and leaves shift
+      reminders alone.
+- [ ] **Launcher shortcut.** Long-press the app icon in December or January:
+      "Replay your year" is listed beside Clock Out (when clocked in) and opens
+      Orbit. With the date moved to 1 February and the app opened once, it is gone.
+      Clocking in and out does not remove it.
+- [ ] **Deep link from a cold start.** Force-stop the app, then
+      `adb shell am start -a android.intent.action.VIEW -d "elmtrackr://orbit/2026"`.
+      The viewer opens over the dashboard; Back returns to the dashboard, not out of
+      the app.
+- [ ] **Deep link into a running app.** The same command with the app open on
+      another tab. Also `elmtrackr://orbit` (the season's year) and
+      `elmtrackr://orbit/2026?start=0` (first card, ignoring where it was left).
+- [ ] **Insights off.** Settings → Features → Insights off: the dashboard card, the
+      Reports section and the shortcut disappear and no notification is sent. The
+      deep link still opens Orbit.
+
+### The build
+
+- [ ] **Kill switch off.** Build with `orbit.enabled=false` in
+      `android/local.properties`: no dashboard card, no Reports section, no
+      shortcut, no notification, and the deep link opens nothing.
+- [ ] **Upgrade install from 1.3.4.** Install 1.3.4, sign in, record a few shifts,
+      then install 1.4.0 over it (`adb install -r`). The app opens with its data
+      intact — this runs the Room 20 → 21 migration that adds the clock-face log.
+      Then clock in and out once: every clock-in now writes a row to that table.
+- [ ] **Build time on a 400-shift account.** On a mid-range phone, with an account
+      seeded with about 400 shifts in the year, tapping Play shows the first card
+      without a visible wait on "Working out your year…". The budget for building
+      the year is 300 ms; confirm it with a CPU trace of `OrbitBuilder.build` in
+      Android Studio's profiler, since the unit test's bound was measured on a
+      desktop JVM.
+
+---
+
 ## 6. Play Console — first-time publisher path **[manual]**
 
 1. **Create a developer account** at play.google.com/console ($25 one-time,
@@ -310,3 +401,4 @@ must be unique across all form factors, so `:wear` uses its own range,
 | Data safety form | **Blocking** — rejected September 2026; re-declare from [play-data-safety.md](./play-data-safety.md), and republish the privacy policy with it |
 | Sign in with Google | Client shipped and tested; Google Cloud + Supabase config pending (§4b) |
 | Device matrix | Pending (§5) |
+| ElmTrackr Orbit manual QA | Pending (§5b) |
