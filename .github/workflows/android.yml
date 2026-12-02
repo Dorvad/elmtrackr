@@ -1,7 +1,10 @@
 # Builds debug + release artifacts from android/ and uploads them as downloadable artifacts.
 # Supabase credentials are read from SUPABASE_URL / SUPABASE_ANON_KEY repo secrets
 # (optional — build succeeds without them, app shows "Auth not configured").
-# Release signing uses a CI-only keystore generated per run (not for Play Store upload).
+# Release signing: on pushes and manual runs, the release job signs with the real
+# Play upload key when the RELEASE_KEYSTORE_BASE64 / RELEASE_KEYSTORE_PASSWORD /
+# RELEASE_KEY_ALIAS / RELEASE_KEY_PASSWORD secrets are set. Pull requests, and any
+# run without those secrets, fall back to a throwaway CI keystore (not for Play).
 # No emulator. No Play Store publishing.
 # Triggered only when Android sources or this workflow file change.
 
@@ -296,27 +299,52 @@ jobs:
           yes | "$SDK_MGR" --licenses >/dev/null 2>&1 || true
           "$SDK_MGR" "platforms;android-36" "build-tools;36.0.0"
 
-      - name: Write CI signing keystore to local.properties
+      - name: Write signing config to local.properties
+        id: signing
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+          IS_PR: ${{ github.event_name == 'pull_request' }}
         run: |
           mkdir -p android/keystore
-          keytool -genkeypair -v \
-            -storetype PKCS12 \
-            -keystore android/keystore/ci-release.jks \
-            -alias ci-release \
-            -keyalg RSA -keysize 2048 -validity 10000 \
-            -storepass ci-release-pass \
-            -keypass ci-release-pass \
-            -dname "CN=ElmTrackr CI, OU=CI, O=ElmTrackr, L=Unknown, ST=Unknown, C=US"
+          if [ "$IS_PR" != "true" ] && [ -n "$RELEASE_KEYSTORE_BASE64" ] && \
+             [ -n "$RELEASE_KEYSTORE_PASSWORD" ] && [ -n "$RELEASE_KEY_ALIAS" ] && \
+             [ -n "$RELEASE_KEY_PASSWORD" ]; then
+            # Real Play upload key. tr strips any line breaks the base64 text picked up.
+            printf '%s' "$RELEASE_KEYSTORE_BASE64" | tr -d '\r\n ' | base64 -d > android/keystore/elmtrackr-release.jks
+            KS_PATH=keystore/elmtrackr-release.jks
+            KS_PASS="$RELEASE_KEYSTORE_PASSWORD"
+            K_ALIAS="$RELEASE_KEY_ALIAS"
+            K_PASS="$RELEASE_KEY_PASSWORD"
+            echo "kind=play" >> "$GITHUB_OUTPUT"
+            echo "Signing with the Play upload key."
+          else
+            keytool -genkeypair -v \
+              -storetype PKCS12 \
+              -keystore android/keystore/ci-release.jks \
+              -alias ci-release \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass ci-release-pass \
+              -keypass ci-release-pass \
+              -dname "CN=ElmTrackr CI, OU=CI, O=ElmTrackr, L=Unknown, ST=Unknown, C=US"
+            KS_PATH=keystore/ci-release.jks
+            KS_PASS=ci-release-pass
+            K_ALIAS=ci-release
+            K_PASS=ci-release-pass
+            echo "kind=ci" >> "$GITHUB_OUTPUT"
+            echo "::warning::Release secrets missing (or this is a pull request) - signing with a throwaway CI key. Do not upload this AAB to Play."
+          fi
           {
             [ -n "$SUPABASE_URL" ] && [ -n "$SUPABASE_ANON_KEY" ] && \
               printf 'supabase.url=%s\nsupabase.anon.key=%s\n' "$SUPABASE_URL" "$SUPABASE_ANON_KEY"
-            printf 'KEYSTORE_PATH=keystore/ci-release.jks\n'
-            printf 'KEYSTORE_PASSWORD=ci-release-pass\n'
-            printf 'KEY_ALIAS=ci-release\n'
-            printf 'KEY_PASSWORD=ci-release-pass\n'
+            printf 'KEYSTORE_PATH=%s\n' "$KS_PATH"
+            printf 'KEYSTORE_PASSWORD=%s\n' "$KS_PASS"
+            printf 'KEY_ALIAS=%s\n' "$K_ALIAS"
+            printf 'KEY_PASSWORD=%s\n' "$K_PASS"
           } > android/local.properties
 
       - name: Make gradlew executable
@@ -329,11 +357,18 @@ jobs:
         # watch bundle to a paired watch.
         run: ./gradlew :app:bundleRelease :wear:bundleRelease :app:lintVitalRelease --no-daemon --stacktrace
 
+      - name: Show signing certificate (compare with Play Console)
+        run: |
+          echo "Signing kind: ${{ steps.signing.outputs.kind }}"
+          keytool -printcert -jarfile android/app/build/outputs/bundle/release/app-release.aab | grep -E "Owner:|SHA256:" || true
+          rm -f android/keystore/*.jks android/local.properties
+
       - name: Upload release AAB
         uses: actions/upload-artifact@v4
         with:
-          # CI-only signing — NOT for Play Store. Build bundleRelease locally with elmtrackr-release.jks.
-          name: ElmTrackr-release-CI-ONLY-DO-NOT-UPLOAD-TO-PLAY
+          # "play" = signed with the real upload key, ready for Play Console.
+          # "CI-ONLY" = throwaway key, never upload it.
+          name: ${{ steps.signing.outputs.kind == 'play' && 'ElmTrackr-release-SIGNED-FOR-PLAY' || 'ElmTrackr-release-CI-ONLY-DO-NOT-UPLOAD-TO-PLAY' }}
           path: |
             android/app/build/outputs/bundle/release/*.aab
             android/wear/build/outputs/bundle/release/*.aab
